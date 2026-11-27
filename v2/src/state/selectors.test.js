@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
 import { catSpend, getMonthData, isPEN, sumUSD, buildCatMap, categoriaPagoTC, pagosComoGastos, cobrosComoIngresos } from "./selectors";
-import { getMonthLabel } from "../lib/dates";
+import { getMonthLabel, monthLabelOf } from "../lib/dates";
 
 // F10: los gastos en dólares NUNCA entran a los totales en soles.
 const mes = getMonthLabel(0);
@@ -241,7 +241,12 @@ describe("balanceHoy", () => {
 // F40: cuando le pagan una deuda, esa plata entra a su cuenta y cuenta.
 describe("cobros de deudas como ingresos", () => {
   const hoy = new Date(2026, 9, 20); // 20 oct 2026
-  const mesHoy = getMonthLabel(0, hoy);
+  // `getMonthData` calcula "este mes" con el reloj, no con el `hoy` que se le
+  // pasa. Sin fijarlo, estas pruebas dependían de que el reloj real estuviera en
+  // octubre de 2026 y fallaron apenas pasó a noviembre.
+  beforeAll(() => { vi.useFakeTimers(); vi.setSystemTime(hoy); });
+  afterAll(() => { vi.useRealTimers(); });
+  const mesHoy = monthLabelOf(hoy);
   const base = () => ({
     expenses: [], fixed: [], incomeFixed: [], incomeExtra: [],
     categories: { gastos: [] }, budgets: {},

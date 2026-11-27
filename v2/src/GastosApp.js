@@ -61,6 +61,7 @@ export default function App() {
   // F24: moneda del ingreso y, si vino en dólares, a cuánto se lo cambiaron.
   const [newExtraCur, setNewExtraCur] = useState("PEN");
   const [newExtraRate, setNewExtraRate] = useState("");
+  const [newExtraDate, setNewExtraDate] = useState(""); // "" = hoy
   const [showAddExtra, setShowAddExtra] = useState(false);
   const [showAddFixed, setShowAddFixed] = useState(false);
   const [newFixedName, setNewFixedName] = useState("");
@@ -674,10 +675,18 @@ export default function App() {
     const moneda = newExtraCur === "USD" ? "USD" : "PEN";
     const campos = monedaYTasa(moneda, newExtraRate);
     if (campos === null) { showToast("Ese tipo de cambio no es válido"); return; }
+    // F57: un ingreso extra tiene fecha, hoy por defecto. Sin fecha caía al
+    // final de "Registros del mes", debajo de TODOS los gastos, y parecía que no
+    // se había agregado: el total subía pero la fila no se veía. Como el ingreso
+    // fijo, vive en el mes de su fecha, y una fecha futura queda por entrar.
+    const fecha = parseDateInput(newExtraDate || toDateInput());
+    if (!fecha) { showToast("Esa fecha no es válida"); return; }
+    const mesDestino = monthLabelOf(fecha);
     setConfirm({ message: `¿Agregar ingreso "${n}" por ${fmtMoneda(a, moneda)}?`, onConfirm: () => {
-      setData(p => ({ ...p, incomeExtra: [...p.incomeExtra, { id: genId(), name: n, amount: a, month: curMonth, ...campos }] }));
-      setNewExtraName(""); setNewExtraAmt(""); setNewExtraCur("PEN"); setNewExtraRate(""); setShowAddExtra(false);
-      showToast("Ingreso extra agregado");
+      setData(p => ({ ...p, incomeExtra: [...p.incomeExtra, { id: genId(), name: n, amount: a, month: mesDestino, date: fecha.toISOString(), ...campos }] }));
+      setNewExtraName(""); setNewExtraAmt(""); setNewExtraCur("PEN"); setNewExtraRate(""); setNewExtraDate(""); setShowAddExtra(false);
+      // Si se fue a otro mes hay que decirlo, o va a pensar que no se guardó.
+      showToast(mesDestino === curMonth ? "Ingreso extra agregado" : "Guardado en " + mesDestino);
     }});
   };
   const deleteExtra = (id) => setConfirm({ message: "¿Eliminar este ingreso?", onConfirm: () => { setData(p => ({ ...p, incomeExtra: p.incomeExtra.filter(i => i.id !== id) })); showToast("Ingreso eliminado"); }});
@@ -1112,6 +1121,7 @@ export default function App() {
           newFixedIncomeAmt={newFixedIncomeAmt} setNewFixedIncomeAmt={setNewFixedIncomeAmt}
           newFixedIncomeCur={newFixedIncomeCur} setNewFixedIncomeCur={setNewFixedIncomeCur} newFixedIncomeRate={newFixedIncomeRate} setNewFixedIncomeRate={setNewFixedIncomeRate}
           newExtraCur={newExtraCur} setNewExtraCur={setNewExtraCur} newExtraRate={newExtraRate} setNewExtraRate={setNewExtraRate}
+          newExtraDate={newExtraDate} setNewExtraDate={setNewExtraDate}
           editIncomeDayId={editIncomeDayId} setEditIncomeDayId={setEditIncomeDayId} editIncomeDayVal={editIncomeDayVal} setEditIncomeDayVal={setEditIncomeDayVal} saveIncomeDay={saveIncomeDay}
           showAddExtra={showAddExtra} setShowAddExtra={setShowAddExtra} newExtraName={newExtraName} setNewExtraName={setNewExtraName} newExtraAmt={newExtraAmt} setNewExtraAmt={setNewExtraAmt} addExtra={addExtra} deleteExtra={deleteExtra}
           editExtraId={editExtraId} setEditExtraId={setEditExtraId} editExtraName={editExtraName} setEditExtraName={setEditExtraName} editExtraAmt={editExtraAmt} setEditExtraAmt={setEditExtraAmt}

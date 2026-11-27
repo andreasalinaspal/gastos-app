@@ -65,7 +65,7 @@ export default function Ingresos({
   showAddFixedIncome, setShowAddFixedIncome, newFixedIncomeName, setNewFixedIncomeName, addFixedIncome, deleteFixedIncome,
   newFixedIncomeDay, setNewFixedIncomeDay, newFixedIncomeAmt, setNewFixedIncomeAmt,
   newFixedIncomeCur, setNewFixedIncomeCur, newFixedIncomeRate, setNewFixedIncomeRate,
-  newExtraCur, setNewExtraCur, newExtraRate, setNewExtraRate,
+  newExtraCur, setNewExtraCur, newExtraRate, setNewExtraRate, newExtraDate, setNewExtraDate,
   editIncomeDayId, setEditIncomeDayId, editIncomeDayVal, setEditIncomeDayVal, saveIncomeDay,
   showAddExtra, setShowAddExtra, newExtraName, setNewExtraName, newExtraAmt, setNewExtraAmt, addExtra, deleteExtra,
   editExtraId, setEditExtraId, editExtraName, setEditExtraName, editExtraAmt, setEditExtraAmt,
@@ -201,6 +201,9 @@ export default function Ingresos({
               <input type="text" placeholder="Nombre (ej: Freelance)" value={newExtraName} onChange={e => setNewExtraName(e.target.value)} style={{ ...inputStyle, marginBottom: 10, color: C.black }} />
               <input type="number" placeholder="Monto" value={newExtraAmt} inputMode="decimal" onChange={e => setNewExtraAmt(e.target.value)} style={{ ...inputStyle, marginBottom: 10, color: C.black }} />
               <MonedaIngreso moneda={newExtraCur} setMoneda={setNewExtraCur} tasa={newExtraRate} setTasa={setNewExtraRate} monto={newExtraAmt} />
+              {/* F57: la fecha en que entra. Hoy por defecto; una futura queda "por entrar". */}
+              <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 0.5, textTransform: "uppercase", margin: "2px 0 6px" }}>Fecha en que entra</div>
+              <input type="date" value={newExtraDate || toDateInput()} onChange={e => setNewExtraDate(e.target.value)} style={{ ...inputStyle, marginBottom: 12, color: C.black }} />
               <button onClick={addExtra} style={{ width: "100%", padding: 12, borderRadius: 12, background: C.green, color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Agregar</button>
             </div>
           )}
