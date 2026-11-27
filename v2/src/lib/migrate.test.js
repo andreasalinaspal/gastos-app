@@ -18,9 +18,9 @@ const v1Blob = () => ({
 });
 
 describe("migrateData — blob v1", () => {
-  it("agrega paymentMethods default (efectivo y débito), cardPayments, education, deudas y schemaVersion 7", () => {
+  it("agrega paymentMethods default (efectivo y débito), cardPayments, education, deudas y schemaVersion 8", () => {
     const m = migrateData(v1Blob());
-    expect(m.schemaVersion).toBe(7);
+    expect(m.schemaVersion).toBe(8);
     expect(m.paymentMethods).toHaveLength(2);
     expect(m.paymentMethods.map(p => p.type).sort()).toEqual(["debito", "efectivo"]);
     expect(m.paymentMethods.every(p => p.id && p.name)).toBe(true);
@@ -65,15 +65,15 @@ describe("migrateData — idempotencia", () => {
     const partial = { ...v1Blob(), schemaVersion: 2, paymentMethods: [{ id: "pm1", type: "efectivo", name: "Efectivo" }] };
     delete partial.cardPayments;
     const m = migrateData(partial);
-    expect(m.schemaVersion).toBe(7);
+    expect(m.schemaVersion).toBe(8);
     expect(m.paymentMethods).toEqual([{ id: "pm1", type: "efectivo", name: "Efectivo" }]); // no se pisa
     expect(m.cardPayments).toEqual([]);
     expect(m.education).toEqual({ completedLessons: [], quizResult: null, simulatorState: null });
   });
 
   it("schemaVersion mayor al actual se respeta", () => {
-    const future = { ...migrateData(v1Blob()), schemaVersion: 9 };
-    expect(migrateData(future).schemaVersion).toBe(9);
+    const future = { ...migrateData(v1Blob()), schemaVersion: 12 };
+    expect(migrateData(future).schemaVersion).toBe(12);
   });
 });
 
@@ -94,7 +94,7 @@ describe("migrateData — v3: deuda previa en tarjetas", () => {
     const card = m.paymentMethods.find(p => p.id === "c1");
     expect(card.openingBalance).toBe(0);
     expect(card.openingDate).toBe(LEGACY_OPENING_DATE);
-    expect(m.schemaVersion).toBe(7);
+    expect(m.schemaVersion).toBe(8);
   });
 
   it("no toca ningún otro campo de la tarjeta", () => {
@@ -152,10 +152,10 @@ describe("migrateData — v4: lines.PEN / lines.USD", () => {
     ],
   });
 
-  it("mueve la línea plana a lines.PEN y sube a schemaVersion 7", () => {
+  it("mueve la línea plana a lines.PEN y sube a schemaVersion 8", () => {
     const m = migrateData(withCard());
     const card = m.paymentMethods.find(p => p.id === "c1");
-    expect(m.schemaVersion).toBe(7);
+    expect(m.schemaVersion).toBe(8);
     expect(card.lines.PEN).toEqual({ creditLine: 3000, openingBalance: 850 });
   });
 
@@ -224,7 +224,7 @@ describe("v5 · deudas por cobrar", () => {
   it("agrega deudas vacío a un blob que no lo tenía", () => {
     const m = migrateData(v1Blob());
     expect(m.deudas).toEqual([]);
-    expect(m.schemaVersion).toBe(7);
+    expect(m.schemaVersion).toBe(8);
   });
 
   it("respeta las deudas que ya estaban", () => {
@@ -245,7 +245,7 @@ describe("migrateData — v6 porCancelar", () => {
   it("agrega porCancelar vacío a un blob que no lo tenía", () => {
     const out = migrateData({ expenses: [], fixed: [], incomeFixed: [], incomeExtra: [] });
     expect(out.porCancelar).toEqual([]);
-    expect(out.schemaVersion).toBe(7);
+    expect(out.schemaVersion).toBe(8);
   });
 
   it("no pisa lo que ya estaba anotado", () => {
@@ -264,11 +264,30 @@ describe("migrateData — v7 suscripciones", () => {
   it("agrega suscripciones vacío a un blob que no lo tenía", () => {
     const out = migrateData({ expenses: [] });
     expect(out.suscripciones).toEqual([]);
-    expect(out.schemaVersion).toBe(7);
+    expect(out.schemaVersion).toBe(8);
   });
 
   it("no pisa la lista que ya tenía anotada", () => {
     const mia = [{ id: "a", nombre: "Netflix", monto: 44.9, cadencia: "mensual", cobra: 7 }];
     expect(migrateData({ expenses: [], suscripciones: mia }).suscripciones).toEqual(mia);
+  });
+});
+
+// v8: lo que ya canceló (F60).
+describe("migrateData — v8 canceladas", () => {
+  it("agrega canceladas vacío a un blob que no lo tenía", () => {
+    const out = migrateData({ expenses: [] });
+    expect(out.canceladas).toEqual([]);
+    expect(out.schemaVersion).toBe(8);
+  });
+
+  it("no pisa lo que ya había anotado", () => {
+    const ya = [{ id: "c1", nombre: "ChatGPT", monto: 79.9, cadencia: "mensual" }];
+    expect(migrateData({ expenses: [], canceladas: ya }).canceladas).toEqual(ya);
+  });
+
+  it("es idempotente", () => {
+    const una = migrateData({ expenses: [] });
+    expect(migrateData(una)).toEqual(una);
   });
 });

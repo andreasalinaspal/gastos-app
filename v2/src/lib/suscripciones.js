@@ -320,3 +320,80 @@ export function resumenLista(lista, fmt) {
   if (t.PEN > 0) partes.push(fmt(t.PEN) + " al mes");
   return partes.join(" · ");
 }
+
+// ── F60: lo que ya canceló ────────────────────────────────────────────────
+//
+// Hasta acá "cancelada" significaba "fuera de la lista": no quedaba rastro de
+// qué se canceló ni cuánto se ahorra. Ese ahorro es justo lo que motiva a seguir
+// cancelando, así que se lleva aparte.
+//
+// `canceladas = [{ id, nombre, monto, currency, cadencia, canceladaEl, nota,
+//                  bono?, bonoCurrency?, bonoTasa? }]`
+//
+// Lo que se ahorra por mes es lo mismo que costaba por mes: `costoMensual` (neto
+// del bono, y una anual repartida entre 12). Por eso el total reutiliza
+// `totalMensualDeLista` — dólares y soles nunca se mezclan.
+
+// Las más recientes primero; las que no tienen fecha, al final.
+export function ordenaCanceladas(lista) {
+  const t = (s) => {
+    const n = s && s.canceladaEl ? new Date(s.canceladaEl).getTime() : NaN;
+    return Number.isNaN(n) ? null : n;
+  };
+  return [...(lista || [])].filter(Boolean).sort((a, b) => {
+    const ta = t(a), tb = t(b);
+    if (ta === null && tb === null) return (Number(b.monto) || 0) - (Number(a.monto) || 0);
+    if (ta === null) return 1;
+    if (tb === null) return -1;
+    return tb - ta;
+  });
+}
+
+// El ahorro de lo cancelado, por mes y por año. Sin conversiones.
+export function ahorroDeCanceladas(lista) {
+  const mes = totalMensualDeLista(lista);
+  return {
+    mes,
+    anio: { PEN: redondea(mes.PEN * 12), USD: redondea(mes.USD * 12) },
+  };
+}
+
+/**
+ * "Ya la cancelé": saca el aviso de `porCancelar`, la saca de las activas y la
+ * deja anotada en `canceladas`.
+ *
+ * Antes solo se borraba el aviso y la suscripción seguía en la lista de activas,
+ * así que ella tenía que ir a borrarla a mano.
+ *
+ * La suscripción activa se busca por nombre (normalizado) porque es la que trae
+ * la cadencia y el bono: el aviso solo guarda nombre, monto y fecha.
+ * → { porCancelar, suscripciones, canceladas } — arreglos nuevos, nada se muta.
+ */
+export function pasarACancelada(data, idAviso, hoy = new Date(), idNuevo = "c-" + idAviso) {
+  const avisos = (data && data.porCancelar) || [];
+  const activas = (data && data.suscripciones) || [];
+  const previas = (data && data.canceladas) || [];
+  const aviso = avisos.find(i => i && i.id === idAviso);
+  const sinAviso = avisos.filter(i => i && i.id !== idAviso);
+  if (!aviso) return { porCancelar: sinAviso, suscripciones: activas, canceladas: previas };
+
+  const clave = claveComercio(aviso.nombre);
+  const origen = clave ? activas.find(s => s && claveComercio(s.nombre) === clave) : null;
+  const base = origen || aviso;
+  const conBono = Number(base.bono) > 0;
+  const cancelada = {
+    id: idNuevo,
+    nombre: aviso.nombre,
+    monto: Number(base.monto) || 0,
+    currency: base.currency === "USD" ? "USD" : "PEN",
+    cadencia: base.cadencia === "anual" ? "anual" : "mensual",
+    ...(conBono ? { bono: Number(base.bono), bonoCurrency: base.bonoCurrency === "PEN" ? "PEN" : "USD", bonoTasa: Number(base.bonoTasa) || null } : {}),
+    canceladaEl: hoy.toISOString(),
+    nota: aviso.nota || base.nota || null,
+  };
+  return {
+    porCancelar: sinAviso,
+    suscripciones: origen ? activas.filter(s => s !== origen) : activas,
+    canceladas: [...previas, cancelada],
+  };
+}

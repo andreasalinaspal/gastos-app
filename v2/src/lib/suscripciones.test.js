@@ -4,6 +4,7 @@ import {
   detectaSuscripciones, resumenSuscripciones,
   proximoCobroDe, diasParaCobro, ordenaPorCancelar, costaNoCancelar,
   costoNeto, bonoEnSuMoneda, faltaTasaBono, costoMensual, totalMensualDeLista,
+  ordenaCanceladas, ahorroDeCanceladas, pasarACancelada,
 } from "./suscripciones";
 
 const HOY = new Date(2026, 9, 2); // 2 oct 2026
@@ -244,5 +245,125 @@ describe("bono o descuento", () => {
     const con = { ...gym, bono: 20, bonoCurrency: "USD", bonoTasa: 3.78 };
     expect(totalMensualDeLista([con])).toEqual({ PEN: 36.4, USD: 0 });
     expect(costoMensual({ ...con, cadencia: "anual", monto: 1200, bono: 0 })).toBe(100);
+  });
+});
+
+// F60: lo que ya canceló, y cuánto se ahorra.
+describe("canceladas", () => {
+  const hoy = new Date(2026, 10, 27);
+  const c = (id, extra = {}) => ({ id, nombre: id, monto: 10, currency: "PEN", cadencia: "mensual", ...extra });
+
+  it("las más recientes primero, las sin fecha al final", () => {
+    const r = ordenaCanceladas([
+      c("sin", { monto: 5 }),
+      c("vieja", { canceladaEl: new Date(2026, 8, 18).toISOString() }),
+      c("nueva", { canceladaEl: new Date(2026, 9, 4).toISOString() }),
+    ]);
+    expect(r.map(x => x.id)).toEqual(["nueva", "vieja", "sin"]);
+  });
+
+  it("entre las sin fecha, la que más ahorra va primero", () => {
+    expect(ordenaCanceladas([c("chica", { monto: 5 }), c("grande", { monto: 80 })]).map(x => x.id)).toEqual(["grande", "chica"]);
+  });
+
+  it("aguanta datos rotos", () => {
+    expect(ordenaCanceladas(null)).toEqual([]);
+    expect(ordenaCanceladas([null, undefined])).toEqual([]);
+  });
+
+  it("el ahorro por mes suma lo que costaba, y el del año es x12", () => {
+    const a = ahorroDeCanceladas([c("chatgpt", { monto: 79.9 }), c("hbo", { monto: 26.9 })]);
+    expect(a.mes).toEqual({ PEN: 106.8, USD: 0 });
+    expect(a.anio.PEN).toBe(1281.6);
+  });
+
+  it("una anual se reparte entre 12 meses", () => {
+    expect(ahorroDeCanceladas([c("capcut", { monto: 300, cadencia: "anual" })]).mes.PEN).toBe(25);
+  });
+
+  it("los dólares van aparte, nunca se mezclan con los soles", () => {
+    const a = ahorroDeCanceladas([c("a", { monto: 50 }), c("claude", { monto: 20, currency: "USD" })]);
+    expect(a.mes).toEqual({ PEN: 50, USD: 20 });
+  });
+
+  it("lo que ahorra es el NETO: un bono que le rebajaba el gym no se cuenta como ahorro", () => {
+    const gym = c("gym", { monto: 112, bono: 20, bonoCurrency: "USD", bonoTasa: 3.78 });
+    expect(ahorroDeCanceladas([gym]).mes.PEN).toBe(36.4);
+  });
+
+  it("sin nada cancelado, todo en cero", () => {
+    expect(ahorroDeCanceladas([]).mes).toEqual({ PEN: 0, USD: 0 });
+  });
+});
+
+describe("pasarACancelada", () => {
+  const hoy = new Date(2026, 9, 4, 15, 0);
+  const base = () => ({
+    suscripciones: [
+      { id: "s1", nombre: "HBO Max", monto: 26.9, currency: "PEN", cadencia: "mensual", cobra: 14 },
+      { id: "s2", nombre: "CapCut", monto: 299.9, currency: "PEN", cadencia: "anual", cobra: "2026-12-25" },
+      { id: "s3", nombre: "Netflix", monto: 44.9, currency: "PEN", cadencia: "mensual", cobra: 7 },
+    ],
+    porCancelar: [
+      { id: "p1", nombre: "HBO Max", monto: 26.9, cobra: 14, nota: "max.com" },
+      { id: "p2", nombre: "CapCut", monto: 299.9, cobra: "2026-12-25" },
+    ],
+    canceladas: [],
+  });
+
+  it("saca el aviso, saca la activa y deja la cancelada anotada", () => {
+    const r = pasarACancelada(base(), "p1", hoy, "c1");
+    expect(r.porCancelar.map(x => x.id)).toEqual(["p2"]);
+    expect(r.suscripciones.map(x => x.nombre)).toEqual(["CapCut", "Netflix"]);
+    expect(r.canceladas).toHaveLength(1);
+    expect(r.canceladas[0]).toMatchObject({ id: "c1", nombre: "HBO Max", monto: 26.9, cadencia: "mensual", nota: "max.com" });
+    expect(r.canceladas[0].canceladaEl).toBe(hoy.toISOString());
+  });
+
+  it("toma la cadencia de la ACTIVA, que el aviso no guarda: una anual sigue siendo anual", () => {
+    const r = pasarACancelada(base(), "p2", hoy, "c2");
+    expect(r.canceladas[0].cadencia).toBe("anual");
+    expect(ahorroDeCanceladas(r.canceladas).mes.PEN).toBe(24.99);
+  });
+
+  it("encuentra la activa aunque el nombre cambie de mayúsculas o de espacios", () => {
+    const d = base(); d.porCancelar[0].nombre = "  hbo  MAX ";
+    expect(pasarACancelada(d, "p1", hoy, "c1").suscripciones.map(x => x.nombre)).not.toContain("HBO Max");
+  });
+
+  it("si no hay activa con ese nombre, igual la anota y no toca las demás", () => {
+    const d = base(); d.porCancelar.push({ id: "p3", nombre: "ChatGPT", monto: 79.9 });
+    const r = pasarACancelada(d, "p3", hoy, "c3");
+    expect(r.suscripciones).toHaveLength(3);
+    expect(r.canceladas[0]).toMatchObject({ nombre: "ChatGPT", monto: 79.9, cadencia: "mensual", currency: "PEN" });
+  });
+
+  it("conserva el bono, para que el ahorro sea el neto", () => {
+    const d = base();
+    d.suscripciones[0] = { ...d.suscripciones[0], monto: 112, bono: 20, bonoCurrency: "USD", bonoTasa: 3.78 };
+    const r = pasarACancelada(d, "p1", hoy, "c1");
+    expect(ahorroDeCanceladas(r.canceladas).mes.PEN).toBe(36.4);
+  });
+
+  it("agrega a lo que ya había, no lo pisa", () => {
+    const d = base(); d.canceladas = [{ id: "vieja", nombre: "Spotify", monto: 10 }];
+    expect(pasarACancelada(d, "p1", hoy, "c1").canceladas.map(x => x.id)).toEqual(["vieja", "c1"]);
+  });
+
+  it("un aviso que no existe no cambia nada (tocarlo dos veces no la duplica)", () => {
+    const r = pasarACancelada(base(), "no-existe", hoy, "cx");
+    expect(r.canceladas).toEqual([]);
+    expect(r.suscripciones).toHaveLength(3);
+    expect(r.porCancelar).toHaveLength(2);
+  });
+
+  it("no muta lo que recibe", () => {
+    const d = base(); const copia = JSON.parse(JSON.stringify(d));
+    pasarACancelada(d, "p1", hoy, "c1");
+    expect(d).toEqual(copia);
+  });
+
+  it("sin datos no se cae", () => {
+    expect(pasarACancelada(null, "p1", hoy)).toEqual({ porCancelar: [], suscripciones: [], canceladas: [] });
   });
 });

@@ -11,7 +11,9 @@ import {
   detectaSuscripciones, ordenaPorCancelar, costaNoCancelar,
   ordenaSuscripciones, totalMensualDeLista, costoMensual, esAnual, detectadasNoAnotadas,
   costoNeto, bonoEnSuMoneda, faltaTasaBono, tieneBono, monedaDeBono,
+  ordenaCanceladas, ahorroDeCanceladas, pasarACancelada,
 } from "../../lib/suscripciones";
+import { parseDateInput } from "../../lib/dates";
 
 // F43: las suscripciones que Qori encuentra sola en sus gastos.
 //
@@ -242,12 +244,116 @@ function FormSuscripcion({ form, setForm, onGuardar, onBorrar, onCerrar }) {
   ), document.body);
 }
 
+const vaciaC = { nombre: "", monto: "", currency: "PEN", cadencia: "mensual", canceladaEl: "", nota: "" };
+
+// F60: una suscripción que ya canceló. El monto que se ve es lo que dejó de
+// costarle por mes: ese es el ahorro, y es lo que da ganas de seguir cancelando.
+function FilaCancelada({ s, fmt, onQuitar }) {
+  const fmtC = (n) => (s.currency === "USD" ? fmtWith(n, "USD") : fmt(n));
+  return (
+    <div style={{ ...cardStyle, padding: "12px 15px", marginBottom: 8, display: "flex", alignItems: "flex-start", gap: 12 }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 14.5, fontWeight: 700, color: C.black }}>{s.nombre}</div>
+        <div style={{ fontSize: 12, color: C.muted, fontWeight: 600, marginTop: 2 }}>
+          {s.canceladaEl ? "cancelada el " + fmtDia(s.canceladaEl) : "cancelada"} · {esAnual(s) ? "era anual" : "era mensual"}
+        </div>
+        {s.nota && <div style={{ fontSize: 12.5, color: C.muted, lineHeight: 1.45, marginTop: 5 }}>{s.nota}</div>}
+      </div>
+      <div style={{ textAlign: "right", flexShrink: 0 }}>
+        <div style={{ fontFamily: FONT_TITLE, fontSize: 16, fontWeight: 900, color: C.green, letterSpacing: -0.3 }}>{fmtC(costoMensual(s))}</div>
+        <div style={{ fontSize: 11, color: C.muted, fontWeight: 600 }}>menos al mes</div>
+        {esAnual(s) && <div style={{ fontSize: 11, color: C.muted }}>de {fmtC(costoNeto(s))} al año</div>}
+        <button onClick={() => onQuitar(s)} style={{ marginTop: 6, padding: 0, background: "none", border: "none", color: C.muted, fontSize: 11.5, fontWeight: 600, textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>Quitar</button>
+      </div>
+    </div>
+  );
+}
+
+// Para anotar las que cancelaste ANTES de que existiera esta sección. Es más
+// corto que el de las activas: no hay día de cobro ni bono, porque ya no cobra.
+function FormCancelada({ form, setForm, onGuardar, onCerrar }) {
+  const kb = useKeyboardInset();
+  const lbl = { fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 5 };
+  const valido = String(form.nombre).trim() && Number(form.monto) > 0;
+  // Por portal, por lo mismo que el otro formulario: el contenedor de la
+  // sub-pantalla tiene un transform y descoloca a los `fixed` de adentro.
+  if (typeof document === "undefined") return null;
+  return createPortal((
+    <div style={{ position: "fixed", inset: 0, zIndex: 420 }} onClick={onCerrar}>
+      <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)" }} />
+      <div onClick={e => e.stopPropagation()} style={sheetStyle(kb)}>
+        <div style={{ width: 40, height: 4, background: "#E0DCD4", borderRadius: 2, margin: "0 auto 18px" }} />
+        <div style={{ fontSize: 20, fontWeight: 800, color: C.black, marginBottom: 4 }}>Anotar una cancelada</div>
+        <div style={{ fontSize: 12.5, color: C.muted, lineHeight: 1.45, marginBottom: 16 }}>Lo que cobraba, para que cuente en lo que ya te ahorras.</div>
+
+        <div style={lbl}>Nombre</div>
+        <input value={form.nombre} onChange={e => setForm(f => ({ ...f, nombre: e.target.value }))} placeholder="Ej: ChatGPT" style={{ ...inputStyle, color: C.black, marginBottom: 12 }} />
+
+        <div style={lbl}>Cuánto cobraba</div>
+        <input type="number" inputMode="decimal" value={form.monto} onChange={e => setForm(f => ({ ...f, monto: e.target.value }))} placeholder="0.00" style={{ ...inputStyle, color: C.black, marginBottom: 8 }} />
+        <div style={{ display: "flex", background: "#F0EDE4", borderRadius: 12, padding: 4, marginBottom: 12 }}>
+          {[["PEN", "S/ Soles"], ["USD", "US$ Dólares"]].map(([v, l]) => (
+            <button key={v} onClick={() => setForm(f => ({ ...f, currency: v }))}
+              style={{ flex: 1, padding: "8px 0", borderRadius: 9, border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: form.currency === v ? 800 : 600, color: form.currency === v ? C.black : C.muted, background: form.currency === v ? "#fff" : "transparent" }}>{l}</button>
+          ))}
+        </div>
+
+        <div style={lbl}>Cada cuánto</div>
+        <div style={{ display: "flex", background: "#F0EDE4", borderRadius: 12, padding: 4, marginBottom: 12 }}>
+          {CADENCIAS_UI.map(([v, l]) => (
+            <button key={v} onClick={() => setForm(f => ({ ...f, cadencia: v }))}
+              style={{ flex: 1, padding: "8px 0", borderRadius: 9, border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: form.cadencia === v ? 800 : 600, color: form.cadencia === v ? C.black : C.muted, background: form.cadencia === v ? "#fff" : "transparent" }}>{l}</button>
+          ))}
+        </div>
+
+        <div style={lbl}>Cuándo la cancelaste (opcional)</div>
+        <input type="date" value={form.canceladaEl} onChange={e => setForm(f => ({ ...f, canceladaEl: e.target.value }))} style={{ ...inputStyle, color: C.black, marginBottom: 12 }} />
+
+        <div style={lbl}>Nota (opcional)</div>
+        <input value={form.nota} onChange={e => setForm(f => ({ ...f, nota: e.target.value }))} placeholder="Ej: te duró hasta el 18 de octubre" style={{ ...inputStyle, color: C.black, marginBottom: 14 }} />
+
+        <button onClick={onGuardar} disabled={!valido}
+          style={{ width: "100%", padding: 14, borderRadius: 13, background: valido ? C.green : "#D4D0C8", color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: valido ? "pointer" : "default", fontFamily: "inherit", marginBottom: 8 }}>Guardar</button>
+        <button onClick={onCerrar} style={{ width: "100%", padding: 12, borderRadius: 13, background: "#F0EDE4", color: "#666", border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
+      </div>
+    </div>
+  ), document.body);
+}
+
 export function SuscripcionesScreen({ subScreen, setSubScreen, fmt, showToast }) {
   const data = useStore(s => s.data);
   const setData = useStore(s => s.setData);
   const [form, setForm] = useState(null);   // null | {…vacia, id?}
+  const [formC, setFormC] = useState(null);  // null | {…vaciaC}
   const pendientes = ordenaPorCancelar(data.porCancelar);
-  const marcarHecha = (id) => setData(p => ({ ...p, porCancelar: (p.porCancelar || []).filter(i => i && i.id !== id) }));
+
+  // F60: "Ya la cancelé" ya no solo borra el aviso: la saca de las activas y la
+  // deja anotada en Canceladas, con lo que ahorra. Antes seguía en Activas y
+  // había que ir a borrarla a mano.
+  const marcarHecha = (id) => {
+    const nombre = ((data.porCancelar || []).find(i => i && i.id === id) || {}).nombre;
+    setData(p => ({ ...p, ...pasarACancelada(p, id, new Date(), genId()) }));
+    if (showToast && nombre) showToast(nombre + " pasó a Canceladas");
+  };
+
+  const canceladas = ordenaCanceladas(data.canceladas);
+  const ahorro = ahorroDeCanceladas(data.canceladas);
+  const guardarCancelada = () => {
+    const fecha = formC.canceladaEl ? parseDateInput(formC.canceladaEl) : null;
+    const nueva = {
+      id: genId(),
+      nombre: String(formC.nombre).trim(),
+      monto: Number(formC.monto) || 0,
+      currency: formC.currency === "USD" ? "USD" : "PEN",
+      cadencia: formC.cadencia === "anual" ? "anual" : "mensual",
+      canceladaEl: fecha ? fecha.toISOString() : null,
+      nota: String(formC.nota || "").trim() || null,
+    };
+    setData(p => ({ ...p, canceladas: [...(p.canceladas || []), nueva] }));
+    setFormC(null);
+    if (showToast) showToast(nueva.nombre + " anotada en Canceladas");
+  };
+  const quitarCancelada = (s) => setData(p => ({ ...p, canceladas: (p.canceladas || []).filter(x => x.id !== s.id) }));
 
   // F45: SU lista manda. La detección queda como ayuda, abajo.
   const mias = ordenaSuscripciones(data.suscripciones);
@@ -298,6 +404,9 @@ export function SuscripcionesScreen({ subScreen, setSubScreen, fmt, showToast })
       {form && (
         <FormSuscripcion form={form} setForm={setForm} onGuardar={guardar}
           onBorrar={form.id ? borrar : null} onCerrar={() => setForm(null)} />
+      )}
+      {formC && (
+        <FormCancelada form={formC} setForm={setFormC} onGuardar={guardarCancelada} onCerrar={() => setFormC(null)} />
       )}
       <div style={{ padding: "0 20px 40px" }}>
         <PorCancelar items={pendientes} fmt={fmt} onHecho={marcarHecha} />
@@ -360,6 +469,35 @@ export function SuscripcionesScreen({ subScreen, setSubScreen, fmt, showToast })
                   style={{ padding: "5px 10px", borderRadius: 8, background: "#fff", color: C.purple, border: "none", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", flexShrink: 0 }}>Agregar</button>
               </div>
             ))}
+          </div>
+        )}
+
+        {/* F60: lo que ya canceló, con cuánto se ahorra. Es lo que motiva a seguir. */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "22px 0 10px" }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 1.2, textTransform: "uppercase" }}>Canceladas</div>
+          <button onClick={() => setFormC({ ...vaciaC })}
+            style={{ padding: "7px 13px", borderRadius: 10, background: "#F0EDE4", color: C.black, border: "none", fontSize: 12.5, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>+ Anotar una</button>
+        </div>
+        {canceladas.length > 0 ? (
+          <>
+            <div style={{ background: "#E8F5EE", borderRadius: 14, padding: "13px 15px", marginBottom: 10 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: C.green, letterSpacing: 1, textTransform: "uppercase", marginBottom: 2 }}>Lo que ya te ahorras</div>
+              <div style={{ fontFamily: FONT_TITLE, fontSize: 24, fontWeight: 900, color: C.green, letterSpacing: -0.6 }}>
+                {fmt(ahorro.mes.PEN)} <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: 0 }}>al mes</span>
+              </div>
+              {ahorro.mes.USD > 0 && (
+                <div style={{ fontSize: 13, fontWeight: 700, color: C.green }}>+ {fmtWith(ahorro.mes.USD, "USD")} al mes en dólares</div>
+              )}
+              <div style={{ fontSize: 12.5, color: C.black, marginTop: 3 }}>
+                Son {fmt(ahorro.anio.PEN)} al año{ahorro.anio.USD > 0 ? " + " + fmtWith(ahorro.anio.USD, "USD") : ""}.
+              </div>
+            </div>
+            {canceladas.map(c => <FilaCancelada key={c.id} s={c} fmt={fmt} onQuitar={quitarCancelada} />)}
+          </>
+        ) : (
+          <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.5 }}>
+            Lo que cancelas aparece acá, con cuánto te ahorras. Cuando toques <strong>Ya la cancelé</strong> en
+            un aviso, pasa solo; y si cancelaste algo antes, lo anotas con <strong>+ Anotar una</strong>.
           </div>
         )}
 

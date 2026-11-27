@@ -116,8 +116,15 @@ export function migrateData(data) {
     changed = true;
   }
 
-  if (!(typeof out.schemaVersion === "number" && out.schemaVersion >= 7)) {
-    out.schemaVersion = 7;
+  // v8: lo que ya canceló (F60). Hoy "cancelada" significaba "fuera de la lista",
+  // y no quedaba rastro de qué se canceló ni cuánto se ahorra.
+  if (!Array.isArray(out.canceladas)) {
+    out.canceladas = [];
+    changed = true;
+  }
+
+  if (!(typeof out.schemaVersion === "number" && out.schemaVersion >= 8)) {
+    out.schemaVersion = 8;
     changed = true;
   }
 
