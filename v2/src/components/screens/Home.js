@@ -4,7 +4,7 @@ import { getToday } from "../../lib/dates";
 import { buildCatMap, isPEN, sumUSD, pagosComoGastos } from "../../state/selectors";
 import { getCycleFor, getCycleSpend, getUpcomingTotal, getSharedUsage, curOf } from "../../lib/cycles";
 import { tasaVigente } from "../../lib/fx";
-import { fmtWith } from "../../lib/format";
+import { fmtWith, tamanoQueCabe } from "../../lib/format";
 import { plazoLabel } from "./ProximosPagos";
 import { useStore } from "../../state/store";
 import { PaymentMethodPicker, PmChip } from "../shared/PaymentMethodPicker";
@@ -29,6 +29,17 @@ export default function Home({
     const monthUSD = sumUSD(monthExps); // los dólares no se suman a los soles
     const maxCat = topCats[0]?.amount || 1;
     const creditCards = (data.paymentMethods || []).filter(m => m.type === "credito" && !m.archived);
+    // F59: el monto grande tiene que caber en la tarjeta (124px útiles). Un solo
+    // tamaño para todas —el que le cabe al monto más largo—, porque con un
+    // tamaño por tarjeta los números quedan desparejos uno al lado del otro.
+    const ANCHO_MONTO = 122;
+    const montosTarjetas = creditCards.map(card => {
+      const vig = tasaVigente(card, data);
+      const u = getSharedUsage(card, data.expenses, data.cardPayments, vig && vig.tasa);
+      return { disp: fmt(u.available), usd: u.tieneUsd ? fmtWith(u.balanceUSD, "USD") : "" };
+    });
+    const tamDisponible = Math.min(19, ...montosTarjetas.map(m => tamanoQueCabe(m.disp, ANCHO_MONTO, 19)));
+    const tamDolares = Math.min(14, ...montosTarjetas.filter(m => m.usd).map(m => tamanoQueCabe(m.usd, ANCHO_MONTO, 14, 10)));
 
     return (
       <div style={{ flex: 1, background: "linear-gradient(160deg, #6C5CE7 0%, #5A4BD1 100%)", minHeight: "100vh", display: "flex", flexDirection: "column", paddingBottom: 88 }}>
@@ -191,7 +202,7 @@ export default function Home({
                       <div style={{ fontSize: 12.5, fontWeight: 700, color: C.black, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{card.name}</div>
                     </div>
                     <div style={{ fontSize: 10, fontWeight: 700, color: critica ? C.red : C.muted, letterSpacing: 0.8, textTransform: "uppercase" }}>{critica ? "Te queda" : "Disponible"}</div>
-                    <div style={{ fontFamily: FONT_TITLE, fontSize: 19, fontWeight: 900, color: critica ? C.red : C.black, letterSpacing: -0.5, lineHeight: 1.2 }}>{fmt(available)}</div>
+                    <div style={{ fontFamily: FONT_TITLE, fontSize: tamDisponible, fontWeight: 900, color: critica ? C.red : C.black, letterSpacing: -0.5, lineHeight: 1.2, whiteSpace: "nowrap" }}>{fmt(available)}</div>
                     <div style={{ height: 5, background: "#F0EDE4", borderRadius: 99, overflow: "hidden", marginTop: 7 }}>
                       <div style={{ height: "100%", width: `${Math.min(Math.round(pct), 100)}%`, background: usageColor(pct), borderRadius: 99 }} />
                     </div>
@@ -205,7 +216,7 @@ export default function Home({
                     {uso.tieneUsd && (
                       <div style={{ marginTop: 7, paddingTop: 6, borderTop: "1px solid #EDE9E0" }}>
                         <div style={{ fontSize: 9.5, fontWeight: 700, color: C.muted, letterSpacing: 0.6, textTransform: "uppercase" }}>Debes en dólares</div>
-                        <div style={{ fontFamily: FONT_TITLE, fontSize: 14, fontWeight: 900, color: C.black, letterSpacing: -0.3 }}>{fmtWith(uso.balanceUSD, "USD")}</div>
+                        <div style={{ fontFamily: FONT_TITLE, fontSize: tamDolares, fontWeight: 900, color: C.black, letterSpacing: -0.3, whiteSpace: "nowrap" }}>{fmtWith(uso.balanceUSD, "USD")}</div>
                         <div style={{ fontSize: 9.5, color: C.muted, marginTop: 3, lineHeight: 1.35 }}>
                           {uso.faltaTasa ? "sin tipo de cambio" : "≈" + fmt(uso.usdEnSoles) + " de tu línea"}
                         </div>
