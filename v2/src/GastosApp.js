@@ -70,6 +70,7 @@ export default function App() {
   const [editExtraCategory, setEditExtraCategory] = useState(null);
   const [editExtraName, setEditExtraName] = useState("");
   const [editExtraAmt, setEditExtraAmt] = useState("");
+  const [editExtraDate, setEditExtraDate] = useState(""); // "" = no tocar la fecha
   const [editFixedIncomeName, setEditFixedIncomeName] = useState(null);
   const [editFixedIncomeNameVal, setEditFixedIncomeNameVal] = useState("");
   const [editFixedExpName, setEditFixedExpName] = useState(null);
@@ -746,8 +747,21 @@ export default function App() {
     }});
   };
   const saveExtraEdit = (id) => {
-    setData(p => ({ ...p, incomeExtra: p.incomeExtra.map(i => i.id === id ? { ...i, name: editExtraName || i.name, amount: Number(editExtraAmt) || i.amount, category: editExtraCategory !== undefined ? editExtraCategory : i.category } : i) }));
-    setEditExtraId(null); setEditExtraName(""); setEditExtraAmt(""); setEditExtraCategory(undefined);
+    // F58: la fecha de un ingreso extra se puede corregir. Como al crearlo, el
+    // ingreso vive en el mes de su fecha: si la cambia a otro mes, sale de esta
+    // lista, y hay que decirlo o va a pensar que se borró. Vacía = no se toca.
+    const fecha = editExtraDate ? parseDateInput(editExtraDate) : null;
+    if (editExtraDate && !fecha) { showToast("Esa fecha no es válida"); return; }
+    const mesDestino = fecha ? monthLabelOf(fecha) : null;
+    setData(p => ({ ...p, incomeExtra: p.incomeExtra.map(i => i.id === id ? {
+      ...i,
+      name: editExtraName || i.name,
+      amount: Number(editExtraAmt) || i.amount,
+      category: editExtraCategory !== undefined ? editExtraCategory : i.category,
+      ...(fecha ? { date: fecha.toISOString(), month: mesDestino } : {}),
+    } : i) }));
+    setEditExtraId(null); setEditExtraName(""); setEditExtraAmt(""); setEditExtraCategory(undefined); setEditExtraDate("");
+    if (mesDestino && mesDestino !== curMonth) showToast("Pasó a " + mesDestino);
   };
   const saveCatEdit = (type) => {
     if (!catEditName.trim()) return;
@@ -1125,6 +1139,7 @@ export default function App() {
           editIncomeDayId={editIncomeDayId} setEditIncomeDayId={setEditIncomeDayId} editIncomeDayVal={editIncomeDayVal} setEditIncomeDayVal={setEditIncomeDayVal} saveIncomeDay={saveIncomeDay}
           showAddExtra={showAddExtra} setShowAddExtra={setShowAddExtra} newExtraName={newExtraName} setNewExtraName={setNewExtraName} newExtraAmt={newExtraAmt} setNewExtraAmt={setNewExtraAmt} addExtra={addExtra} deleteExtra={deleteExtra}
           editExtraId={editExtraId} setEditExtraId={setEditExtraId} editExtraName={editExtraName} setEditExtraName={setEditExtraName} editExtraAmt={editExtraAmt} setEditExtraAmt={setEditExtraAmt}
+          editExtraDate={editExtraDate} setEditExtraDate={setEditExtraDate}
           editExtraCategory={editExtraCategory} setEditExtraCategory={setEditExtraCategory} saveExtraEdit={saveExtraEdit}
           traerFijosDe={traerIngresosDe} onTraerFijos={() => setShowMesNuevo(true)}
         />
