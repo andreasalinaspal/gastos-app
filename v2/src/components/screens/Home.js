@@ -289,7 +289,7 @@ export default function Home({
                         </div>
                       </div>
                       <span style={{ fontSize: 16, fontWeight: 600, color: "rgba(43,10,15,0.9)", marginRight: 10 }}>-{curOf(e) === "USD" ? fmtWith(e.amount, "USD") : fmt(e.amount)}</span>
-                      <button onClick={() => deleteExpense(e.id)} style={{ background: "#2B0A0F", border: "none", borderRadius: 8, padding: 8, cursor: "pointer" }}><TrashIcon size={16} color="#FBF3E8" /></button>
+                      <button onClick={() => deleteExpense(e.id)} style={{ background: "#FBF3E8", border: "none", borderRadius: 8, padding: 8, cursor: "pointer" }}><TrashIcon size={16} color="#2B0A0F" /></button>
                     </div>
                   )}
                 </div>
