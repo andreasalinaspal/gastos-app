@@ -1231,8 +1231,8 @@ export default function App() {
       {showNotifPanel && (
         <NotifPanel setShowNotifPanel={setShowNotifPanel} budgetAlerts={budgetAlerts} />
       )}
-      <nav style={{ position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 430, background: tab === "home" ? "rgba(185,168,245,0.96)" : "#fff", borderTop: tab === "home" ? "1px solid rgba(43,10,15,0.12)" : "1px solid #E0DCD4", display: "flex", justifyContent: "space-around", alignItems: "center", padding: "0 8px 14px", zIndex: 100, backdropFilter: "blur(12px)", height: 80 }}>
-        {[TABS[0], TABS[1]].map(t => { const active = tab === t.id; const color = tab === "home" ? (active ? "#2B0A0F" : "rgba(43,10,15,0.5)") : (active ? C.purple : C.muted); return (
+      <nav style={{ position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 430, background: "rgba(43,10,15,0.97)", borderTop: "none", display: "flex", justifyContent: "space-around", alignItems: "center", padding: "0 8px 14px", zIndex: 100, backdropFilter: "blur(12px)", height: 80 }}>
+        {[TABS[0], TABS[1]].map(t => { const active = tab === t.id; const color = active ? C.lime : "rgba(251,243,232,0.55)"; return (
           <button key={t.id} onClick={() => setTab(t.id)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, background: "none", border: "none", cursor: "pointer", padding: "4px 10px", color, fontSize: 10, fontWeight: active ? 700 : 500, fontFamily: "inherit", letterSpacing: 0.3 }}>
             <t.Icon size={22} color={color} />{t.label}
           </button>
@@ -1242,7 +1242,7 @@ export default function App() {
             <PlusIcon size={26} color={C.chocolate} />
           </button>
         </div>
-        {[TABS[2], TABS[3]].map(t => { const active = tab === t.id; const color = tab === "home" ? (active ? "#2B0A0F" : "rgba(43,10,15,0.5)") : (active ? C.purple : C.muted); return (
+        {[TABS[2], TABS[3]].map(t => { const active = tab === t.id; const color = active ? C.lime : "rgba(251,243,232,0.55)"; return (
           <button key={t.id} onClick={() => setTab(t.id)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, background: "none", border: "none", cursor: "pointer", padding: "4px 10px", color, fontSize: 10, fontWeight: active ? 700 : 500, fontFamily: "inherit", letterSpacing: 0.3 }}>
             <t.Icon size={22} color={color} />{t.label}
           </button>
