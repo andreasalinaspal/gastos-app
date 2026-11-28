@@ -111,6 +111,21 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, registrado: false, motivo: "ya llegó por " + gemelas[0].source });
     }
 
+    // El mismo aviso dos veces por la MISMA vía: el banco manda dos correos
+    // distintos por una compra (cada uno con su id de Gmail, así que el ancla de
+    // arriba no los junta). Misma plata, mismo comercio, misma hora (con un minuto de margen).
+    const ventanaCorta = 60 * 1000; // el mismo aviso trae la misma hora; dos compras reales casi nunca caen en el mismo minuto
+    const { data: mellizas } = await admin.from("inbox")
+      .select("id")
+      .eq("user_id", userId).eq("amount", amount).eq("currency", currency)
+      .eq("source", source).eq("merchant", merchant)
+      .gte("occurred_at", new Date(new Date(occurredAt).getTime() - ventanaCorta).toISOString())
+      .lte("occurred_at", new Date(new Date(occurredAt).getTime() + ventanaCorta).toISOString())
+      .limit(1);
+    if (mellizas && mellizas.length > 0) {
+      return res.status(200).json({ ok: true, registrado: false, motivo: "ya estaba (mismo aviso)" });
+    }
+
     const { error } = await admin.from("inbox").insert({
       user_id: userId,
       amount, merchant, currency, source,
