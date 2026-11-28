@@ -1,4 +1,4 @@
-import { C, FONT_TITLE, cardStyle, inputStyle } from "../../theme";
+import { C, FONT_TITLE, cardStyleBlanca as cardStyle, inputStyle } from "../../theme";
 import { TrashIcon } from "./icons";
 import { MONTHS_SHORT, DAYS } from "../../lib/dates";
 import { genId, fmtWith } from "../../lib/format";

@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { C, FONT_TITLE, cardStyle as cardStyleBlanca } from "../../theme";
+import { C, FONT_TITLE, cardStyle } from "../../theme";
 import { Segmentado } from "../shared/Segmentado";
 
-// Las tarjetas de contenido van translúcidas sobre el lavanda (ver DISENO.md).
-const cardStyle = { ...cardStyleBlanca, background: "rgba(255,255,255,0.32)", boxShadow: "none" };
 import { subStyle } from "../shared/subnav";
 import { getCycleFor, getSharedUsage, getLineUsage, getBalanceBreakdown, getNextPayment, getCardPayments, cardCurrencies, curOf, buildStatementEntry } from "../../lib/cycles";
 import { tasaVigente, textoTasa } from "../../lib/fx";

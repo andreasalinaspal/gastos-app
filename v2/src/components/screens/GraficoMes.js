@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { C } from "../../theme";
 import { MONTHS_SHORT } from "../../lib/dates";
 
@@ -12,6 +12,8 @@ export default function GraficoMes({ items, hoy, fmt }) {
   const [modo, setModo] = useState("acum");
   const [sel, setSel] = useState(null);
   const ref = useRef(null);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const diasDelMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate();
   const n = hoy.getDate(); // días transcurridos: la línea llega hasta hoy
@@ -36,9 +38,13 @@ export default function GraficoMes({ items, hoy, fmt }) {
   const max = Math.max(1, ...vals);
   const X = (i) => P + (diasDelMes > 1 ? i / (diasDelMes - 1) : 0) * (W - 2 * P);
   const Y = (v) => H - P - (v / max) * (H - 2 * P - 6);
-  const s = sel === null ? n - 1 : Math.min(sel, n - 1);
+  // La burbuja y el marcador solo salen mientras ella toca o desliza (y un momento
+  // después), no por defecto.
+  const activo = sel !== null;
+  const s = activo ? Math.min(sel, n - 1) : n - 1;
 
   const desde = (e) => {
+    clearTimeout(timer.current);
     const el = ref.current; if (!el) return;
     const r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width * W;
@@ -57,8 +63,10 @@ export default function GraficoMes({ items, hoy, fmt }) {
     <div style={{ margin: "6px 20px 0" }}>
       <div ref={ref} style={{ position: "relative", height: H, touchAction: "pan-y", cursor: "crosshair" }}
         onPointerDown={(e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} desde(e); }}
-        onPointerMove={(e) => { if (e.buttons || e.pointerType === "mouse") desde(e); }}>
-        <div style={{ position: "absolute", top: 0, left: izquierda, width: ANCHO, zIndex: 5, background: C.chocolate, color: "#FBF3E8", borderRadius: 12, padding: "7px 10px", fontSize: 11.5, lineHeight: 1.45, boxShadow: "0 6px 18px rgba(43,10,15,0.3)", pointerEvents: "none" }}>
+        onPointerMove={(e) => { if (e.buttons || e.pointerType === "mouse") desde(e); }}
+        onPointerUp={() => { clearTimeout(timer.current); timer.current = setTimeout(() => setSel(null), 2500); }}
+        onPointerLeave={() => { clearTimeout(timer.current); timer.current = setTimeout(() => setSel(null), 600); }}>
+        {activo && <div style={{ position: "absolute", top: 0, left: izquierda, width: ANCHO, zIndex: 5, background: C.chocolate, color: "#FBF3E8", borderRadius: 12, padding: "7px 10px", fontSize: 11.5, lineHeight: 1.45, boxShadow: "0 6px 18px rgba(43,10,15,0.3)", pointerEvents: "none" }}>
           <b style={{ display: "block", fontSize: 12, color: C.lime }}>{s + 1} {MONTHS_SHORT[hoy.getMonth()].toLowerCase()}</b>
           {dia[s] > 0 ? "Gastaste " + fmt(dia[s]) : "No gastaste"}
           {top3Dia(s).map(([nombre, c]) => (
@@ -67,7 +75,7 @@ export default function GraficoMes({ items, hoy, fmt }) {
             </div>
           ))}
           <div style={{ marginTop: 3, paddingTop: 3, borderTop: "1px solid rgba(251,243,232,0.25)" }}>Llevas {fmt(acum[s])}</div>
-        </div>
+        </div>}
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ width: "100%", height: "100%", display: "block" }}>
           {modo === "acum" ? (
             <>
@@ -78,11 +86,11 @@ export default function GraficoMes({ items, hoy, fmt }) {
             vals.map((v, i) => {
               const bw = (W - 2 * P) / diasDelMes * 0.62;
               const hh = Math.max(v > 0 ? 3 : 0, H - P - Y(v));
-              return <rect key={i} x={X(i) - bw / 2} y={H - P - hh} width={bw} height={hh} rx="2" fill={C.chocolate} opacity={i === s ? 1 : 0.55} />;
+              return <rect key={i} x={X(i) - bw / 2} y={H - P - hh} width={bw} height={hh} rx="2" fill={C.chocolate} opacity={!activo || i === s ? 1 : 0.55} />;
             })
           )}
-          <line x1={X(s)} x2={X(s)} y1="4" y2={H - P} stroke={C.chocolate} strokeWidth="1.5" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" opacity="0.6" />
-          {modo === "acum" && <circle cx={X(s)} cy={marcadorY} r="5" fill={C.chocolate} stroke={C.lime} strokeWidth="2" vectorEffect="non-scaling-stroke" />}
+          {activo && <line x1={X(s)} x2={X(s)} y1="4" y2={H - P} stroke={C.chocolate} strokeWidth="1.5" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" opacity="0.6" />}
+          {activo && modo === "acum" && <circle cx={X(s)} cy={marcadorY} r="5" fill={C.chocolate} stroke={C.lime} strokeWidth="2" vectorEffect="non-scaling-stroke" />}
         </svg>
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, fontWeight: 800, color: C.muted, marginTop: 2, padding: "0 4px" }}>

@@ -3,7 +3,10 @@ export const C = { green: "#1B6B3A", greenLight: "#2D9F5B", orange: "#E8561E", o
 export const FONT_TITLE = "'Syne', system-ui, sans-serif";
 export const FONT_BODY  = "'ClashGrotesk', system-ui, sans-serif";
 export const inputStyle = { width: "100%", padding: "12px 14px", borderRadius: 10, border: "1.5px solid #D4D0C8", fontSize: 15, fontFamily: FONT_BODY, background: "#FAFAF5", boxSizing: "border-box" };
-export const cardStyle = { background: "#fff", borderRadius: 14, boxShadow: "0 1px 6px rgba(0,0,0,0.04)" };
+// Tarjetas de contenido: translúcidas sobre el lavanda (ver DISENO.md). La blanca
+// queda para lo que va dentro de una hoja blanca o sobre un fondo que no es lavanda.
+export const cardStyleBlanca = { background: "#fff", borderRadius: 14, boxShadow: "0 1px 6px rgba(0,0,0,0.04)" };
+export const cardStyle = { background: "rgba(255,255,255,0.32)", borderRadius: 14, boxShadow: "none" };
 // Semáforo de uso de línea de crédito: verde <30%, naranja claro 30-60%,
 // naranja 60-90%, ROJO desde 90%.
 //

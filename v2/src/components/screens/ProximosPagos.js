@@ -164,9 +164,9 @@ export function ProximosPagosScreen({ subScreen, setSubScreen, fmt, traerFijosDe
         <>
           {/* Total que vence en los próximos 30 días */}
           <div style={{ padding: "0 16px 14px" }}>
-            <div style={{ background: C.black, borderRadius: 18, padding: "20px 22px" }}>
+            <div style={{ background: C.chocolate, borderRadius: 18, padding: "20px 22px" }}>
               <div style={{ fontSize: 10, fontWeight: 700, color: "rgba(255,255,255,0.55)", letterSpacing: 1.4, textTransform: "uppercase" }}>Vence en los próximos 30 días</div>
-              <div style={{ fontFamily: FONT_TITLE, fontSize: 44, fontWeight: 900, color: "#fff", letterSpacing: -1.5, lineHeight: 1.1, marginTop: 4 }}>{fmt(total30)}</div>
+              <div style={{ fontFamily: FONT_TITLE, fontSize: 44, fontWeight: 900, color: C.lime, letterSpacing: -1.5, lineHeight: 1.1, marginTop: 4 }}>{fmt(total30)}</div>
               <div style={{ fontSize: 13, color: "rgba(255,255,255,0.6)", marginTop: 4 }}>
                 {total30 > 0 && proximo
                   ? <>{items.filter(i => i.status === "por-vencer").length === 1 ? "Un estado de cuenta" : `${items.filter(i => i.status === "por-vencer").length} estados de cuenta`} · el más cercano {plazoLabel(proximo.days)}</>
@@ -308,16 +308,16 @@ export function ProximosPagosScreen({ subScreen, setSubScreen, fmt, traerFijosDe
             <>
               <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 1.5, textTransform: "uppercase", padding: "14px 20px 8px" }}>Tus dólares, aparte</div>
               <div style={{ padding: "0 16px 14px" }}>
-                <div style={{ background: C.green, borderRadius: 18, padding: "18px 20px" }}>
-                  <div style={{ fontSize: 10, fontWeight: 700, color: "rgba(255,255,255,0.6)", letterSpacing: 1.4, textTransform: "uppercase" }}>Vence en los próximos 30 días</div>
-                  <div style={{ fontFamily: FONT_TITLE, fontSize: 38, fontWeight: 900, color: "#fff", letterSpacing: -1.2, lineHeight: 1.1, marginTop: 4 }}>{fmtUsd(usd.total30)}</div>
+                <div style={{ background: "#9DBBE3", borderRadius: 18, padding: "18px 20px" }}>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: "rgba(43,10,15,0.8)", letterSpacing: 1.4, textTransform: "uppercase" }}>Vence en los próximos 30 días</div>
+                  <div style={{ fontFamily: FONT_TITLE, fontSize: 38, fontWeight: 900, color: C.chocolate, letterSpacing: -1.2, lineHeight: 1.1, marginTop: 4 }}>{fmtUsd(usd.total30)}</div>
                   {/* Equivalente del total en dólares: solo para tenerlo. Sigue
                       sin entrar en la cuenta de soles de arriba. */}
                   <EquivalenteSoles
                     montoUSD={usd.total30} card={null} data={data}
-                    style={{ color: "rgba(255,255,255,0.8)", fontSize: 12, marginTop: 6 }}
+                    style={{ color: "rgba(43,10,15,0.8)", fontSize: 12, marginTop: 6 }}
                   />
-                  <div style={{ fontSize: 12.5, color: "rgba(255,255,255,0.75)", marginTop: 6, lineHeight: 1.5 }}>
+                  <div style={{ fontSize: 12.5, color: "rgba(43,10,15,0.8)", marginTop: 6, lineHeight: 1.5 }}>
                     Esta deuda se paga aparte, en dólares. <strong>No está incluida</strong> en la cuenta de arriba.
                     {hayTasa
                       ? " El equivalente en soles es referencial: tu banco aplica su propio tipo de cambio a las compras con tarjeta."

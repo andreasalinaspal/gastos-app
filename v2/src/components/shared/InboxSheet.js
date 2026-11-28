@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { C, FONT_TITLE, cardStyle, inputStyle } from "../../theme";
+import { C, FONT_TITLE, cardStyleBlanca as cardStyle, inputStyle } from "../../theme";
 import { fmtWith } from "../../lib/format";
 import { sugerirCategoria } from "../../lib/comercios";
 

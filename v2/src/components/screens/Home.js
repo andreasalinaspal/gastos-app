@@ -245,6 +245,8 @@ export default function Home({
           // F107: sin nada por pagar la tarjeta no aparece (antes decía "estás al
           // día"). Con algo por pagar, o con deuda sin estado de cuenta, sí.
           if (!proximo && !sinDato && !(total30 > 0) && !(usd30 > 0)) return null;
+          // F115: en "Hoy" no se muestra; vive solo en "Este mes".
+          if (!verMes) return null;
           return (
             <div style={{ padding: "18px 20px 0" }}>
               <div onClick={() => setSubScreen("proximos-pagos")} style={{ background: "#fff", borderRadius: 18, padding: "14px 16px", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, boxShadow: "0 4px 18px rgba(0,0,0,0.18)" }}>
