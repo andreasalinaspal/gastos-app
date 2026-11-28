@@ -185,16 +185,16 @@ export default function Ingresos({
                     </div>
                   )}
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: 10 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: 10 }}>
                   {editIncomeId === i.id ? (
                     <>
                       <input type="number" value={editIncomeAmt} onChange={e => setEditIncomeAmt(e.target.value)} inputMode="decimal" autoFocus style={{ ...inputStyle, width: 90, padding: "6px 10px", fontSize: 14, color: C.black }} />
                       <button onClick={() => saveIncomeAmt(i.id)} style={{ background: C.lime, color: C.chocolate, border: "none", borderRadius: 8, padding: "6px 12px", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>OK</button>
                     </>
                   ) : (
-                    <button onClick={() => { setEditIncomeId(i.id); setEditIncomeAmt(i.amount > 0 ? String(i.amount) : ""); }} style={{ background: "none", border: "1.5px solid #D4D0C8", borderRadius: 10, padding: "8px 14px", fontSize: 14, fontWeight: 600, color: C.muted, cursor: "pointer", fontFamily: "inherit" }}>{i.amount > 0 ? fmtIngreso(i, fmt) : "Agregar >"}</button>
+                    <button onClick={() => { setEditIncomeId(i.id); setEditIncomeAmt(i.amount > 0 ? String(i.amount) : ""); }} style={{ background: "rgba(43,10,15,0.1)", border: "none", borderRadius: 10, padding: "8px 14px", fontSize: 14, fontWeight: 800, color: C.chocolate, cursor: "pointer", fontFamily: FONT_TITLE }}>{i.amount > 0 ? fmtIngreso(i, fmt) : "Agregar >"}</button>
                   )}
-                  <button onClick={() => deleteFixedIncome(i.id)} style={{ background: "none", border: "none", cursor: "pointer", padding: 4 }}><TrashIcon /></button>
+                  <button onClick={() => deleteFixedIncome(i.id)} style={{ background: "rgba(43,10,15,0.1)", border: "none", borderRadius: 8, padding: 8, cursor: "pointer", display: "flex" }}><TrashIcon size={16} color="#fff" /></button>
                 </div>
               </div>
             </div>
@@ -266,8 +266,8 @@ export default function Ingresos({
                       )}
                     </div>
                   </div>
-                  <span style={{ fontSize: 17, fontWeight: 800, color: C.green, marginRight: 8 }}>{fmtIngreso(i, fmt)}</span>
-                  <button onClick={() => deleteExtra(i.id)} style={{ background: "none", border: "none", cursor: "pointer", padding: 4 }}><TrashIcon /></button>
+                  <span style={{ fontSize: 17, fontWeight: 800, color: C.chocolate, fontFamily: FONT_TITLE, marginRight: 10 }}>{fmtIngreso(i, fmt)}</span>
+                  <button onClick={() => deleteExtra(i.id)} style={{ background: "rgba(43,10,15,0.1)", border: "none", borderRadius: 8, padding: 8, cursor: "pointer", display: "flex" }}><TrashIcon size={16} color="#fff" /></button>
                 </div>
               )}
             </div>
