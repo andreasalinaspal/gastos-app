@@ -48,7 +48,7 @@ export function PmChip({ pm, dark }) {
   if (!pm) return null;
   const accent = pm.type === "credito" ? (pm.color || C.purple) : C.muted;
   const style = dark
-    ? { background: "#9DBBE3", color: "#2B0A0F", borderRadius: 20, padding: "1px 8px", fontSize: 11, fontWeight: 600, whiteSpace: "nowrap" }
+    ? { background: "rgba(212,222,46,0.3)", color: "#2B0A0F", borderRadius: 20, padding: "1px 8px", fontSize: 11, fontWeight: 600, whiteSpace: "nowrap" }
     : { background: accent + "1A", color: pm.type === "credito" ? accent : "#6E6E72", borderRadius: 20, padding: "1px 8px", fontSize: 11, fontWeight: 600, whiteSpace: "nowrap" };
   return <span style={style}>{pmEmoji(pm)} {pm.name}</span>;
 }
