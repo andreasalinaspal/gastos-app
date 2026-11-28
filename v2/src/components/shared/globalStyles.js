@@ -10,5 +10,10 @@ export const sharedStyle = `
     input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
     input[type="number"] { -moz-appearance: textfield; }
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; margin: 0; }
+    /* El selector de fecha de iOS trae un ancho propio y se sale de su cuadro.
+       Se le quita la apariencia nativa y se lo obliga a respetar el contenedor. */
+    input[type="date"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 46px; text-align: left; }
+    input[type="date"]::-webkit-date-and-time-value { text-align: left; min-width: 0; }
+    input[type="date"]::-webkit-calendar-picker-indicator { margin: 0; }
     ::-webkit-scrollbar { width: 0; }
   `;

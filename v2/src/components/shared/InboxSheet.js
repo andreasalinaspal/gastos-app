@@ -59,7 +59,7 @@ function InboxItemForm({ item, data, onRegister, onDiscard }) {
   return (
     <div style={{ ...cardStyle, padding: "16px 16px 18px" }}>
       <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>Comercio</div>
-      <input type="text" value={desc} onChange={e => setDesc(e.target.value)} placeholder="Comercio" style={{ ...inputStyle, color: C.black, marginBottom: 12, display: "block", minWidth: 0, maxWidth: "100%", WebkitAppearance: "none", appearance: "none" }} />
+      <input type="text" value={desc} onChange={e => setDesc(e.target.value)} placeholder="Comercio" style={{ ...inputStyle, color: C.black, marginBottom: 12 }} />
 
       <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>Monto</div>
       <input type="number" value={amt} onChange={e => setAmt(e.target.value)} inputMode="decimal" placeholder="Monto" style={{ ...inputStyle, color: C.black, marginBottom: 8 }} />
@@ -73,7 +73,7 @@ function InboxItemForm({ item, data, onRegister, onDiscard }) {
       </div>
 
       <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>Fecha</div>
-      <input type="date" value={dateStr} onChange={e => setDateStr(e.target.value)} style={{ ...inputStyle, color: C.black, marginBottom: 12 }} />
+      <div style={{ overflow: "hidden", borderRadius: 10, marginBottom: 12 }}><input type="date" value={dateStr} onChange={e => setDateStr(e.target.value)} style={{ ...inputStyle, color: C.black, display: "block", width: "100%", minWidth: 0, maxWidth: "100%", WebkitAppearance: "none", appearance: "none", textAlign: "left" }} /></div>
 
       <div style={{ marginBottom: 12 }}>
         <CategoryPicker value={cat} onChange={setCat} subValue={sub} onSubChange={setSub} />
