@@ -16,6 +16,7 @@ const etiqueta = { fontSize: 12, fontWeight: 800, letterSpacing: 1.5, textTransf
 
 export default function Analisis({ data, offset, fmt }) {
   const [tip, setTip] = useState(null);       // { i, left, ax } burbuja del gráfico
+  const [selDona, setSelDona] = useState(null); // categoría tocada en la dona
   const [detalle, setDetalle] = useState(null); // categoría abierta en su propia pantalla
   const cw = useRef(null);
   const hist = offset === "hist";
@@ -174,14 +175,25 @@ export default function Analisis({ data, offset, fmt }) {
             <svg viewBox="0 0 100 100" style={{ width: "100%", height: "100%", transform: "rotate(-90deg)" }}>
               {(() => { let acc = 0; return cats.map((c, i) => {
                 const f = c.amount / totalCats, len = Math.max(0, f * CIRC - 1.6), off = -acc; acc += f * CIRC;
-                return <circle key={c.name} cx="50" cy="50" r={R} fill="none" stroke={COLORES[i % COLORES.length]} strokeWidth="8" strokeLinecap="round" strokeDasharray={len + " " + (CIRC - len)} strokeDashoffset={off} />;
+                return <circle key={c.name} cx="50" cy="50" r={R} fill="none" stroke={COLORES[i % COLORES.length]} strokeWidth={selDona === i ? 11 : 8} strokeLinecap="round" strokeDasharray={len + " " + (CIRC - len)} strokeDashoffset={off} opacity={selDona === null || selDona === i ? 1 : 0.35} style={{ cursor: "pointer" }} onClick={(e) => { e.stopPropagation(); setSelDona(selDona === i ? null : i); }} />;
               }); })()}
             </svg>
-            <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-              <small style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 1.3, textTransform: "uppercase", color: C.muted }}>Total</small>
-              <b style={{ fontFamily: FONT_TITLE, fontSize: totalCats >= 100000 ? 18 : 22, letterSpacing: -0.5, marginTop: 2 }}>{fmt(totalCats)}</b>
-              <span style={{ fontSize: 11.5, color: C.muted, fontWeight: 600, marginTop: 2 }}>{cats.length} {cats.length === 1 ? "categoría" : "categorías"}</span>
-            </div>
+            {(() => {
+              const sc = selDona !== null ? cats[selDona] : null;
+              return (
+                <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none", padding: "0 44px", textAlign: "center" }}>
+                  <small style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 1.3, textTransform: "uppercase", color: C.muted }}>{sc ? sc.emoji + " " + sc.name : "Total"}</small>
+                  <b style={{ fontFamily: FONT_TITLE, fontSize: (sc ? sc.amount : totalCats) >= 100000 ? 18 : 22, letterSpacing: -0.5, marginTop: 2 }}>{fmt(sc ? sc.amount : totalCats)}</b>
+                  {sc ? (
+                    <button onClick={(e) => { e.stopPropagation(); setDetalle(sc); }} style={{ pointerEvents: "auto", marginTop: 6, border: 0, borderRadius: 12, padding: "5px 11px", background: C.lime, color: C.chocolate, fontSize: 11.5, fontWeight: 800, cursor: "pointer" }}>
+                      {Math.round(sc.amount / totalCats * 100)}% · Ver gastos ›
+                    </button>
+                  ) : (
+                    <span style={{ fontSize: 11.5, color: C.muted, fontWeight: 600, marginTop: 2 }}>{cats.length} {cats.length === 1 ? "categoría" : "categorías"}</span>
+                  )}
+                </div>
+              );
+            })()}
           </div>
           <div style={{ fontSize: 11.5, lineHeight: 1.4, color: C.muted, marginTop: 12, textAlign: "center" }}>
             Cuenta tus compras el día que las hiciste, con tarjeta incluida. Los pagos de tarjeta no aparecen aquí (ya los contaste al comprar), ni tus gastos fijos.
