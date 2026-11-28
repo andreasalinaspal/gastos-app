@@ -4,8 +4,12 @@ export const DAYS = ["Domingo","Lunes","Martes","Miercoles","Jueves","Viernes","
 
 export function getToday() { const d = new Date(); return DAYS[d.getDay()].toUpperCase() + ", " + d.getDate() + " DE " + MONTHS[d.getMonth()].toUpperCase(); }
 export function getCurrentMonthLabel() { const d = new Date(); return MONTHS[d.getMonth()] + " " + d.getFullYear(); }
-export function getMonthLabel(offset) { const d = new Date(); d.setMonth(d.getMonth() + offset); return MONTHS[d.getMonth()] + " " + d.getFullYear(); }
-export function getMonthShort(offset) { const d = new Date(); d.setMonth(d.getMonth() + offset); return MONTHS_SHORT[d.getMonth()] + " " + d.getFullYear(); }
+// OJO: se fija el día 1 antes de mover el mes. Con `setMonth` directo, el 31 de
+// diciembre menos un mes daba "31 de noviembre", que no existe y se desborda a
+// diciembre: los meses de atrás salían corridos justo en los días 29, 30 y 31.
+function mesConOffset(offset) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + offset); return d; }
+export function getMonthLabel(offset) { const d = mesConOffset(offset); return MONTHS[d.getMonth()] + " " + d.getFullYear(); }
+export function getMonthShort(offset) { const d = mesConOffset(offset); return MONTHS_SHORT[d.getMonth()] + " " + d.getFullYear(); }
 
 // Etiqueta de mes ("Marzo 2026") a partir de una fecha concreta — la misma forma
 // que usa `month` en los gastos, para que un gasto con fecha de otro mes caiga en ESE mes.

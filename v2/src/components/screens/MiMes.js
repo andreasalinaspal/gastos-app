@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { C, FONT_TITLE, cardStyle, inputStyle } from "../../theme";
 import { TrashIcon } from "../shared/icons";
-import { MONTHS_SHORT, DAYS, getMonthShort } from "../../lib/dates";
+import { MONTHS_SHORT, DAYS, getMonthShort, getMonthLabel } from "../../lib/dates";
 import { useStore } from "../../state/store";
 import { Segmentado } from "../shared/Segmentado";
+import { MesSelector } from "../shared/MesSelector";
+import Analisis from "./Analisis";
+import { mesesConDatos } from "../../lib/analisis";
 import { curOf } from "../../lib/cycles";
 import { fechaEfectiva, esRecibido, curOfIngreso, tasaDeIngreso, montoEnSoles } from "../../lib/ingresos";
 import { sumUSD } from "../../state/selectors";
@@ -26,9 +29,15 @@ export default function MiMes({
     // un pago que le hacen el mes siguiente: tiene que poder verlo antes de que
     // llegue, no descubrirlo cuando cambie el mes.
     const haySiguiente = getMonthData(1).ingresos.some(i => (Number(i.amount) || 0) > 0) || getMonthData(1).exps.length > 0;
+    // Los 3 meses de siempre, más los anteriores que tengan datos (hasta 12 atrás),
+    // y el Histórico al final.
+    const extra = mesesConDatos(data, 11).filter(o => o < -2);
     const mtabs = [
-      ...(haySiguiente ? [{ label: getMonthShort(1), val: 1 }] : []),
-      { label: "Este mes", val: 0 }, { label: getMonthShort(-1), val: -1 }, { label: getMonthShort(-2), val: -2 }, { label: "Historico", val: "hist" },
+      ...(haySiguiente ? [{ label: getMonthLabel(1), val: 1 }] : []),
+      { label: getMonthLabel(0), val: 0, hint: "actual" },
+      { label: getMonthLabel(-1), val: -1 }, { label: getMonthLabel(-2), val: -2 },
+      ...extra.map(o => ({ label: getMonthLabel(o), val: o })),
+      { label: "Histórico", val: "hist", hint: "todos los meses" },
     ];
     const d = monthTab === "hist" ? getMonthData(0) : getMonthData(monthTab);
     const isNeg = d.balanceHoy < 0;
@@ -58,12 +67,12 @@ export default function MiMes({
           </div>
           <div style={{ borderBottom: "3px solid " + C.chocolate, marginTop: 6, width: 70, marginBottom: 16 }} />
         </div>
-        <Segmentado opciones={mtabs.map(t => ({ id: t.val, label: t.label }))} valor={monthTab} onChange={(v) => { setMonthTab(v); setMiMesSubTab("balance"); }} style={{ margin: "0 20px 14px" }} />
+        <MesSelector opciones={mtabs.map(t => ({ val: t.val, label: t.label, hint: t.hint }))} valor={monthTab} onChange={setMonthTab} style={{ margin: "0 20px 14px" }} />
         {/* Sub-tabs */}
-        {monthTab !== "hist" && (
-          <Segmentado opciones={[{ id: "balance", label: "Resumen" }, { id: "presupuesto", label: "Presupuesto" }]} valor={miMesSubTab} onChange={setMiMesSubTab} style={{ margin: "0 20px 16px" }} />
-        )}
-        {monthTab === "hist" ? (
+        <Segmentado opciones={[{ id: "balance", label: "Resumen" }, { id: "analisis", label: "Análisis" }, { id: "presupuesto", label: "Presupuesto" }]} valor={miMesSubTab} onChange={setMiMesSubTab} style={{ margin: "0 20px 16px" }} />
+        {miMesSubTab === "analisis" ? (
+          <Analisis data={data} offset={monthTab} fmt={fmt} />
+        ) : monthTab === "hist" ? (
           <div style={{ padding: "0 24px" }}>
             <div style={{ ...cardStyle, padding: 20 }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, letterSpacing: 1, marginBottom: 16, textTransform: "uppercase" }}>Gastos por mes</div>

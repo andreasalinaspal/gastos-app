@@ -83,3 +83,20 @@ describe("normalizaDiaDelMes", () => {
     expect(normalizaDiaDelMes("")).toBe(null);
   });
 });
+
+import { vi, afterEach } from "vitest";
+import { getMonthLabel, getMonthShort } from "./dates";
+describe("los meses de atrás no se corren el día 31", () => {
+  afterEach(() => vi.useRealTimers());
+  it("31 de diciembre: el mes anterior es noviembre, no diciembre", () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 31, 10));
+    expect(getMonthLabel(-1)).toBe("Noviembre 2026");
+    expect(getMonthLabel(-2)).toBe("Octubre 2026");
+    expect(getMonthLabel(1)).toBe("Enero 2027");
+    expect(getMonthShort(-1)).toBe("Nov 2026");
+  });
+  it("31 de marzo: el mes anterior es febrero", () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 2, 31, 10));
+    expect(getMonthLabel(-1)).toBe("Febrero 2026");
+  });
+});
