@@ -176,12 +176,35 @@ export function parseFecha(crudo) {
   return isNaN(d.getTime()) ? null : d;
 }
 
-// Días que faltan para el último día de pago. null si no hay fecha.
-export function diasParaVencer(card, hoy = new Date()) {
+// F87: el vencimiento se repite cada mes. Ella copia del banco UNA fecha y esa
+// fecha marca el día: si ya pasó, el próximo vencimiento es el mismo día del mes
+// siguiente (si el mes es más corto, su último día). Así la alerta no se queda
+// diciendo "venció hace 40 días" ni exige que ella vuelva a escribir la fecha.
+// Lo que NO se repite es el monto: el mínimo cambia con cada estado de cuenta, y
+// por eso `repetida` avisa que el monto es el del mes anterior.
+export function proximaFechaDePago(card, hoy = new Date()) {
   if (!card || !card.venceEl) return null;
-  const d = parseFecha(card.venceEl);
-  if (!d) return null;
-  return Math.round((startOfDay(d) - startOfDay(hoy)) / (24 * 60 * 60 * 1000));
+  const base = parseFecha(card.venceEl);
+  if (!base) return null;
+  const h = startOfDay(hoy);
+  if (startOfDay(base) >= h) return { fecha: base, repetida: false };
+  const dia = base.getDate();
+  let y = base.getFullYear(), m = base.getMonth();
+  let d = base;
+  for (let i = 0; i < 600 && startOfDay(d) < h; i++) {
+    m += 1;
+    if (m > 11) { m = 0; y += 1; }
+    const ultimo = new Date(y, m + 1, 0).getDate();
+    d = new Date(y, m, Math.min(dia, ultimo), 12, 0, 0, 0);
+  }
+  return { fecha: d, repetida: true };
+}
+
+// Días que faltan para el próximo día de pago. null si no hay fecha.
+export function diasParaVencer(card, hoy = new Date()) {
+  const p = proximaFechaDePago(card, hoy);
+  if (!p) return null;
+  return Math.round((startOfDay(p.fecha) - startOfDay(hoy)) / (24 * 60 * 60 * 1000));
 }
 
 // Lo que el banco le pide este mes, ordenado por urgencia. Las que no tienen
@@ -192,6 +215,8 @@ export function agendaDePagos(cards, hoy = new Date()) {
     .map(c => ({
       card: c,
       dias: diasParaVencer(c, hoy),
+      proximaFecha: (proximaFechaDePago(c, hoy) || {}).fecha || null,
+      repetida: !!(proximaFechaDePago(c, hoy) || {}).repetida,
       minimoPEN: num(c.minimoPEN), minimoUSD: num(c.minimoUSD),
       pagoMesPEN: num(c.pagoMesPEN), pagoMesUSD: num(c.pagoMesUSD),
     }))

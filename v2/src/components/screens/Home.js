@@ -127,7 +127,7 @@ export default function Home({
                     </div>
                   </div>
                 ))}
-                <div style={{ fontSize: 12, color: "rgba(43,10,15,0.8)", marginTop: 6 }}>Toca para ver cuánto puedes abonar ›</div>
+                <div style={{ fontSize: 12, color: "rgba(43,10,15,0.8)", marginTop: 6 }}>{porVencer.some(x => x.repetida) ? "El monto es el del mes pasado: actualízalo cuando salga tu estado ›" : "Toca para ver cuánto puedes abonar ›"}</div>
               </div>
             </div>
           );

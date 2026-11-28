@@ -157,7 +157,8 @@ export function AbonosScreen({ subScreen, setSubScreen, fmt }) {
                           : x.dias === 0 ? "VENCE HOY"
                           : x.dias === 1 ? "vence mañana"
                           : "vence en " + x.dias + " días"}
-                        {x.card.venceEl ? " · " + parseFecha(x.card.venceEl).toLocaleDateString("es-PE", { day: "numeric", month: "short" }) : ""}
+                        {x.proximaFecha ? " · " + x.proximaFecha.toLocaleDateString("es-PE", { day: "numeric", month: "short" }) : ""}
+                        {x.repetida ? " · monto del mes pasado" : ""}
                       </div>
                     </div>
                     <div style={{ fontSize: 13.5, fontWeight: 800, color: C.black, whiteSpace: "nowrap", textAlign: "right" }}>

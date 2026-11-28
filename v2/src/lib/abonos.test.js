@@ -229,3 +229,37 @@ describe("esPagoDeTarjeta y el ritmo", () => {
     expect(gastoDeLaVentana(exps, new Set(["tc"]), HOY)).toBe(200);
   });
 });
+
+import { proximaFechaDePago } from "./abonos";
+describe("el vencimiento se repite cada mes (F87)", () => {
+  const hoy = new Date(2026, 10, 28, 10, 0, 0); // 28 nov 2026
+  it("una fecha futura se queda como está", () => {
+    const r = proximaFechaDePago({ venceEl: "2026-12-05" }, hoy);
+    expect(r.repetida).toBe(false);
+    expect(r.fecha.getDate()).toBe(5);
+    expect(r.fecha.getMonth()).toBe(11);
+  });
+  it("una fecha que ya pasó salta al mismo día del mes siguiente", () => {
+    const r = proximaFechaDePago({ venceEl: "2026-10-05" }, hoy);
+    expect(r.repetida).toBe(true);
+    expect([r.fecha.getFullYear(), r.fecha.getMonth(), r.fecha.getDate()]).toEqual([2026, 11, 5]);
+  });
+  it("hoy mismo cuenta como vigente, no como pasada", () => {
+    const r = proximaFechaDePago({ venceEl: "2026-11-28" }, hoy);
+    expect(r.repetida).toBe(false);
+  });
+  it("el día 31 cae en el último día de los meses cortos", () => {
+    const r = proximaFechaDePago({ venceEl: "2026-08-31" }, new Date(2026, 10, 1, 10));
+    expect([r.fecha.getMonth(), r.fecha.getDate()]).toEqual([10, 30]);
+  });
+  it("sin fecha o con basura no se cae", () => {
+    expect(proximaFechaDePago({}, hoy)).toBeNull();
+    expect(proximaFechaDePago({ venceEl: "no es fecha" }, hoy)).toBeNull();
+    expect(proximaFechaDePago(null, hoy)).toBeNull();
+  });
+  it("la agenda usa la fecha repetida y la marca", () => {
+    const a = agendaDePagos([{ id: "c", type: "credito", venceEl: "2026-10-05", minimoPEN: 100 }], hoy);
+    expect(a[0].dias).toBe(7);
+    expect(a[0].repetida).toBe(true);
+  });
+});

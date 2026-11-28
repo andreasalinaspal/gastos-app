@@ -369,7 +369,8 @@ export function MediosPagoScreen({ subScreen, setSubScreen, fmt, showToast, setC
               </div>
             </div>
             <div style={{ ...labelStyle, fontSize: 10 }}>Último día de pago</div>
-            <input type="date" value={cardForm.venceEl} onChange={e => setCardForm(f => ({ ...f, venceEl: e.target.value }))} style={{ ...inputStyle, color: C.black, marginBottom: 14 }} />
+            <input type="date" value={cardForm.venceEl} onChange={e => setCardForm(f => ({ ...f, venceEl: e.target.value }))} style={{ ...inputStyle, color: C.black, marginBottom: 6 }} />
+            <div style={{ fontSize: 11.5, color: C.muted, lineHeight: 1.4, marginBottom: 14 }}>Esta fecha se repite cada mes, no tienes que volver a ponerla. Lo que sí cambia con cada estado de cuenta es el monto del mínimo.</div>
 
             <div style={labelStyle}>Presupuesto por ciclo (opcional)</div>
             <input type="number" inputMode="decimal" placeholder="Ej: 600" value={cardForm.cycleBudget} onChange={e => setCardForm(f => ({ ...f, cycleBudget: e.target.value }))} style={{ ...inputStyle, color: C.black, marginBottom: 6 }} />
