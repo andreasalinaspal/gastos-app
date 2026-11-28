@@ -54,14 +54,14 @@ export default function MiMes({
       <div style={{ flex: 1, background: C.lavender, minHeight: "100vh", paddingBottom: 80 }}>
         <div style={{ padding: "32px 24px 12px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <h1 style={{ fontSize: 34, fontWeight: 900, color: C.black, margin: 0, fontStyle: "italic", fontFamily: FONT_TITLE }}>Mi Mes</h1>
+            <h1 style={{ fontSize: 34, fontWeight: 900, color: C.black, margin: 0, fontStyle: "italic", fontFamily: FONT_TITLE }}>Balance</h1>
           </div>
           <div style={{ borderBottom: "3px solid " + C.chocolate, marginTop: 6, width: 70, marginBottom: 16 }} />
         </div>
         <Segmentado opciones={mtabs.map(t => ({ id: t.val, label: t.label }))} valor={monthTab} onChange={(v) => { setMonthTab(v); setMiMesSubTab("balance"); }} style={{ margin: "0 20px 14px" }} />
         {/* Sub-tabs */}
         {monthTab !== "hist" && (
-          <Segmentado opciones={[{ id: "balance", label: "Balance" }, { id: "presupuesto", label: "Presupuesto" }]} valor={miMesSubTab} onChange={setMiMesSubTab} style={{ margin: "0 20px 16px" }} />
+          <Segmentado opciones={[{ id: "balance", label: "Resumen" }, { id: "presupuesto", label: "Presupuesto" }]} valor={miMesSubTab} onChange={setMiMesSubTab} style={{ margin: "0 20px 16px" }} />
         )}
         {monthTab === "hist" ? (
           <div style={{ padding: "0 24px" }}>

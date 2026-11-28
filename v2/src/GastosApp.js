@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { supabase } from "./supabase";
 import { C, FONT_TITLE, FONT_BODY } from "./theme";
-import { HomeFill, CalFill, WalletFill, GearFill, PlusIcon } from "./components/shared/icons";
+import { HomeFill, ChartFill, WalletFill, GearFill, PlusIcon } from "./components/shared/icons";
 import { MONTHS, getCurrentMonthLabel, getMonthLabel, monthLabelOf, toDateInput, parseDateInput, scanDateToInput, normalizaDiaDelMes } from "./lib/dates";
 import { genId, fmtWith } from "./lib/format";
 import { DEFAULT_CATS_GASTOS, DEFAULT_CATS_INGRESOS, CAT_PAGO_TC, initData } from "./constants";
@@ -1084,7 +1084,7 @@ export default function App() {
   };
 
 
-  const TABS = [{ id: "home", label: "Inicio", Icon: HomeFill }, { id: "month", label: "Mi Mes", Icon: CalFill }, { id: "income", label: "Ingresos", Icon: WalletFill }, { id: "config", label: "Config", Icon: GearFill }];
+  const TABS = [{ id: "home", label: "Inicio", Icon: HomeFill }, { id: "month", label: "Balance", Icon: ChartFill }, { id: "income", label: "Ingresos", Icon: WalletFill }, { id: "config", label: "Config", Icon: GearFill }];
 
 
   if (authPhase === "loading") return (
