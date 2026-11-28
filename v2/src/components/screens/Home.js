@@ -87,23 +87,25 @@ export default function Home({
         </div>
         {/* Bar chart */}
         {topCats.length > 0 ? (
-          <div style={{ margin: "8px 20px 0", background: "rgba(255,255,255,0.32)", borderRadius: 22, padding: "16px 10px 12px" }}>
-            {/* Columnas de ancho fijo y el grupo centrado: con 2 categorías quedan
-                juntas al medio en vez de una en cada borde; con 5 llenan la tarjeta. */}
-            <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 14, height: 150, padding: "0 4px" }}>
-              {topCats.map((cat, i) => {
-                const h = Math.max(Math.round((cat.amount / maxCat) * 120), 8);
-                return (
-                  <div key={cat.name} onClick={() => setSelectedCatDetail(cat)} style={{ flex: "0 1 58px", minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, cursor: "pointer" }}>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: "rgba(43,10,15,0.7)", whiteSpace: "nowrap" }}>{fmt(cat.amount)}</div>
-                    <div style={{ width: "100%", maxWidth: 44, height: h, background: i === 0 ? "#fff" : "rgba(255,255,255,0.55)", borderRadius: "8px 8px 4px 4px", transition: "height 0.4s ease" }} />
-                    <div style={{ fontSize: 20 }}>{cat.emoji}</div>
+          <div style={{ margin: "8px 20px 0", background: "rgba(255,255,255,0.32)", borderRadius: 22, padding: "16px 16px 12px" }}>
+            {/* Categorías en horizontal, solo con su ícono: cada una es una fila que
+                usa todo el ancho, sean 1 o 5. Tocar una abre su detalle. */}
+            {topCats.map((cat, i) => {
+              const ancho = Math.max(Math.round((cat.amount / maxCat) * 100), 4);
+              return (
+                <div key={cat.name} onClick={() => setSelectedCatDetail(cat)} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12, cursor: "pointer" }}>
+                  <div style={{ fontSize: 22, width: 30, textAlign: "center", flexShrink: 0 }}>{cat.emoji}</div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ height: 12, background: "rgba(43,10,15,0.15)", borderRadius: 6, overflow: "hidden" }}>
+                      <div style={{ height: "100%", width: ancho + "%", borderRadius: 6, background: i === 0 ? C.chocolate : C.lime, boxShadow: i === 0 ? "none" : "inset 0 0 0 1px rgba(43,10,15,0.3)", transition: "width 0.4s ease" }} />
+                    </div>
                   </div>
-                );
-              })}
-            </div>
-            <div style={{ textAlign: "center", marginTop: 10 }}>
-              <button onClick={() => setSubScreen("all-cats")} style={{ background: "rgba(255,255,255,0.5)", border: "none", color: C.chocolate, fontSize: 12, fontWeight: 700, padding: "6px 16px", borderRadius: 20, cursor: "pointer", fontFamily: "inherit", letterSpacing: 0.3 }}>Ver todas las categorías →</button>
+                  <div style={{ fontFamily: FONT_TITLE, fontSize: 14, fontWeight: 800, color: C.chocolate, minWidth: 64, textAlign: "right", whiteSpace: "nowrap" }}>{fmt(cat.amount)}</div>
+                </div>
+              );
+            })}
+            <div style={{ textAlign: "center", marginTop: 4 }}>
+              <button onClick={() => setSubScreen("all-cats")} style={{ background: "rgba(255,255,255,0.5)", border: "none", color: C.chocolate, fontSize: 12, fontWeight: 700, padding: "6px 16px", borderRadius: 20, cursor: "pointer", fontFamily: "inherit" }}>Ver todas las categorías →</button>
             </div>
           </div>
         ) : (
