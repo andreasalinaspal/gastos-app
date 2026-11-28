@@ -55,11 +55,11 @@ export default function MiMes({
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <h1 style={{ fontSize: 34, fontWeight: 900, color: C.black, margin: 0, fontStyle: "italic", fontFamily: FONT_TITLE }}>Mi Mes</h1>
           </div>
-          <div style={{ borderBottom: "3px solid " + C.purple, marginTop: 6, width: 70, marginBottom: 16 }} />
+          <div style={{ borderBottom: "3px solid " + C.chocolate, marginTop: 6, width: 70, marginBottom: 16 }} />
         </div>
         <div style={{ display: "flex", gap: 0, padding: "0 24px", marginBottom: 20, overflowX: "auto" }}>
           {mtabs.map(t => (
-            <button key={t.label} onClick={() => { setMonthTab(t.val); setMiMesSubTab("balance"); }} style={{ padding: "8px 14px", fontSize: 13, fontWeight: monthTab === t.val ? 700 : 500, color: monthTab === t.val ? C.purple : C.muted, background: "none", border: "none", borderBottom: monthTab === t.val ? "2.5px solid " + C.purple : "2.5px solid transparent", cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>{t.label}</button>
+            <button key={t.label} onClick={() => { setMonthTab(t.val); setMiMesSubTab("balance"); }} style={{ padding: "8px 14px", fontSize: 13, fontWeight: monthTab === t.val ? 700 : 500, color: monthTab === t.val ? C.chocolate : C.muted, background: "none", border: "none", borderBottom: monthTab === t.val ? "2.5px solid " + C.chocolate : "2.5px solid transparent", cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>{t.label}</button>
           ))}
         </div>
         {/* Sub-tabs */}
@@ -90,43 +90,43 @@ export default function MiMes({
             {miMesSubTab === "balance" && (
             <>
             <div style={{ padding: "0 24px", marginBottom: 16 }}>
-              <div style={{ background: isNeg ? C.orange : "linear-gradient(135deg, #1B6B3A 0%, #2D9F5B 100%)", borderRadius: 20, padding: "28px 24px" }}>
+              <div style={{ background: isNeg ? C.orange : C.chocolate, borderRadius: 20, padding: "28px 24px" }}>
                 {/* F39: el número grande es lo que tiene HOY, no lo que tendrá a
                     fin de mes. Un sueldo que entra el 29 no se puede gastar el 1. */}
-                <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(255,255,255,0.65)", letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 8 }}>{d.totalIncPendiente > 0 ? "Tienes hoy" : "Balance del mes"}</div>
-                <div style={{ fontSize: "clamp(22px, 9vw, 46px)", fontWeight: 900, color: "#fff", letterSpacing: -1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontFamily: FONT_TITLE }}>{fmt(Math.abs(d.balanceHoy))}</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(251,243,232,0.65)", letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 8 }}>{d.totalIncPendiente > 0 ? "Tienes hoy" : "Balance del mes"}</div>
+                <div style={{ fontSize: "clamp(22px, 9vw, 46px)", fontWeight: 900, color: isNeg ? "#fff" : C.lime, letterSpacing: -1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontFamily: FONT_TITLE }}>{fmt(Math.abs(d.balanceHoy))}</div>
                 {/* "Estás en rojo" asusta cuando lo único que pasa es que el
                     sueldo entra a fin de mes. Con ingresos por entrar se dice
                     qué está pasando, no una sentencia. */}
                 {isNeg && (
-                  <div style={{ fontSize: 14, color: "rgba(255,255,255,0.65)", marginTop: 4 }}>
+                  <div style={{ fontSize: 14, color: "rgba(251,243,232,0.65)", marginTop: 4 }}>
                     {d.totalIncPendiente > 0 ? "hasta que entren tus ingresos" : "estás en rojo"}
                   </div>
                 )}
                 {/* F15: con los ingresos en cero este balance es solo lo que
                     gastó, no un balance. Se dice, sin dramatizar. */}
                 {monthTab === 0 && d.totalInc === 0 && (d.totalDiarios + d.totalFijosAll) > 0 && (
-                  <div style={{ fontSize: 13, color: "rgba(255,255,255,0.75)", marginTop: 6, lineHeight: 1.45 }}>
+                  <div style={{ fontSize: 13, color: "rgba(251,243,232,0.75)", marginTop: 6, lineHeight: 1.45 }}>
                     No tienes ingresos registrados este mes: esto es solo lo que llevas gastado, no un balance. Regístralos en Ingresos.
                   </div>
                 )}
                 {/* Lo que falta entrar va aparte y SIN sumarse: es el dato de
                     planificación, no lo que puede gastar hoy. */}
                 {d.totalIncPendiente > 0 && (
-                  <div style={{ fontSize: 13, color: "rgba(255,255,255,0.75)", marginTop: 6, lineHeight: 1.45 }}>
+                  <div style={{ fontSize: 13, color: "rgba(251,243,232,0.75)", marginTop: 6, lineHeight: 1.45 }}>
                     Con tus ingresos ya recibidos, menos lo que llevas gastado.
                     Te faltan entrar {fmt(d.totalIncPendiente)} este mes: cuando entren, este número sube.
                   </div>
                 )}
                 {d.totalDiariosUSD > 0 && (
-                  <div style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", marginTop: 6, lineHeight: 1.45 }}>
+                  <div style={{ fontSize: 13, color: "rgba(251,243,232,0.7)", marginTop: 6, lineHeight: 1.45 }}>
                     Gastaste además {fmtWith(d.totalDiariosUSD, "USD")} en dólares. No se suman acá: esa deuda se paga aparte, en dólares.
                   </div>
                 )}
               </div>
             </div>
             <div style={{ display: "flex", gap: 10, padding: "0 24px", marginBottom: 20, overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-              <div style={{ minWidth: 110, background: C.green, borderRadius: 14, padding: "14px 12px", color: "#fff", flexShrink: 0 }}>
+              <div style={{ minWidth: 110, background: C.lime, borderRadius: 14, padding: "14px 12px", color: "#2B0A0F", flexShrink: 0 }}>
                 <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", opacity: 0.8 }}>Ingresos</div>
                 {/* F22: el número grande es lo que YA entró. Lo que falta entrar
                     va debajo, visible pero aparte. */}
@@ -139,11 +139,11 @@ export default function MiMes({
                   <div style={{ fontSize: 11, fontWeight: 600, marginTop: 2, whiteSpace: "nowrap", opacity: 0.85 }}>+ {fmtWith(d.totalIncUSD, "USD")} en dólares</div>
                 )}
               </div>
-              <div style={{ minWidth: 110, background: C.orange, borderRadius: 14, padding: "14px 12px", color: "#fff", flexShrink: 0 }}>
+              <div style={{ minWidth: 110, background: "#FBF3E8", borderRadius: 14, padding: "14px 12px", color: "#2B0A0F", flexShrink: 0 }}>
                 <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", opacity: 0.8 }}>Gastos Fijos</div>
                 <div style={{ fontSize: "clamp(14px, 4vw, 20px)", fontWeight: 900, marginTop: 4, whiteSpace: "nowrap", fontFamily: FONT_TITLE }}>{fmt(d.totalFijosAll)}</div>
               </div>
-              <div style={{ minWidth: 118, background: C.purple, borderRadius: 14, padding: "14px 12px", color: "#fff", flexShrink: 0 }}>
+              <div style={{ minWidth: 118, background: "#9DBBE3", borderRadius: 14, padding: "14px 12px", color: "#2B0A0F", flexShrink: 0 }}>
                 <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", opacity: 0.8 }}>Diarios</div>
                 <div style={{ fontSize: "clamp(14px, 4vw, 20px)", fontWeight: 900, marginTop: 4, whiteSpace: "nowrap", fontFamily: FONT_TITLE }}>{fmt(d.totalDiarios)}</div>
                 {/* F32: de dónde sale ese número, para que no parezca inflado sin motivo */}
@@ -303,14 +303,14 @@ export default function MiMes({
               return (
                 <div>
                   {/* Overall summary */}
-                  <div style={{ background: C.purple, borderRadius: 16, padding: "16px 18px", margin: "0 16px 14px", display: "flex", alignItems: "center", gap: 14 }}>
+                  <div style={{ background: C.chocolate, borderRadius: 16, padding: "16px 18px", margin: "0 16px 14px", display: "flex", alignItems: "center", gap: 14 }}>
                     <div style={{ fontSize: 34 }}>🎯</div>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: 11, color: "rgba(255,255,255,0.6)", fontWeight: 700, letterSpacing: 1, textTransform: "uppercase" }}>Total presupuestado</div>
-                      <div style={{ fontFamily: FONT_TITLE, fontSize: 22, fontWeight: 900, color: "#fff" }}>{fmt(totalSpent)} <span style={{ fontSize: 15, fontWeight: 600, opacity: 0.6 }}>/ {fmt(totalBudget)}</span></div>
-                      <div style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", marginTop: 2 }}>{alertCount > 0 ? `${alertCount} categoría${alertCount > 1 ? "s" : ""} necesita${alertCount > 1 ? "n" : ""} atención` : "Todo dentro del presupuesto ✅"}</div>
+                      <div style={{ fontSize: 11, color: "rgba(251,243,232,0.6)", fontWeight: 700, letterSpacing: 1, textTransform: "uppercase" }}>Total presupuestado</div>
+                      <div style={{ fontFamily: FONT_TITLE, fontSize: 22, fontWeight: 900, color: "#FBF3E8" }}>{fmt(totalSpent)} <span style={{ fontSize: 15, fontWeight: 600, opacity: 0.6 }}>/ {fmt(totalBudget)}</span></div>
+                      <div style={{ fontSize: 12, color: "rgba(251,243,232,0.6)", marginTop: 2 }}>{alertCount > 0 ? `${alertCount} categoría${alertCount > 1 ? "s" : ""} necesita${alertCount > 1 ? "n" : ""} atención` : "Todo dentro del presupuesto ✅"}</div>
                       {usdMes > 0 && (
-                        <div style={{ fontSize: 12, color: "rgba(255,255,255,0.75)", marginTop: 3 }}>+ {fmtWith(usdMes, "USD")} en dólares, fuera de estos límites</div>
+                        <div style={{ fontSize: 12, color: "rgba(251,243,232,0.75)", marginTop: 3 }}>+ {fmtWith(usdMes, "USD")} en dólares, fuera de estos límites</div>
                       )}
                     </div>
                   </div>

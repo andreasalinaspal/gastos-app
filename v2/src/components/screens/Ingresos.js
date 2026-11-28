@@ -82,9 +82,9 @@ export default function Ingresos({
       <div style={{ flex: 1, background: C.lavender, minHeight: "100vh", paddingBottom: 80 }}>
         <div style={{ padding: "32px 24px 0" }}>
           <h1 style={{ fontSize: 34, fontWeight: 900, color: C.black, margin: 0, fontStyle: "italic", fontFamily: FONT_TITLE }}>Ingresos</h1>
-          <div style={{ borderBottom: "3px solid " + C.purple, marginTop: 6, width: 80, marginBottom: 4 }} />
+          <div style={{ borderBottom: "3px solid " + C.chocolate, marginTop: 6, width: 80, marginBottom: 4 }} />
           <div style={{ fontSize: 12, color: C.muted, fontWeight: 500, marginBottom: 4 }}>{totalPendiente > 0 ? "Ya te entró" : "Total mensual"}</div>
-          <div style={{ fontSize: 40, fontWeight: 900, color: C.green, fontFamily: FONT_TITLE }}>{fmt(totalRecibido)}</div>
+          <div style={{ fontSize: 40, fontWeight: 900, color: C.chocolate, fontFamily: FONT_TITLE }}>{fmt(totalRecibido)}</div>
           {totalPendiente > 0 && (
             <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.45, marginTop: 2 }}>
               + <strong style={{ color: C.black }}>{fmt(totalPendiente)}</strong> por entrar · {fmt(totalInc)} en todo el mes
@@ -100,7 +100,7 @@ export default function Ingresos({
         <div style={{ padding: "24px 24px 8px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, letterSpacing: 1.5, textTransform: "uppercase" }}>Ingresos fijos</div>
-            <button onClick={() => setShowAddFixedIncome(!showAddFixedIncome)} style={{ width: 34, height: 34, borderRadius: "50%", background: C.green, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><PlusIcon size={18} /></button>
+            <button onClick={() => setShowAddFixedIncome(!showAddFixedIncome)} style={{ width: 34, height: 34, borderRadius: "50%", background: C.chocolate, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><PlusIcon size={18} color="#D4DE2E" /></button>
           </div>
           {showAddFixedIncome && (
             <div style={{ ...cardStyle, padding: 16, marginBottom: 12, animation: "slideUp 0.2s ease" }}>
@@ -195,7 +195,7 @@ export default function Ingresos({
         <div style={{ padding: "8px 24px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, letterSpacing: 1.5, textTransform: "uppercase" }}>Ingresos extra</div>
-            <button onClick={() => setShowAddExtra(!showAddExtra)} style={{ width: 34, height: 34, borderRadius: "50%", background: C.green, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><PlusIcon size={18} /></button>
+            <button onClick={() => setShowAddExtra(!showAddExtra)} style={{ width: 34, height: 34, borderRadius: "50%", background: C.chocolate, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><PlusIcon size={18} color="#D4DE2E" /></button>
           </div>
           {showAddExtra && (
             <div style={{ ...cardStyle, padding: 16, marginBottom: 12, animation: "slideUp 0.2s ease" }}>
