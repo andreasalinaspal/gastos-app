@@ -1,6 +1,7 @@
 import { C, FONT_TITLE, cardStyle, usageColor } from "../../theme";
 import { subStyle, subHeader } from "../shared/subnav";
 import { getUpcomingTotal } from "../../lib/cycles";
+import { mesQueViene } from "../../lib/proyeccion";
 import { getMonthData } from "../../state/selectors";
 import { useStore } from "../../state/store";
 import { fmtWith } from "../../lib/format";
@@ -120,6 +121,8 @@ export function ProximosPagosScreen({ subScreen, setSubScreen, fmt, traerFijosDe
   const { total30, items } = upcoming.PEN;
   const usd = upcoming.USD;
   const fmtUsd = (n) => fmtWith(n, "USD");
+  // F104: lo que ya compró en el ciclo abierto, que vence DESPUÉS del próximo estado de cuenta.
+  const viene = mesQueViene(data.paymentMethods, data.expenses, now);
   const { totalInc, totalFijosAll } = getMonthData(data, 0);
   const sobra = totalInc - totalFijosAll - total30;
   const alcanza = sobra >= 0;
@@ -265,6 +268,39 @@ export function ProximosPagosScreen({ subScreen, setSubScreen, fmt, traerFijosDe
               <CardRow key={it.card.id} it={it} fmtC={fmt} aviso={avisoDe(it.card.id)} onOpen={() => setSubScreen("card-" + it.card.id)} />
             ))}
           </div>
+
+          {/* F104: el mes que viene. Lo que compraste desde el último corte no se
+              paga en el próximo vencimiento sino en el siguiente. */}
+          {(viene.PEN.items.length > 0 || viene.USD.items.length > 0) && (
+            <>
+              <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 1.5, textTransform: "uppercase", padding: "18px 20px 8px" }}>El mes que viene</div>
+              <div style={{ padding: "0 16px 12px" }}>
+                <div style={{ background: C.chocolate, borderRadius: 18, padding: "18px 20px", color: "#FBF3E8" }}>
+                  <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.4, textTransform: "uppercase", opacity: 0.75 }}>Ya compraste con tarjeta</div>
+                  <div style={{ fontFamily: FONT_TITLE, fontSize: 38, fontWeight: 900, color: C.lime, letterSpacing: -1.2, lineHeight: 1.1, marginTop: 4 }}>{viene.PEN.items.length > 0 ? fmt(viene.PEN.total) : fmtUsd(viene.USD.total)}</div>
+                  {viene.PEN.items.length > 0 && viene.USD.items.length > 0 && <div style={{ fontSize: 13, fontWeight: 600, opacity: 0.85, marginTop: 2 }}>+ {fmtUsd(viene.USD.total)} en dólares</div>}
+                  <div style={{ fontSize: 12.5, opacity: 0.8, marginTop: 8, lineHeight: 1.5 }}>
+                    Esto no vence en el próximo pago: va en el estado de cuenta siguiente. Y sigue subiendo hasta el corte de cada tarjeta.
+                    {viene.PEN.items.some(i => i.proyectado !== null) ? " A tu ritmo de este ciclo cerraría en unos " + fmt(viene.PEN.totalProyectado) + " (estimado)." : ""}
+                  </div>
+                </div>
+              </div>
+              <div style={{ padding: "0 16px" }}>
+                {[...viene.PEN.items.map(it => ({ ...it, usd: false })), ...viene.USD.items.map(it => ({ ...it, usd: true }))].map(it => (
+                  <div key={it.card.id + (it.usd ? "-usd" : "")} onClick={() => setSubScreen("card-" + it.card.id)} style={{ ...cardStyle, padding: "14px 16px", marginBottom: 10, cursor: "pointer" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: 15, fontWeight: 700, color: C.black }}>{it.card.name}{it.usd ? " · dólares" : ""}</div>
+                        <div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>corta el {fmtLong(it.cutoff)} · vence el {fmtLong(it.dueDate)}</div>
+                        {it.proyectado !== null && <div style={{ fontSize: 11.5, color: C.muted, marginTop: 1 }}>a tu ritmo cerraría en ~{it.usd ? fmtUsd(it.proyectado) : fmt(it.proyectado)}</div>}
+                      </div>
+                      <div style={{ fontFamily: FONT_TITLE, fontSize: 20, fontWeight: 900, color: C.black, letterSpacing: -0.5, flexShrink: 0 }}>{it.usd ? fmtUsd(it.llevas) : fmt(it.llevas)}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
 
           {/* Bloque de DÓLARES: aparte, con su propio total. No entra en la cuenta
               de arriba porque se paga por separado y en dólares. */}

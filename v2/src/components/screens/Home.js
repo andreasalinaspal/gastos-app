@@ -12,6 +12,7 @@ import { CategoryPicker } from "../shared/CategoryPicker";
 import { InboxBanner } from "../shared/InboxSheet";
 import { agendaDePagos, parseFecha, proximaFechaDePago } from "../../lib/abonos";
 import { renovacionesCercanas } from "../../lib/suscripciones";
+import { mesQueViene } from "../../lib/proyeccion";
 import { useState } from "react";
 import { Segmentado } from "../shared/Segmentado";
 
@@ -86,21 +87,23 @@ export default function Home({
         </div>
         {/* Bar chart */}
         {topCats.length > 0 ? (
-          <div style={{ padding: "8px 20px 0" }}>
-            <div style={{ display: "flex", alignItems: "flex-end", gap: 10, height: 150, padding: "0 4px" }}>
+          <div style={{ margin: "8px 20px 0", background: "rgba(255,255,255,0.32)", borderRadius: 22, padding: "16px 10px 12px" }}>
+            {/* Columnas de ancho fijo y el grupo centrado: con 2 categorías quedan
+                juntas al medio en vez de una en cada borde; con 5 llenan la tarjeta. */}
+            <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 14, height: 150, padding: "0 4px" }}>
               {topCats.map((cat, i) => {
                 const h = Math.max(Math.round((cat.amount / maxCat) * 120), 8);
                 return (
-                  <div key={cat.name} onClick={() => setSelectedCatDetail(cat)} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, cursor: "pointer" }}>
+                  <div key={cat.name} onClick={() => setSelectedCatDetail(cat)} style={{ flex: "0 1 58px", minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, cursor: "pointer" }}>
                     <div style={{ fontSize: 10, fontWeight: 700, color: "rgba(43,10,15,0.7)", whiteSpace: "nowrap" }}>{fmt(cat.amount)}</div>
-                    <div style={{ width: "100%", maxWidth: 44, height: h, background: i === 0 ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.25)", borderRadius: "8px 8px 4px 4px", transition: "height 0.4s ease" }} />
+                    <div style={{ width: "100%", maxWidth: 44, height: h, background: i === 0 ? "#fff" : "rgba(255,255,255,0.55)", borderRadius: "8px 8px 4px 4px", transition: "height 0.4s ease" }} />
                     <div style={{ fontSize: 20 }}>{cat.emoji}</div>
                   </div>
                 );
               })}
             </div>
             <div style={{ textAlign: "center", marginTop: 10 }}>
-              <button onClick={() => setSubScreen("all-cats")} style={{ background: "rgba(255,255,255,0.15)", border: "none", color: C.chocolate, fontSize: 12, fontWeight: 700, padding: "6px 16px", borderRadius: 20, cursor: "pointer", fontFamily: "inherit", letterSpacing: 0.3 }}>Ver todas las categorías →</button>
+              <button onClick={() => setSubScreen("all-cats")} style={{ background: "rgba(255,255,255,0.5)", border: "none", color: C.chocolate, fontSize: 12, fontWeight: 700, padding: "6px 16px", borderRadius: 20, cursor: "pointer", fontFamily: "inherit", letterSpacing: 0.3 }}>Ver todas las categorías →</button>
             </div>
           </div>
         ) : (
@@ -215,6 +218,10 @@ export default function Home({
                         ? "Falta tu estado de cuenta para saber cuánto vence"
                         : "Estás al día con tus tarjetas"}
                   </div>
+                  {/* F104: y lo que ya compraste con tarjeta, que vence después de eso. */}
+                  {(() => { const v = mesQueViene(data.paymentMethods, data.expenses, new Date()).PEN; return v.total > 0 ? (
+                    <div style={{ fontSize: 12, color: C.muted, fontWeight: 600, marginTop: 4 }}>El mes que viene ya van <strong style={{ color: C.black }}>{fmt(v.total)}</strong> más</div>
+                  ) : null; })()}
                 </div>
                 <div style={{ fontSize: 22, color: C.muted, flexShrink: 0 }}>›</div>
               </div>

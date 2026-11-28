@@ -353,6 +353,22 @@ export function getNextPayment(card, expenses, cardPayments, now = new Date(), c
   };
 }
 
+// F104: lo que ya lleva comprado en el ciclo ABIERTO: el que todavía no cerró y
+// que se paga después del próximo estado de cuenta. Es "cuánto vence el mes que
+// viene" hasta hoy; sigue subiendo hasta el corte.
+// → { cycle, llevas, proyectado }
+//   proyectado = a su ritmo de este ciclo, cuánto cerraría. Solo con 5 días o más
+//   de ciclo y algo comprado: antes de eso el ritmo no dice nada.
+export function getOpenCycle(card, expenses, now = new Date(), currency = "PEN") {
+  const cur = normCur(currency);
+  const cycle = getCycleFor(card, now);
+  const closed = getClosedCycle(card, now);
+  const llevas = Math.max(0, spentSince(card, expenses, cycle.end, cur) - spentSince(card, expenses, closed.end, cur));
+  const redondea = (n) => Math.round(n * 100) / 100;
+  const proyectado = cycle.dayOfCycle >= 5 && llevas > 0 ? redondea(llevas / cycle.dayOfCycle * cycle.totalDays) : null;
+  return { cycle, llevas: redondea(llevas), proyectado };
+}
+
 // F30: los abonos que le hizo a una tarjeta, del más reciente al más viejo.
 // Abonar de a pocos es su forma de pagar, y hasta ahora los pagos se usaban
 // para la cuenta pero no se veían en ninguna pantalla.
