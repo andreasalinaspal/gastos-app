@@ -1,4 +1,4 @@
-export const C = { green: "#1B6B3A", greenLight: "#2D9F5B", orange: "#E8561E", orangeLight: "#FF7A45", purple: "#6C5CE7", purpleLight: "#8B7FF0", purpleSoft: "#E0DBFF", beige: "#F5F2EC", black: "#141218", muted: "#8A8A8E", red: "#C1121F" };
+export const C = { green: "#1B6B3A", greenLight: "#2D9F5B", orange: "#E8561E", orangeLight: "#FF7A45", purple: "#6C5CE7", purpleLight: "#B9A8F5", purpleSoft: "#E6DEFB", lime: "#D4DE2E", chocolate: "#2B0A0F", beige: "#FBF3E8", black: "#2B0A0F", muted: "#8A8A8E", red: "#C1121F" };
 // Font constants — Syne for headings/numbers, ClashGrotesk (body default) for everything else
 export const FONT_TITLE = "'Syne', system-ui, sans-serif";
 export const FONT_BODY  = "'ClashGrotesk', system-ui, sans-serif";

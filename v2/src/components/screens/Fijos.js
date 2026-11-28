@@ -178,7 +178,7 @@ export function CatsSubScreen({
                     {withSubs && subs.length > 0 && <div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>{subs.length} subcategoría{subs.length !== 1 ? "s" : ""}</div>}
                   </div>
                   {withSubs && (
-                    <button onClick={() => toggleOpen(c.id)} style={{ background: isOpen ? C.purpleSoft : "#F5F2EC", color: C.purple, border: "none", borderRadius: 8, padding: "6px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", flexShrink: 0 }}>{isOpen ? "Listo" : "Detalle"}</button>
+                    <button onClick={() => toggleOpen(c.id)} style={{ background: isOpen ? C.purpleSoft : C.beige, color: C.purple, border: "none", borderRadius: 8, padding: "6px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", flexShrink: 0 }}>{isOpen ? "Listo" : "Detalle"}</button>
                   )}
                   <button onClick={() => deleteCat(type, c.id)} style={{ background: "none", border: "none", cursor: "pointer", padding: 4, color: "#bbb", fontSize: 18 }}>✕</button>
                 </>

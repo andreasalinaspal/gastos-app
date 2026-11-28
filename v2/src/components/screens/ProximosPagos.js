@@ -198,7 +198,7 @@ export function ProximosPagosScreen({ subScreen, setSubScreen, fmt, traerFijosDe
               <div style={{ height: 1, background: "#EDE9E0", margin: "10px 0" }} />
               {sinIngresos ? (
                 /* F15: en vez del número, la verdad y un botón para arreglarlo. */
-                <div style={{ background: "#F5F2EC", borderRadius: 12, padding: "13px 14px" }}>
+                <div style={{ background: C.beige, borderRadius: 12, padding: "13px 14px" }}>
                   <div style={{ fontSize: 14, fontWeight: 700, color: C.black, lineHeight: 1.45 }}>
                     No tienes ingresos registrados este mes, así que no puedo decirte si te alcanza.
                   </div>
