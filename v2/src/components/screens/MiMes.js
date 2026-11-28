@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { C, FONT_TITLE, cardStyle, inputStyle } from "../../theme";
-import { TrashIcon } from "../shared/icons";
+import { TrashIcon, SearchFill } from "../shared/icons";
 import { MONTHS_SHORT, DAYS, getMonthShort, getMonthLabel } from "../../lib/dates";
 import { useStore } from "../../state/store";
 import { Segmentado } from "../shared/Segmentado";
 import { MesSelector } from "../shared/MesSelector";
 import Analisis from "./Analisis";
+import Busqueda from "./Busqueda";
 import { mesesConDatos } from "../../lib/analisis";
 import { curOf } from "../../lib/cycles";
 import { fechaEfectiva, esRecibido, curOfIngreso, tasaDeIngreso, montoEnSoles } from "../../lib/ingresos";
@@ -25,6 +26,7 @@ export default function MiMes({
   // Los registros se leen de lo más nuevo a lo más viejo, que es lo que se
   // quiere ver primero; el orden inverso queda a un toque.
   const [ordenRegistros, setOrdenRegistros] = useState("nuevo");
+  const [buscando, setBuscando] = useState(false); // F97: la búsqueda en todo el historial
     // F22: el mes que viene solo aparece si ya hay algo ahí. Pasa cuando anota
     // un pago que le hacen el mes siguiente: tiene que poder verlo antes de que
     // llegue, no descubrirlo cuando cambie el mes.
@@ -61,9 +63,11 @@ export default function MiMes({
     });
     return (
       <div style={{ flex: 1, background: C.lavender, minHeight: "100vh", paddingBottom: 80 }}>
+        {buscando && <Busqueda data={data} fmt={fmt} onClose={() => setBuscando(false)} />}
         <div style={{ padding: "32px 24px 12px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <h1 style={{ fontSize: 34, fontWeight: 900, color: C.black, margin: 0, fontStyle: "italic", fontFamily: FONT_TITLE }}>Balance</h1>
+            <button onClick={() => setBuscando(true)} aria-label="Buscar gastos" style={{ width: 40, height: 40, borderRadius: "50%", border: "none", background: "#FBF3E8", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><SearchFill size={20} color="#2B0A0F" /></button>
           </div>
           <div style={{ borderBottom: "3px solid " + C.chocolate, marginTop: 6, width: 70, marginBottom: 16 }} />
         </div>
