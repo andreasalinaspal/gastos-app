@@ -103,8 +103,8 @@ export default function Home({
             pantalla aparte, porque un aviso que hay que ir a buscar no es un aviso.
             Usa las fechas que ella copió del banco, no el cálculo del ciclo. */}
         {(() => {
-          const porVencer = agendaDePagos(data.paymentMethods, new Date())
-            .filter(x => x.dias !== null && x.dias <= 3 && (x.minimoPEN > 0 || x.minimoUSD > 0));
+          const porVencer = agendaDePagos(data.paymentMethods, new Date(), data.cardPayments)
+            .filter(x => x.dias !== null && x.dias <= 3 && !x.cubierto && (x.restaMinPEN > 0 || x.restaMinUSD > 0));
           if (porVencer.length === 0) return null;
           const urge = porVencer.some(x => x.dias <= 1);
           const cuando = (d) => d < 0 ? "venció hace " + Math.abs(d) + (Math.abs(d) === 1 ? " día" : " días")
@@ -121,9 +121,10 @@ export default function Home({
                       {x.card.name} <span style={{ fontWeight: 600, opacity: 0.85 }}>· {cuando(x.dias)}</span>
                     </div>
                     <div style={{ fontSize: 14, fontWeight: 800, color: C.chocolate, whiteSpace: "nowrap" }}>
-                      {x.minimoPEN > 0 ? fmt(x.minimoPEN) : null}
-                      {x.minimoPEN > 0 && x.minimoUSD > 0 ? " + " : null}
-                      {x.minimoUSD > 0 ? fmtWith(x.minimoUSD, "USD") : null}
+                      {x.restaMinPEN > 0 ? fmt(x.restaMinPEN) : null}
+                      {x.restaMinPEN > 0 && x.restaMinUSD > 0 ? " + " : null}
+                      {x.restaMinUSD > 0 ? fmtWith(x.restaMinUSD, "USD") : null}
+                      {x.pagadoPEN > 0 || x.pagadoUSD > 0 ? <span style={{ fontWeight: 600, opacity: 0.8 }}> (te falta)</span> : null}
                     </div>
                   </div>
                 ))}

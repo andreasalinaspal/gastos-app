@@ -66,9 +66,9 @@ export function AbonosScreen({ subScreen, setSubScreen, fmt }) {
     return { card, pct: u.pct, balance: u.deuda, available: u.available };
   });
   const orden = prioridadDeAbono(usos);
-  const agenda = agendaDePagos(tarjetas, hoy);
-  const piso = pisoDelMes(tarjetas);
-  const escalera = escaleraDePago(tarjetas, hoy);
+  const agenda = agendaDePagos(tarjetas, hoy, data.cardPayments);
+  const piso = pisoDelMes(tarjetas, hoy, data.cardPayments);
+  const escalera = escaleraDePago(tarjetas, hoy, data.cardPayments);
   const hayTasas = orden.length > 0 && orden.every(u => Number(u.card.tcea) > 0);
 
   return (
@@ -162,10 +162,13 @@ export function AbonosScreen({ subScreen, setSubScreen, fmt }) {
                       </div>
                     </div>
                     <div style={{ fontSize: 13.5, fontWeight: 800, color: C.black, whiteSpace: "nowrap", textAlign: "right" }}>
-                      {x.minimoPEN > 0 ? fmt(x.minimoPEN) : null}
-                      {x.minimoPEN > 0 && x.minimoUSD > 0 ? " + " : null}
-                      {x.minimoUSD > 0 ? fmtWith(x.minimoUSD, "USD") : null}
-                      {x.minimoPEN === 0 && x.minimoUSD === 0 ? "—" : null}
+                      {x.cubierto ? <span style={{ color: C.green }}>Mínimo pagado ✓</span> : <>
+                        {x.restaMinPEN > 0 ? fmt(x.restaMinPEN) : null}
+                        {x.restaMinPEN > 0 && x.restaMinUSD > 0 ? " + " : null}
+                        {x.restaMinUSD > 0 ? fmtWith(x.restaMinUSD, "USD") : null}
+                        {x.minimoPEN === 0 && x.minimoUSD === 0 ? "—" : null}
+                        {x.pagadoPEN > 0 || x.pagadoUSD > 0 ? <div style={{ fontSize: 11, fontWeight: 600, color: C.muted }}>ya pagaste una parte</div> : null}
+                      </>}
                     </div>
                   </div>
                 );

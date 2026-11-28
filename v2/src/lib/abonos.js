@@ -207,19 +207,55 @@ export function diasParaVencer(card, hoy = new Date()) {
   return Math.round((startOfDay(p.fecha) - startOfDay(hoy)) / (24 * 60 * 60 * 1000));
 }
 
+// F88: lo que ya pagó de este vencimiento. Cuenta cada abono a esa tarjeta hecho
+// después del vencimiento anterior (el mismo día del mes pasado) y hasta el
+// próximo. Así el aviso se apaga cuando paga el mínimo, y si pagó solo una parte
+// dice cuánto falta.
+const mesAtras = (fecha) => {
+  const y = fecha.getMonth() === 0 ? fecha.getFullYear() - 1 : fecha.getFullYear();
+  const m = fecha.getMonth() === 0 ? 11 : fecha.getMonth() - 1;
+  return new Date(y, m, Math.min(fecha.getDate(), new Date(y, m + 1, 0).getDate()), 12, 0, 0, 0);
+};
+export function pagadoDeEsteVencimiento(card, proximaFecha, pagos) {
+  if (!card || !proximaFecha) return { PEN: 0, USD: 0 };
+  const desde = startOfDay(mesAtras(proximaFecha));
+  const hasta = startOfDay(proximaFecha);
+  const t = { PEN: 0, USD: 0 };
+  (pagos || []).forEach(p => {
+    if (!p || p.cardId !== card.id) return;
+    const monto = num(p.amount);
+    const f = p.date ? new Date(p.date) : null;
+    if (!monto || !f || isNaN(f.getTime())) return;
+    const dia = startOfDay(f);
+    if (dia > desde && dia <= hasta) t[p.currency === "USD" ? "USD" : "PEN"] += monto;
+  });
+  return { PEN: redondea(t.PEN), USD: redondea(t.USD) };
+}
+
 // Lo que el banco le pide este mes, ordenado por urgencia. Las que no tienen
 // fecha van al final: no se puede decir que urgen.
-export function agendaDePagos(cards, hoy = new Date()) {
+export function agendaDePagos(cards, hoy = new Date(), pagos = []) {
   return (cards || [])
     .filter(c => c && c.type === "credito" && !c.archived)
-    .map(c => ({
-      card: c,
-      dias: diasParaVencer(c, hoy),
-      proximaFecha: (proximaFechaDePago(c, hoy) || {}).fecha || null,
-      repetida: !!(proximaFechaDePago(c, hoy) || {}).repetida,
-      minimoPEN: num(c.minimoPEN), minimoUSD: num(c.minimoUSD),
-      pagoMesPEN: num(c.pagoMesPEN), pagoMesUSD: num(c.pagoMesUSD),
-    }))
+    .map(c => {
+      const prox = proximaFechaDePago(c, hoy);
+      const minimoPEN = num(c.minimoPEN), minimoUSD = num(c.minimoUSD);
+      const pagado = pagadoDeEsteVencimiento(c, prox && prox.fecha, pagos);
+      const restaMinPEN = redondea(Math.max(0, minimoPEN - pagado.PEN));
+      const restaMinUSD = redondea(Math.max(0, minimoUSD - pagado.USD));
+      return {
+        card: c,
+        dias: diasParaVencer(c, hoy),
+        proximaFecha: prox ? prox.fecha : null,
+        repetida: !!(prox && prox.repetida),
+        minimoPEN, minimoUSD,
+        pagadoPEN: pagado.PEN, pagadoUSD: pagado.USD,
+        restaMinPEN, restaMinUSD,
+        // Pagó todo lo que le pedían de mínimo (y hay algo que pagar).
+        cubierto: (minimoPEN > 0 || minimoUSD > 0) && restaMinPEN === 0 && restaMinUSD === 0,
+        pagoMesPEN: num(c.pagoMesPEN), pagoMesUSD: num(c.pagoMesUSD),
+      };
+    })
     .filter(x => x.minimoPEN > 0 || x.minimoUSD > 0 || x.pagoMesPEN > 0 || x.pagoMesUSD > 0)
     .sort((a, b) => {
       if (a.dias === null && b.dias === null) return 0;
@@ -229,12 +265,12 @@ export function agendaDePagos(cards, hoy = new Date()) {
     });
 }
 
-// La suma de los mínimos: por debajo de esto hay mora y reporte.
-export function pisoDelMes(cards) {
-  const a = agendaDePagos(cards);
+// La suma de los mínimos que FALTAN pagar: por debajo de esto hay mora y reporte.
+export function pisoDelMes(cards, hoy = new Date(), pagos = []) {
+  const a = agendaDePagos(cards, hoy, pagos);
   return {
-    PEN: redondea(a.reduce((t, x) => t + x.minimoPEN, 0)),
-    USD: redondea(a.reduce((t, x) => t + x.minimoUSD, 0)),
+    PEN: redondea(a.reduce((t, x) => t + x.restaMinPEN, 0)),
+    USD: redondea(a.reduce((t, x) => t + x.restaMinUSD, 0)),
   };
 }
 
@@ -247,10 +283,10 @@ export function pisoDelMes(cards) {
  *
  * → [{ nivel, etiqueta, acumuladoPEN, acumuladoUSD, detalle }]
  */
-export function escaleraDePago(cards, hoy = new Date()) {
-  const agenda = agendaDePagos(cards, hoy);
+export function escaleraDePago(cards, hoy = new Date(), pagos = []) {
+  const agenda = agendaDePagos(cards, hoy, pagos);
   if (agenda.length === 0) return [];
-  const piso = pisoDelMes(cards);
+  const piso = pisoDelMes(cards, hoy, pagos);
   const pasos = [{
     nivel: 0,
     etiqueta: "Los mínimos de todas",
@@ -264,8 +300,9 @@ export function escaleraDePago(cards, hoy = new Date()) {
   let accPEN = piso.PEN, accUSD = piso.USD;
   let nivel = 1;
   for (const x of porTasa) {
-    const faltaPEN = Math.max(0, x.pagoMesPEN - x.minimoPEN);
-    const faltaUSD = Math.max(0, x.pagoMesUSD - x.minimoUSD);
+    // Lo que ya pagó por encima del mínimo también descuenta del pago del mes.
+    const faltaPEN = Math.max(0, x.pagoMesPEN - Math.max(x.minimoPEN, x.pagadoPEN));
+    const faltaUSD = Math.max(0, x.pagoMesUSD - Math.max(x.minimoUSD, x.pagadoUSD));
     if (faltaPEN <= 0 && faltaUSD <= 0) continue;
     accPEN = redondea(accPEN + faltaPEN);
     accUSD = redondea(accUSD + faltaUSD);

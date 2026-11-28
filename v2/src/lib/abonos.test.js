@@ -263,3 +263,44 @@ describe("el vencimiento se repite cada mes (F87)", () => {
     expect(a[0].repetida).toBe(true);
   });
 });
+
+import { pagadoDeEsteVencimiento } from "./abonos";
+describe("el aviso se apaga cuando paga (F88)", () => {
+  const hoy = new Date(2026, 10, 28, 10, 0, 0); // vence el 2 dic (en 4 días)
+  const card = { id: "c", type: "credito", venceEl: "2026-12-02", minimoPEN: 100, pagoMesPEN: 400 };
+  const pago = (amount, fecha, extra = {}) => ({ id: "p" + amount, cardId: "c", amount, date: new Date(fecha).toISOString(), ...extra });
+  it("sin pagos, el mínimo completo sigue pendiente", () => {
+    const x = agendaDePagos([card], hoy, [])[0];
+    expect(x.cubierto).toBe(false);
+    expect(x.restaMinPEN).toBe(100);
+  });
+  it("un pago que cubre el mínimo apaga el aviso", () => {
+    const x = agendaDePagos([card], hoy, [pago(100, "2026-11-25T12:00:00")])[0];
+    expect(x.cubierto).toBe(true);
+    expect(x.restaMinPEN).toBe(0);
+  });
+  it("un pago parcial deja lo que falta", () => {
+    const x = agendaDePagos([card], hoy, [pago(40, "2026-11-25T12:00:00")])[0];
+    expect(x.cubierto).toBe(false);
+    expect(x.restaMinPEN).toBe(60);
+  });
+  it("varios pagos se suman", () => {
+    const x = agendaDePagos([card], hoy, [pago(60, "2026-11-20T12:00:00"), pago(40, "2026-11-26T12:00:00")])[0];
+    expect(x.cubierto).toBe(true);
+  });
+  it("un pago de otra tarjeta o de otro mes no cuenta", () => {
+    const x = agendaDePagos([card], hoy, [{ ...pago(100, "2026-11-25T12:00:00"), cardId: "otra" }, pago(100, "2026-10-20T12:00:00")])[0];
+    expect(x.cubierto).toBe(false);
+  });
+  it("un pago en dólares no cubre un mínimo en soles", () => {
+    const x = agendaDePagos([card], hoy, [pago(100, "2026-11-25T12:00:00", { currency: "USD" })])[0];
+    expect(x.cubierto).toBe(false);
+  });
+  it("el piso del mes descuenta lo ya pagado", () => {
+    expect(pisoDelMes([card], hoy, [pago(100, "2026-11-25T12:00:00")]).PEN).toBe(0);
+    expect(pisoDelMes([card], hoy, []).PEN).toBe(100);
+  });
+  it("pagadoDeEsteVencimiento sin datos no se cae", () => {
+    expect(pagadoDeEsteVencimiento(null, null, null)).toEqual({ PEN: 0, USD: 0 });
+  });
+});
