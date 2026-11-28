@@ -190,25 +190,25 @@ export default function MiMes({
                 const tc = (data.paymentMethods || []).find(m => m.id === p.cardId);
                 const esUsd = (p.currency === "USD");
                 return (
-                <div key={"pago-" + p.id} style={{ ...cardStyle, padding: "14px 16px", marginBottom: 10, background: "#F7F5FF" }}>
+                <div key={"pago-" + p.id} style={{ ...cardStyle, background: "rgba(255,255,255,0.32)", boxShadow: "none", padding: "14px 16px", marginBottom: 10 }}>
                   <div style={{ display: "flex", alignItems: "center" }}>
-                    <div style={{ width: 40, height: 40, borderRadius: "50%", background: C.purpleSoft, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, marginRight: 14, flexShrink: 0 }}>💳</div>
+                    <div style={{ width: 40, height: 40, borderRadius: "50%", background: "rgba(212,222,46,0.6)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, marginRight: 14, flexShrink: 0 }}>💳</div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 15, fontWeight: 500, color: C.black }}>Pago a {tc ? tc.name : "tu tarjeta"}</div>
                       <div style={{ fontSize: 12, color: C.muted, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: 2 }}>
                         <span>{DAYS[mov.fecha.getDay()].toLowerCase().slice(0,3)}, {mov.fecha.getDate()} {MONTHS_SHORT[mov.fecha.getMonth()].toLowerCase()}.</span>
-                        <span style={{ background: C.purpleSoft, color: C.purple, borderRadius: 20, padding: "1px 8px", fontSize: 11, fontWeight: 700 }}>💳 Pago de tarjeta</span>
+                        <span style={{ background: "rgba(212,222,46,0.6)", color: C.chocolate, borderRadius: 20, padding: "1px 8px", fontSize: 11, fontWeight: 700 }}>💳 Pago de tarjeta</span>
                       </div>
                     </div>
-                    <div style={{ fontSize: 16, fontWeight: 700, color: C.purple, marginRight: 8, whiteSpace: "nowrap" }}>
+                    <div style={{ fontSize: 16, fontWeight: 700, color: C.chocolate, marginRight: 8, whiteSpace: "nowrap" }}>
                       −{esUsd ? fmtWith(p.amount, "USD") : fmt(p.amount)}
                     </div>
                   </div>
                 </div>
                 ); })() : mov.tipo === "ingreso" ? (() => { const { i, pendiente, fecha } = mov; return (
-                <div key={"inc-" + i.id} style={{ ...cardStyle, padding: "14px 16px", marginBottom: 10, opacity: pendiente ? 0.75 : 1, border: pendiente ? "1.5px dashed #CFCABF" : undefined }}>
+                <div key={"inc-" + i.id} style={{ ...cardStyle, background: "rgba(255,255,255,0.32)", boxShadow: "none", padding: "14px 16px", marginBottom: 10, opacity: pendiente ? 0.75 : 1, border: pendiente ? "1.5px dashed #CFCABF" : undefined }}>
                   <div style={{ display: "flex", alignItems: "center" }}>
-                    <div style={{ width: 40, height: 40, borderRadius: "50%", background: pendiente ? "#F2F0EA" : "#E8F5EE", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 800, color: pendiente ? C.muted : C.green, marginRight: 14, flexShrink: 0 }}>
+                    <div style={{ width: 40, height: 40, borderRadius: "50%", background: pendiente ? "rgba(255,255,255,0.5)" : "rgba(212,222,46,0.6)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 800, color: pendiente ? C.muted : C.chocolate, marginRight: 14, flexShrink: 0 }}>
                       {fecha ? fecha.getDate() : "–"}
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
@@ -219,13 +219,13 @@ export default function MiMes({
                             ? <>{DAYS[fecha.getDay()].toLowerCase().slice(0,3)}, {fecha.getDate()} {MONTHS_SHORT[fecha.getMonth()].toLowerCase()}.</>
                             : "sin fecha"}
                         </span>
-                        <span style={{ background: pendiente ? "#F2F0EA" : "#E8F5EE", color: pendiente ? C.muted : C.green, borderRadius: 20, padding: "1px 8px", fontSize: 11, fontWeight: 700 }}>
+                        <span style={{ background: pendiente ? "rgba(255,255,255,0.5)" : "rgba(212,222,46,0.6)", color: pendiente ? C.muted : C.chocolate, borderRadius: 20, padding: "1px 8px", fontSize: 11, fontWeight: 700 }}>
                           {pendiente ? "⏳ Por entrar" : "💰 Ingreso"}
                         </span>
                       </div>
                     </div>
                     <div style={{ textAlign: "right", marginRight: 8 }}>
-                      <div style={{ fontSize: 16, fontWeight: 700, color: pendiente ? C.muted : C.green, whiteSpace: "nowrap" }}>
+                      <div style={{ fontSize: 16, fontWeight: 700, color: pendiente ? C.muted : C.chocolate, whiteSpace: "nowrap" }}>
                         +{curOfIngreso(i) === "USD" ? fmtWith(i.amount, "USD") : fmt(i.amount)}
                       </div>
                       {/* F24: si vino en dólares, a cuánto lo cambió (o que sigue en dólares) */}
@@ -238,7 +238,7 @@ export default function MiMes({
                   </div>
                 </div>
               ); })() : (() => { const e = mov.e; const dt = new Date(e.date); return (
-                <div key={e.id} style={{ ...cardStyle, padding: "14px 16px", marginBottom: 10 }}>
+                <div key={e.id} style={{ ...cardStyle, background: "rgba(255,255,255,0.32)", boxShadow: "none", padding: "14px 16px", marginBottom: 10 }}>
                   {editExpId === e.id ? (
                     <div>
                       <input type="text" value={editExpDesc} onChange={ev => setEditExpDesc(ev.target.value)} placeholder="Descripcion" style={{ ...inputStyle, color: C.black, marginBottom: 8, fontSize: 14, padding: "8px 12px" }} />
@@ -266,17 +266,17 @@ export default function MiMes({
                     </div>
                   ) : (
                     <div style={{ display: "flex", alignItems: "center" }}>
-                      <div style={{ width: 40, height: 40, borderRadius: "50%", background: C.purpleSoft, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 800, color: C.purple, marginRight: 14, flexShrink: 0 }}>{dt.getDate()}</div>
+                      <div style={{ width: 40, height: 40, borderRadius: "50%", background: "rgba(212,222,46,0.6)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 800, color: C.chocolate, marginRight: 14, flexShrink: 0 }}>{dt.getDate()}</div>
                       <div style={{ flex: 1, cursor: "pointer" }} onClick={() => { setEditExpId(e.id); setEditExpDesc(e.description); setEditExpAmt(String(e.amount)); setEditExpDate(new Date(e.date).toISOString().split("T")[0]); }}>
                         <div style={{ fontSize: 15, fontWeight: 500, color: C.black }}>{e.description}</div>
                         <div style={{ fontSize: 12, color: C.muted, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: 2 }}>
                           <span>{DAYS[dt.getDay()].toLowerCase().slice(0,3)}, {dt.getDate()} {MONTHS_SHORT[dt.getMonth()].toLowerCase()}.</span>
-                          {e.category && <span style={{ background: C.purpleSoft, color: C.purple, borderRadius: 20, padding: "1px 8px", fontSize: 11, fontWeight: 600 }}>{e.category.emoji} {e.category.name}{e.subcategory ? " · " + e.subcategory.name : ""}</span>}
-                          <PmChip pm={(data.paymentMethods || []).find(m => m.id === e.paymentMethodId)} />
+                          {e.category && <span style={{ background: "rgba(212,222,46,0.6)", color: C.chocolate, borderRadius: 20, padding: "1px 8px", fontSize: 11, fontWeight: 600 }}>{e.category.emoji} {e.category.name}{e.subcategory ? " · " + e.subcategory.name : ""}</span>}
+                          <PmChip dark pm={(data.paymentMethods || []).find(m => m.id === e.paymentMethodId)} />
                         </div>
                       </div>
-                      <div style={{ fontSize: 16, fontWeight: 700, color: C.orange, marginRight: 8 }}>-{curOf(e) === "USD" ? fmtWith(e.amount, "USD") : fmt(e.amount)}</div>
-                      <button onClick={() => deleteExpense(e.id)} style={{ background: "none", border: "none", cursor: "pointer", padding: 4 }}><TrashIcon /></button>
+                      <div style={{ fontSize: 16, fontWeight: 700, color: C.chocolate, marginRight: 8 }}>-{curOf(e) === "USD" ? fmtWith(e.amount, "USD") : fmt(e.amount)}</div>
+                      <button onClick={() => deleteExpense(e.id)} style={{ background: "rgba(43,10,15,0.1)", border: "none", borderRadius: 8, cursor: "pointer", padding: 8 }}><TrashIcon size={16} color="#fff" /></button>
                     </div>
                   )}
                 </div>
