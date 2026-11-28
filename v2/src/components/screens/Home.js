@@ -42,27 +42,27 @@ export default function Home({
     const tamDolares = Math.min(14, ...montosTarjetas.filter(m => m.usd).map(m => tamanoQueCabe(m.usd, ANCHO_MONTO, 14, 10)));
 
     return (
-      <div style={{ flex: 1, background: "linear-gradient(160deg, #6C5CE7 0%, #5A4BD1 100%)", minHeight: "100vh", display: "flex", flexDirection: "column", paddingBottom: 88 }}>
+      <div style={{ flex: 1, background: "#B9A8F5", minHeight: "100vh", display: "flex", flexDirection: "column", paddingBottom: 88 }}>
         {/* Header */}
         <div style={{ padding: "52px 28px 0", display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
           <div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(255,255,255,0.55)", letterSpacing: 1.5, marginBottom: 6 }}>{getToday()}</div>
-            <h1 style={{ fontSize: 36, fontWeight: 900, color: "#fff", margin: 0, fontStyle: "italic", letterSpacing: -1, fontFamily: FONT_TITLE }}>Hola, {data.userName || "👋"}.</h1>
+            <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(43,10,15,0.55)", letterSpacing: 1.5, marginBottom: 6 }}>{getToday()}</div>
+            <h1 style={{ fontSize: 36, fontWeight: 900, color: C.chocolate, margin: 0, fontStyle: "italic", letterSpacing: -1, fontFamily: FONT_TITLE }}>Hola, {data.userName || "👋"}.</h1>
           </div>
           <button onClick={() => setShowNotifPanel(true)} style={{ position: "relative", width: 40, height: 40, borderRadius: "50%", background: "rgba(255,255,255,0.15)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 6 }}>
-            <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#2B0A0F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             {budgetAlerts.length > 0 && (
-              <div style={{ position: "absolute", top: 4, right: 4, width: 14, height: 14, borderRadius: "50%", background: C.orange, border: "2px solid #5A4BD1", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 8, fontWeight: 900, color: "#fff" }}>{budgetAlerts.length}</div>
+              <div style={{ position: "absolute", top: 4, right: 4, width: 14, height: 14, borderRadius: "50%", background: C.orange, border: "2px solid #B9A8F5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 8, fontWeight: 900, color: C.chocolate }}>{budgetAlerts.length}</div>
             )}
           </button>
         </div>
         {/* Today total */}
         <div style={{ textAlign: "center", padding: "20px 0 8px" }}>
-          <div style={{ fontSize: 11, color: "rgba(255,255,255,0.55)", fontWeight: 700, letterSpacing: 1.5, marginBottom: 4 }}>HOY GASTASTE</div>
-          <div style={{ fontSize: 48, fontWeight: 900, color: "#fff", letterSpacing: -2, fontFamily: FONT_TITLE }}>{fmt(todayTotal)}</div>
+          <div style={{ fontSize: 11, color: "rgba(43,10,15,0.55)", fontWeight: 700, letterSpacing: 1.5, marginBottom: 4 }}>HOY GASTASTE</div>
+          <div style={{ fontSize: 48, fontWeight: 900, color: C.chocolate, letterSpacing: -2, fontFamily: FONT_TITLE }}>{fmt(todayTotal)}</div>
           {/* Los dólares no se suman a los soles: van como línea aparte (F10) */}
           {todayTotalUSD > 0 && (
-            <div style={{ fontSize: 13, fontWeight: 600, color: "rgba(255,255,255,0.65)", marginTop: 2 }}>+ {fmtWith(todayTotalUSD, "USD")} en dólares</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: "rgba(43,10,15,0.65)", marginTop: 2 }}>+ {fmtWith(todayTotalUSD, "USD")} en dólares</div>
           )}
         </div>
         {/* Bar chart */}
@@ -73,7 +73,7 @@ export default function Home({
                 const h = Math.max(Math.round((cat.amount / maxCat) * 120), 8);
                 return (
                   <div key={cat.name} onClick={() => setSelectedCatDetail(cat)} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, cursor: "pointer" }}>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: "rgba(255,255,255,0.7)", whiteSpace: "nowrap" }}>{fmt(cat.amount)}</div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: "rgba(43,10,15,0.7)", whiteSpace: "nowrap" }}>{fmt(cat.amount)}</div>
                     <div style={{ width: "100%", maxWidth: 44, height: h, background: i === 0 ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.25)", borderRadius: "8px 8px 4px 4px", transition: "height 0.4s ease" }} />
                     <div style={{ fontSize: 20 }}>{cat.emoji}</div>
                   </div>
@@ -81,12 +81,12 @@ export default function Home({
               })}
             </div>
             <div style={{ textAlign: "center", marginTop: 10 }}>
-              <button onClick={() => setSubScreen("all-cats")} style={{ background: "rgba(255,255,255,0.15)", border: "none", color: "#fff", fontSize: 12, fontWeight: 700, padding: "6px 16px", borderRadius: 20, cursor: "pointer", fontFamily: "inherit", letterSpacing: 0.3 }}>Ver todas las categorías →</button>
+              <button onClick={() => setSubScreen("all-cats")} style={{ background: "rgba(255,255,255,0.15)", border: "none", color: C.chocolate, fontSize: 12, fontWeight: 700, padding: "6px 16px", borderRadius: 20, cursor: "pointer", fontFamily: "inherit", letterSpacing: 0.3 }}>Ver todas las categorías →</button>
             </div>
           </div>
         ) : (
           <div style={{ textAlign: "center", padding: "24px 28px 0" }}>
-            <div style={{ fontSize: 14, color: "rgba(255,255,255,0.5)", lineHeight: 1.6 }}>Toca <strong style={{ color: "#fff" }}>+</strong> para registrar tu primer gasto</div>
+            <div style={{ fontSize: 14, color: "rgba(43,10,15,0.5)", lineHeight: 1.6 }}>Toca <strong style={{ color: C.chocolate }}>+</strong> para registrar tu primer gasto</div>
           </div>
         )}
         {/* Bandeja (F8): compras de Apple Pay esperando categoría. Solo aparece
@@ -111,22 +111,22 @@ export default function Home({
           return (
             <div style={{ padding: "18px 20px 0" }}>
               <div onClick={() => setSubScreen("abonos")} style={{ background: urge ? C.red : C.orange, borderRadius: 16, padding: "13px 15px", cursor: "pointer", boxShadow: "0 3px 14px rgba(0,0,0,0.18)" }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(255,255,255,0.75)", letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 6 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(43,10,15,0.75)", letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 6 }}>
                   {porVencer.length === 1 ? "Pago mínimo por vencer" : "Pagos mínimos por vencer"}
                 </div>
                 {porVencer.map(x => (
                   <div key={x.card.id} style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, padding: "3px 0" }}>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", minWidth: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: C.chocolate, minWidth: 0 }}>
                       {x.card.name} <span style={{ fontWeight: 600, opacity: 0.85 }}>· {cuando(x.dias)}</span>
                     </div>
-                    <div style={{ fontSize: 14, fontWeight: 800, color: "#fff", whiteSpace: "nowrap" }}>
+                    <div style={{ fontSize: 14, fontWeight: 800, color: C.chocolate, whiteSpace: "nowrap" }}>
                       {x.minimoPEN > 0 ? fmt(x.minimoPEN) : null}
                       {x.minimoPEN > 0 && x.minimoUSD > 0 ? " + " : null}
                       {x.minimoUSD > 0 ? fmtWith(x.minimoUSD, "USD") : null}
                     </div>
                   </div>
                 ))}
-                <div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)", marginTop: 6 }}>Toca para ver cuánto puedes abonar ›</div>
+                <div style={{ fontSize: 12, color: "rgba(43,10,15,0.8)", marginTop: 6 }}>Toca para ver cuánto puedes abonar ›</div>
               </div>
             </div>
           );
@@ -232,7 +232,7 @@ export default function Home({
         <div style={{ padding: "20px 20px 0", flex: 1 }}>
           {recentExp.length > 0 && (
             <>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(255,255,255,0.45)", letterSpacing: 1.5, marginBottom: 10 }}>ÚLTIMOS MOVIMIENTOS</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(43,10,15,0.45)", letterSpacing: 1.5, marginBottom: 10 }}>ÚLTIMOS MOVIMIENTOS</div>
               {recentExp.map(mov => mov.tipo === "pago-tc" ? (() => {
                 const p = mov.p;
                 const tc = (data.paymentMethods || []).find(m => m.id === p.cardId);
@@ -240,12 +240,12 @@ export default function Home({
                   <div key={"pago-" + p.id} style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.18)", borderRadius: 14, padding: "12px 16px", marginBottom: 8 }}>
                     <div style={{ display: "flex", alignItems: "center" }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 15, fontWeight: 500, color: "rgba(255,255,255,0.9)" }}>Pago a {tc ? tc.name : "tu tarjeta"}</div>
-                        <div style={{ fontSize: 12, color: "rgba(255,255,255,0.45)", marginTop: 2 }}>
+                        <div style={{ fontSize: 15, fontWeight: 500, color: "rgba(43,10,15,0.9)" }}>Pago a {tc ? tc.name : "tu tarjeta"}</div>
+                        <div style={{ fontSize: 12, color: "rgba(43,10,15,0.45)", marginTop: 2 }}>
                           💳 Pago de tarjeta · {mov.fecha.toLocaleDateString("es-PE", { day: "numeric", month: "short" })}
                         </div>
                       </div>
-                      <span style={{ fontSize: 16, fontWeight: 600, color: "rgba(255,255,255,0.75)", marginRight: 10, whiteSpace: "nowrap" }}>
+                      <span style={{ fontSize: 16, fontWeight: 600, color: "rgba(43,10,15,0.75)", marginRight: 10, whiteSpace: "nowrap" }}>
                         −{p.currency === "USD" ? fmtWith(p.amount, "USD") : fmt(p.amount)}
                       </span>
                     </div>
@@ -258,7 +258,7 @@ export default function Home({
                       <input type="text" value={editExpDesc} onChange={ev => setEditExpDesc(ev.target.value)} placeholder="Descripción" style={{ ...inputStyle, color: C.black, marginBottom: 8, fontSize: 14, padding: "8px 12px" }} />
                       <input type="number" value={editExpAmt} onChange={ev => setEditExpAmt(ev.target.value)} inputMode="decimal" placeholder="Monto" style={{ ...inputStyle, color: C.black, marginBottom: 8, fontSize: 14, padding: "8px 12px" }} />
                       <div style={{ marginBottom: 8 }}>
-                        <div style={{ fontSize: 12, fontWeight: 700, color: "rgba(255,255,255,0.5)", marginBottom: 4 }}>Fecha</div>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: "rgba(43,10,15,0.5)", marginBottom: 4 }}>Fecha</div>
                         <input type="date" value={editExpDate} onChange={ev => setEditExpDate(ev.target.value)} style={{ ...inputStyle, color: C.black, fontSize: 14, padding: "8px 12px" }} />
                       </div>
                       <div style={{ marginBottom: 10 }}>
@@ -271,31 +271,31 @@ export default function Home({
                         />
                       </div>
                       <div style={{ marginBottom: 10 }}>
-                        <div style={{ fontSize: 12, fontWeight: 700, color: "rgba(255,255,255,0.5)", marginBottom: 6 }}>Medio de pago</div>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: "rgba(43,10,15,0.5)", marginBottom: 6 }}>Medio de pago</div>
                         <PaymentMethodPicker dark value={editExpPm !== undefined ? editExpPm : (e.paymentMethodId ?? null)} onChange={setEditExpPm} />
                       </div>
                       <div style={{ display: "flex", gap: 8 }}>
                         <button onClick={() => saveExpenseEdit(e.id)} style={{ flex: 1, padding: 10, borderRadius: 10, background: "#fff", color: C.green, border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Guardar</button>
-                        <button onClick={() => { setEditExpId(null); setEditExpDesc(""); setEditExpAmt(""); setEditExpDate(""); setEditExpCat(undefined); setEditExpSub(undefined); setEditExpPm(undefined); }} style={{ flex: 1, padding: 10, borderRadius: 10, background: "rgba(255,255,255,0.2)", color: "#fff", border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
+                        <button onClick={() => { setEditExpId(null); setEditExpDesc(""); setEditExpAmt(""); setEditExpDate(""); setEditExpCat(undefined); setEditExpSub(undefined); setEditExpPm(undefined); }} style={{ flex: 1, padding: 10, borderRadius: 10, background: "rgba(255,255,255,0.2)", color: C.chocolate, border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
                       </div>
                     </div>
                   ) : (
                     <div style={{ display: "flex", alignItems: "center" }}>
                       <div style={{ flex: 1, cursor: "pointer" }} onClick={() => { setEditExpId(e.id); setEditExpDesc(e.description); setEditExpAmt(String(e.amount)); setEditExpDate(new Date(e.date).toISOString().split("T")[0]); }}>
-                        <div style={{ fontSize: 15, fontWeight: 500, color: "rgba(255,255,255,0.9)" }}>{e.description}</div>
-                        <div style={{ fontSize: 12, color: "rgba(255,255,255,0.45)", marginTop: 2, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                        <div style={{ fontSize: 15, fontWeight: 500, color: "rgba(43,10,15,0.9)" }}>{e.description}</div>
+                        <div style={{ fontSize: 12, color: "rgba(43,10,15,0.45)", marginTop: 2, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                           <span>{e.category ? `${e.category.emoji} ${e.category.name}${e.subcategory ? " · " + e.subcategory.name : ""} · ` : ""}{new Date(e.date).toLocaleDateString("es-PE", { day: "numeric", month: "short" })}</span>
                           <PmChip dark pm={(data.paymentMethods || []).find(m => m.id === e.paymentMethodId)} />
                         </div>
                       </div>
-                      <span style={{ fontSize: 16, fontWeight: 600, color: "rgba(255,255,255,0.9)", marginRight: 10 }}>-{curOf(e) === "USD" ? fmtWith(e.amount, "USD") : fmt(e.amount)}</span>
+                      <span style={{ fontSize: 16, fontWeight: 600, color: "rgba(43,10,15,0.9)", marginRight: 10 }}>-{curOf(e) === "USD" ? fmtWith(e.amount, "USD") : fmt(e.amount)}</span>
                       <button onClick={() => deleteExpense(e.id)} style={{ background: "rgba(255,255,255,0.15)", border: "none", borderRadius: 8, padding: 8, cursor: "pointer" }}><TrashIcon size={16} color="rgba(255,255,255,0.7)" /></button>
                     </div>
                   )}
                 </div>
               ); })())}
               {data.expenses.length > 10 && (
-                <button onClick={() => setTab("month")} style={{ width: "100%", padding: "12px 0", marginTop: 4, background: "rgba(255,255,255,0.12)", border: "none", borderRadius: 14, color: "#fff", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", letterSpacing: 0.2 }}>Ver más →</button>
+                <button onClick={() => setTab("month")} style={{ width: "100%", padding: "12px 0", marginTop: 4, background: "rgba(255,255,255,0.12)", border: "none", borderRadius: 14, color: C.chocolate, fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", letterSpacing: 0.2 }}>Ver más →</button>
               )}
             </>
           )}
