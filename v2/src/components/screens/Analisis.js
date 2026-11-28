@@ -194,6 +194,12 @@ export default function Analisis({ data, offset, fmt }) {
       {cats.length > 0 && <div style={etiqueta}>Todas las categorías</div>}
       {cats.map((c, i) => {
         const col = COLORES[i % COLORES.length];
+        // F117: el presupuesto de esa categoría, si lo tiene. Solo en un mes: en el
+        // Histórico el límite mensual no se compara con la suma de varios meses.
+        const catId = (c.expenses.find(e => e.category && e.category.id) || {}).category?.id;
+        const limite = !hist && catId ? Number(data.budgets && data.budgets[catId]) || 0 : 0;
+        const usado = limite > 0 ? Math.round((c.amount / limite) * 100) : 0;
+        const colorPres = usado >= 100 ? "#E8461E" : usado >= 80 ? "#FF8A4C" : C.chocolate;
         return (
           <div key={c.name} onClick={(e) => { e.stopPropagation(); setDetalle(c); }} style={{ display: "flex", alignItems: "center", gap: 10, background: "rgba(255,255,255,0.32)", borderRadius: 14, padding: "11px 14px", marginBottom: 8, cursor: "pointer" }}>
             <div style={{ fontSize: 20 }}>{c.emoji}</div>
@@ -203,6 +209,17 @@ export default function Analisis({ data, offset, fmt }) {
                 <div style={{ height: "100%", width: (c.amount / cats[0].amount * 100) + "%", borderRadius: 3, background: sinBorde(col) ? C.chocolate : col, boxShadow: col === "#D4DE2E" ? "inset 0 0 0 1px rgba(43,10,15,0.3)" : "none" }} />
               </div>
               <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, marginTop: 4 }}>{Math.round(c.amount / totalCats * 100)}% del total · ver detalle ›</div>
+              {limite > 0 && (
+                <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(43,10,15,0.12)" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 11.5, fontWeight: 800, color: colorPres }}>
+                    <span>🎯 Presupuesto {fmt(limite)}</span>
+                    <span>{usado >= 100 ? "Te pasaste por " + fmt(c.amount - limite) : "Te quedan " + fmt(limite - c.amount)}</span>
+                  </div>
+                  <div style={{ height: 6, borderRadius: 3, background: "rgba(43,10,15,0.15)", marginTop: 5, overflow: "hidden" }}>
+                    <div style={{ height: "100%", width: Math.min(usado, 100) + "%", borderRadius: 3, background: colorPres }} />
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         );
