@@ -42,7 +42,7 @@ export default function Home({
     const tamDolares = Math.min(14, ...montosTarjetas.filter(m => m.usd).map(m => tamanoQueCabe(m.usd, ANCHO_MONTO, 14, 10)));
 
     return (
-      <div style={{ flex: 1, background: "linear-gradient(160deg, #2B0A0F 0%, #3E1119 100%)", minHeight: "100vh", display: "flex", flexDirection: "column", paddingBottom: 88 }}>
+      <div style={{ flex: 1, background: "linear-gradient(160deg, #6C5CE7 0%, #5A4BD1 100%)", minHeight: "100vh", display: "flex", flexDirection: "column", paddingBottom: 88 }}>
         {/* Header */}
         <div style={{ padding: "52px 28px 0", display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
           <div>
