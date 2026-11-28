@@ -1262,7 +1262,7 @@ export default function App() {
           </button>
         ); })}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: -20 }}>
-          <button onClick={() => setShowAddModal(true)} style={{ width: 58, height: 58, borderRadius: "50%", background: C.lime, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 6px 24px rgba(212,222,46,0.4)", transition: "transform 0.15s" }}>
+          <button onClick={() => setShowAddModal(true)} style={{ width: 58, height: 58, borderRadius: "50%", background: C.lime, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "transform 0.15s" }}>
             <PlusIcon size={26} color={C.chocolate} />
           </button>
         </div>

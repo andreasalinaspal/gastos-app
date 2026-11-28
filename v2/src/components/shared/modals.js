@@ -348,7 +348,7 @@ export function CarryoverModal({
               {/* SLIDE 0 — el aviso */}
               {carryoverSlide === 0 && (
                 <div style={{ padding: "0 24px 8px" }}>
-                  <div style={{ width: 72, height: 72, borderRadius: 20, background: C.lavender, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 36, margin: "20px auto 18px", boxShadow: `0 8px 24px rgba(108,92,231,0.3)` }}>🔧</div>
+                  <div style={{ width: 72, height: 72, borderRadius: 20, background: C.lavender, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 36, margin: "20px auto 18px" }}>🔧</div>
                   <div style={{ textAlign: "center", marginBottom: 12 }}>
                     <span style={{ background: C.lavender, borderRadius: 20, padding: "4px 14px", fontSize: 11, fontWeight: 700, color: C.purple, letterSpacing: 0.5, textTransform: "uppercase" }}>✅ Mejora</span>
                   </div>
@@ -362,7 +362,7 @@ export function CarryoverModal({
                       <strong style={{ color: "#5C2D1E" }}>Lo que pasaba:</strong> al iniciar un mes nuevo, Qori no traía tu saldo anterior — empezaba desde cero como si nada hubiera pasado.
                     </div>
                   </div>
-                  <button onClick={() => setCarryoverSlide(1)} style={{ width: "100%", padding: 16, background: C.lime, border: "none", borderRadius: 16, fontSize: 15, fontWeight: 700, color: C.chocolate, cursor: "pointer", fontFamily: "inherit", boxShadow: `0 4px 20px rgba(108,92,231,0.3)` }}>
+                  <button onClick={() => setCarryoverSlide(1)} style={{ width: "100%", padding: 16, background: C.lime, border: "none", borderRadius: 16, fontSize: 15, fontWeight: 700, color: C.chocolate, cursor: "pointer", fontFamily: "inherit" }}>
                     Entendido, ¿y ahora? →
                   </button>
                 </div>
@@ -391,7 +391,7 @@ export function CarryoverModal({
                       setData(p => ({ ...p, incomeExtra: [...p.incomeExtra, { id: genId(), name: "Saldo mes anterior", amount: Math.round(prevMonthBalance), month: curMonth }] }));
                       dismissCarryover();
                       showToast("Saldo de " + prevMonthLabel + " agregado ✓");
-                    }} style={{ width: "100%", padding: 16, background: C.lime, border: "none", borderRadius: 16, fontSize: 15, fontWeight: 700, color: C.chocolate, cursor: "pointer", fontFamily: "inherit", boxShadow: `0 4px 20px rgba(108,92,231,0.3)` }}>
+                    }} style={{ width: "100%", padding: 16, background: C.lime, border: "none", borderRadius: 16, fontSize: 15, fontWeight: 700, color: C.chocolate, cursor: "pointer", fontFamily: "inherit" }}>
                       💸 Agregar mi saldo de {prevMonthName}
                     </button>
                     <button onClick={dismissCarryover} style={{ width: "100%", padding: 14, background: "transparent", border: "2px solid #D4D0C8", borderRadius: 16, fontSize: 14, fontWeight: 600, color: C.muted, cursor: "pointer", fontFamily: "inherit" }}>
@@ -415,7 +415,7 @@ export function CarryoverModal({
                       Desde el próximo mes verás un ingreso llamado <strong style={{ color: C.purple }}>"Saldo mes anterior"</strong> que se agrega solo al inicio de cada mes.
                     </div>
                   </div>
-                  <button onClick={dismissCarryover} style={{ width: "100%", padding: 16, background: C.lime, border: "none", borderRadius: 16, fontSize: 15, fontWeight: 700, color: C.chocolate, cursor: "pointer", fontFamily: "inherit", boxShadow: `0 4px 20px rgba(108,92,231,0.3)` }}>
+                  <button onClick={dismissCarryover} style={{ width: "100%", padding: 16, background: C.lime, border: "none", borderRadius: 16, fontSize: 15, fontWeight: 700, color: C.chocolate, cursor: "pointer", fontFamily: "inherit" }}>
                     Entendido 👍
                   </button>
                 </div>
@@ -462,7 +462,7 @@ export function BudgetFeatureModal({ setShowBudgetFeatureModal, setSubScreen }) 
                 setShowBudgetFeatureModal(false);
                 setTab("config");
                 setTimeout(() => setSubScreen("presupuestos"), 300);
-              }} style={{ width: "100%", padding: 16, background: C.lime, border: "none", borderRadius: 16, fontSize: 16, fontWeight: 700, color: C.chocolate, cursor: "pointer", fontFamily: "inherit", boxShadow: `0 4px 20px rgba(108,92,231,0.35)` }}>
+              }} style={{ width: "100%", padding: 16, background: C.lime, border: "none", borderRadius: 16, fontSize: 16, fontWeight: 700, color: C.chocolate, cursor: "pointer", fontFamily: "inherit" }}>
                 Configurar presupuesto →
               </button>
               <button onClick={() => {
