@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { C, FONT_TITLE, cardStyle, inputStyle } from "../../theme";
 import { fmtWith } from "../../lib/format";
+import { sugerirCategoria } from "../../lib/comercios";
 
 // "S/20 + US$5": cada moneda con su signo, nunca sumadas entre sí.
 export function totalPorMoneda(items) {
@@ -43,8 +44,10 @@ function InboxItemForm({ item, data, onRegister, onDiscard }) {
   const [amt, setAmt] = useState(String(item.amount));
   const [desc, setDesc] = useState(item.merchant);
   const [dateStr, setDateStr] = useState(toDateInput(new Date(item.occurredAt)));
-  const [cat, setCat] = useState(null);
-  const [sub, setSub] = useState(null);
+  // F96: si ya pagó en este comercio, la categoría que más usó llega puesta.
+  const sugerida = sugerirCategoria(data.expenses, item.merchant, data.categories?.gastos);
+  const [cat, setCat] = useState(sugerida ? sugerida.category : null);
+  const [sub, setSub] = useState(sugerida ? sugerida.subcategory : null);
   // Apple Pay dice con qué tarjeta se pagó → preseleccionamos ese medio para
   // que el gasto actualice el disponible y el próximo pago de ESA tarjeta.
   // Si no hay match, el default de siempre.
@@ -77,6 +80,11 @@ function InboxItemForm({ item, data, onRegister, onDiscard }) {
 
       <div style={{ marginBottom: 12 }}>
         <CategoryPicker value={cat} onChange={setCat} subValue={sub} onSubChange={setSub} />
+        {sugerida && cat && sugerida.category.id === cat.id && (
+          <div style={{ fontSize: 11, color: C.green, fontWeight: 600, marginTop: 6 }}>
+            Sugerida: {sugerida.total === 1 ? "la última vez que pagaste aquí" : sugerida.n === sugerida.total ? "las " + sugerida.total + " veces que pagaste aquí" : sugerida.n + " de las " + sugerida.total + " veces que pagaste aquí"} la pusiste en {sugerida.category.emoji} {sugerida.category.name}
+          </div>
+        )}
       </div>
 
       <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>Medio de pago</div>
