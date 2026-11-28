@@ -111,17 +111,17 @@ export function AddExpenseModal({ setShowAddModal, handleRecord, setShowManual, 
             <div style={{ fontSize: 13, color: C.muted, marginBottom: 20 }}>Elige una opción para agregar un gasto</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {/* Voz */}
-              <button onClick={() => { setShowAddModal(false); handleRecord(); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: "rgba(185,168,245,0.5)", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+              <button onClick={() => { setShowAddModal(false); handleRecord(); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: "rgba(185,168,245,0.3)", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                 <div style={{ width: 46, height: 46, borderRadius: 13, background: C.purpleSoft, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>🎙️</div>
                 <div><div style={{ fontSize: 15, fontWeight: 500, color: C.black }}>Grabar por voz</div><div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>Di el monto y descripción</div></div>
               </button>
               {/* Manual */}
-              <button onClick={() => { setShowAddModal(false); setShowManual(true); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: "rgba(185,168,245,0.5)", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+              <button onClick={() => { setShowAddModal(false); setShowManual(true); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: "rgba(185,168,245,0.3)", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                 <div style={{ width: 46, height: 46, borderRadius: 13, background: "#E8F5E9", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>⌨️</div>
                 <div><div style={{ fontSize: 15, fontWeight: 500, color: C.black }}>Escribir manualmente</div><div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>Ingresa monto y descripción</div></div>
               </button>
               {/* Cámara */}
-              <button onClick={() => { setShowAddModal(false); setShowScanOptions(true); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: "rgba(185,168,245,0.5)", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+              <button onClick={() => { setShowAddModal(false); setShowScanOptions(true); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: "rgba(185,168,245,0.3)", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                 <div style={{ width: 46, height: 46, borderRadius: 13, background: "#FFF3E0", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>📷</div>
                 <div><div style={{ fontSize: 15, fontWeight: 500, color: C.black }}>Subir captura</div><div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>{scanLoading ? "Analizando imagen..." : "Escanea un comprobante con IA"}</div></div>
               </button>
@@ -138,8 +138,8 @@ export function ScanOptionsModal({ setShowScanOptions, cameraInputRef, fileInput
           <div onClick={e => e.stopPropagation()} style={{ position: "absolute", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 430, background: "#fff", borderRadius: "28px 28px 0 0", padding: "16px 24px 40px", animation: "slideUp 0.3s ease" }}>
             <div style={{ width: 40, height: 4, background: "#E0DCD4", borderRadius: 2, margin: "0 auto 20px" }} />
             <div style={{ fontSize: 18, fontWeight: 800, color: C.black, marginBottom: 16 }}>Seleccionar imagen</div>
-            <button onClick={() => { cameraInputRef.current?.click(); setShowScanOptions(false); }} style={{ width: "100%", padding: "15px 20px", background: "rgba(185,168,245,0.5)", border: "none", borderRadius: 14, fontSize: 15, fontWeight: 600, color: C.black, cursor: "pointer", fontFamily: "inherit", textAlign: "left", marginBottom: 10 }}>📸 Tomar foto</button>
-            <button onClick={() => { fileInputRef.current?.click(); setShowScanOptions(false); }} style={{ width: "100%", padding: "15px 20px", background: "rgba(185,168,245,0.5)", border: "none", borderRadius: 14, fontSize: 15, fontWeight: 600, color: C.black, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>🖼️ Elegir de galería</button>
+            <button onClick={() => { cameraInputRef.current?.click(); setShowScanOptions(false); }} style={{ width: "100%", padding: "15px 20px", background: "rgba(185,168,245,0.3)", border: "none", borderRadius: 14, fontSize: 15, fontWeight: 600, color: C.black, cursor: "pointer", fontFamily: "inherit", textAlign: "left", marginBottom: 10 }}>📸 Tomar foto</button>
+            <button onClick={() => { fileInputRef.current?.click(); setShowScanOptions(false); }} style={{ width: "100%", padding: "15px 20px", background: "rgba(185,168,245,0.3)", border: "none", borderRadius: 14, fontSize: 15, fontWeight: 600, color: C.black, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>🖼️ Elegir de galería</button>
           </div>
         </div>
   );
