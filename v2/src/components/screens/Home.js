@@ -87,8 +87,8 @@ export default function Home({
         </div>
         {/* Bar chart */}
         {topCats.length > 0 ? (
-          <div style={{ margin: "8px 20px 0", background: "rgba(255,255,255,0.32)", borderRadius: 22, padding: "16px 16px 12px" }}>
-            {/* Categorías en horizontal, solo con su ícono: cada una es una fila que
+          <div style={{ margin: "8px 20px 0", padding: "8px 4px 4px" }}>
+            {/* Categorías en horizontal, solo ícono y barra (sin números): cada una es una fila que
                 usa todo el ancho, sean 1 o 5. Tocar una abre su detalle. */}
             {topCats.map((cat, i) => {
               const ancho = Math.max(Math.round((cat.amount / maxCat) * 100), 4);
@@ -100,7 +100,6 @@ export default function Home({
                       <div style={{ height: "100%", width: ancho + "%", borderRadius: 6, background: i === 0 ? C.chocolate : C.lime, boxShadow: i === 0 ? "none" : "inset 0 0 0 1px rgba(43,10,15,0.3)", transition: "width 0.4s ease" }} />
                     </div>
                   </div>
-                  <div style={{ fontFamily: FONT_TITLE, fontSize: 14, fontWeight: 800, color: C.chocolate, minWidth: 64, textAlign: "right", whiteSpace: "nowrap" }}>{fmt(cat.amount)}</div>
                 </div>
               );
             })}
@@ -200,6 +199,9 @@ export default function Home({
           // F23: con deuda viva pero sin estado de cuenta no se sabe cuánto vence.
           // Decir "estás al día" ahí sería mentir.
           const sinDato = !proximo && todos.some(i => i.status === "sin-dato");
+          // F107: sin nada por pagar la tarjeta no aparece (antes decía "estás al
+          // día"). Con algo por pagar, o con deuda sin estado de cuenta, sí.
+          if (!proximo && !sinDato && !(total30 > 0) && !(usd30 > 0)) return null;
           return (
             <div style={{ padding: "18px 20px 0" }}>
               <div onClick={() => setSubScreen("proximos-pagos")} style={{ background: "#fff", borderRadius: 18, padding: "14px 16px", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, boxShadow: "0 4px 18px rgba(0,0,0,0.18)" }}>
