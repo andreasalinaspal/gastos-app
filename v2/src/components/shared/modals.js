@@ -111,17 +111,17 @@ export function AddExpenseModal({ setShowAddModal, handleRecord, setShowManual, 
             <div style={{ fontSize: 13, color: C.muted, marginBottom: 20 }}>Elige una opción para agregar un gasto</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {/* Voz */}
-              <button onClick={() => { setShowAddModal(false); handleRecord(); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: C.lavender, border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+              <button onClick={() => { setShowAddModal(false); handleRecord(); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: "rgba(185,168,245,0.5)", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                 <div style={{ width: 46, height: 46, borderRadius: 13, background: C.purpleSoft, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>🎙️</div>
                 <div><div style={{ fontSize: 15, fontWeight: 500, color: C.black }}>Grabar por voz</div><div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>Di el monto y descripción</div></div>
               </button>
               {/* Manual */}
-              <button onClick={() => { setShowAddModal(false); setShowManual(true); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: C.lavender, border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+              <button onClick={() => { setShowAddModal(false); setShowManual(true); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: "rgba(185,168,245,0.5)", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                 <div style={{ width: 46, height: 46, borderRadius: 13, background: "#E8F5E9", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>⌨️</div>
                 <div><div style={{ fontSize: 15, fontWeight: 500, color: C.black }}>Escribir manualmente</div><div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>Ingresa monto y descripción</div></div>
               </button>
               {/* Cámara */}
-              <button onClick={() => { setShowAddModal(false); setShowScanOptions(true); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: C.lavender, border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+              <button onClick={() => { setShowAddModal(false); setShowScanOptions(true); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: "rgba(185,168,245,0.5)", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                 <div style={{ width: 46, height: 46, borderRadius: 13, background: "#FFF3E0", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>📷</div>
                 <div><div style={{ fontSize: 15, fontWeight: 500, color: C.black }}>Subir captura</div><div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>{scanLoading ? "Analizando imagen..." : "Escanea un comprobante con IA"}</div></div>
               </button>
@@ -138,8 +138,8 @@ export function ScanOptionsModal({ setShowScanOptions, cameraInputRef, fileInput
           <div onClick={e => e.stopPropagation()} style={{ position: "absolute", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 430, background: "#fff", borderRadius: "28px 28px 0 0", padding: "16px 24px 40px", animation: "slideUp 0.3s ease" }}>
             <div style={{ width: 40, height: 4, background: "#E0DCD4", borderRadius: 2, margin: "0 auto 20px" }} />
             <div style={{ fontSize: 18, fontWeight: 800, color: C.black, marginBottom: 16 }}>Seleccionar imagen</div>
-            <button onClick={() => { cameraInputRef.current?.click(); setShowScanOptions(false); }} style={{ width: "100%", padding: "15px 20px", background: C.lavender, border: "none", borderRadius: 14, fontSize: 15, fontWeight: 600, color: C.black, cursor: "pointer", fontFamily: "inherit", textAlign: "left", marginBottom: 10 }}>📸 Tomar foto</button>
-            <button onClick={() => { fileInputRef.current?.click(); setShowScanOptions(false); }} style={{ width: "100%", padding: "15px 20px", background: C.lavender, border: "none", borderRadius: 14, fontSize: 15, fontWeight: 600, color: C.black, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>🖼️ Elegir de galería</button>
+            <button onClick={() => { cameraInputRef.current?.click(); setShowScanOptions(false); }} style={{ width: "100%", padding: "15px 20px", background: "rgba(185,168,245,0.5)", border: "none", borderRadius: 14, fontSize: 15, fontWeight: 600, color: C.black, cursor: "pointer", fontFamily: "inherit", textAlign: "left", marginBottom: 10 }}>📸 Tomar foto</button>
+            <button onClick={() => { fileInputRef.current?.click(); setShowScanOptions(false); }} style={{ width: "100%", padding: "15px 20px", background: "rgba(185,168,245,0.5)", border: "none", borderRadius: 14, fontSize: 15, fontWeight: 600, color: C.black, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>🖼️ Elegir de galería</button>
           </div>
         </div>
   );
@@ -296,7 +296,7 @@ export function NotifPanel({ setShowNotifPanel, budgetAlerts }) {
                   const border = isDanger ? "rgba(232,86,30,0.3)" : "rgba(217,119,6,0.3)";
                   const titleColor = isDanger ? "#9A3412" : "#92400E";
                   const subColor = isDanger ? "#C2410C" : "#B45309";
-                  const barColor = isDanger ? "linear-gradient(90deg,#C2410C,#E8561E)" : "linear-gradient(90deg,#D97706,#F59E0B)";
+                  const barColor = isDanger ? "#E8561E" : "#F59E0B";
                   const badgeBg = isDanger ? "rgba(232,86,30,0.14)" : "rgba(217,119,6,0.14)";
                   return (
                     <div key={cat.id} style={{ background: bg, border: `1.5px solid ${border}`, borderRadius: 14, padding: "13px 14px", display: "flex", alignItems: "flex-start", gap: 12 }}>
@@ -348,7 +348,7 @@ export function CarryoverModal({
               {/* SLIDE 0 — el aviso */}
               {carryoverSlide === 0 && (
                 <div style={{ padding: "0 24px 8px" }}>
-                  <div style={{ width: 72, height: 72, borderRadius: 20, background: `linear-gradient(135deg, ${C.purple}, ${C.purpleLight})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 36, margin: "20px auto 18px", boxShadow: `0 8px 24px rgba(108,92,231,0.3)` }}>🔧</div>
+                  <div style={{ width: 72, height: 72, borderRadius: 20, background: C.lavender, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 36, margin: "20px auto 18px", boxShadow: `0 8px 24px rgba(108,92,231,0.3)` }}>🔧</div>
                   <div style={{ textAlign: "center", marginBottom: 12 }}>
                     <span style={{ background: C.lavender, borderRadius: 20, padding: "4px 14px", fontSize: 11, fontWeight: 700, color: C.purple, letterSpacing: 0.5, textTransform: "uppercase" }}>✅ Mejora</span>
                   </div>
@@ -362,7 +362,7 @@ export function CarryoverModal({
                       <strong style={{ color: "#5C2D1E" }}>Lo que pasaba:</strong> al iniciar un mes nuevo, Qori no traía tu saldo anterior — empezaba desde cero como si nada hubiera pasado.
                     </div>
                   </div>
-                  <button onClick={() => setCarryoverSlide(1)} style={{ width: "100%", padding: 16, background: `linear-gradient(135deg, ${C.purple}, ${C.purpleLight})`, border: "none", borderRadius: 16, fontSize: 15, fontWeight: 700, color: "#fff", cursor: "pointer", fontFamily: "inherit", boxShadow: `0 4px 20px rgba(108,92,231,0.3)` }}>
+                  <button onClick={() => setCarryoverSlide(1)} style={{ width: "100%", padding: 16, background: C.lime, border: "none", borderRadius: 16, fontSize: 15, fontWeight: 700, color: C.chocolate, cursor: "pointer", fontFamily: "inherit", boxShadow: `0 4px 20px rgba(108,92,231,0.3)` }}>
                     Entendido, ¿y ahora? →
                   </button>
                 </div>
@@ -377,7 +377,7 @@ export function CarryoverModal({
                     De ahora en adelante esto ocurre automático. Pero como este mes fue el primero con la corrección, <strong style={{ color: C.black }}>¿quieres que traigamos tu saldo de {prevMonthName} a {curMonthName}?</strong> Este sería el monto:
                   </div>
                   {/* tarjeta balance */}
-                  <div style={{ background: `linear-gradient(135deg, ${C.green}, ${C.greenLight})`, borderRadius: 18, padding: "16px 18px", display: "flex", alignItems: "center", gap: 14, marginBottom: 18 }}>
+                  <div style={{ background: C.chocolate, borderRadius: 18, padding: "16px 18px", display: "flex", alignItems: "center", gap: 14, marginBottom: 18 }}>
                     <div style={{ width: 44, height: 44, borderRadius: 14, background: "rgba(255,255,255,0.18)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>📅</div>
                     <div>
                       <div style={{ fontSize: 12, color: "rgba(255,255,255,0.75)", marginBottom: 3 }}>Tu balance de</div>
@@ -391,7 +391,7 @@ export function CarryoverModal({
                       setData(p => ({ ...p, incomeExtra: [...p.incomeExtra, { id: genId(), name: "Saldo mes anterior", amount: Math.round(prevMonthBalance), month: curMonth }] }));
                       dismissCarryover();
                       showToast("Saldo de " + prevMonthLabel + " agregado ✓");
-                    }} style={{ width: "100%", padding: 16, background: `linear-gradient(135deg, ${C.purple}, ${C.purpleLight})`, border: "none", borderRadius: 16, fontSize: 15, fontWeight: 700, color: "#fff", cursor: "pointer", fontFamily: "inherit", boxShadow: `0 4px 20px rgba(108,92,231,0.3)` }}>
+                    }} style={{ width: "100%", padding: 16, background: C.lime, border: "none", borderRadius: 16, fontSize: 15, fontWeight: 700, color: C.chocolate, cursor: "pointer", fontFamily: "inherit", boxShadow: `0 4px 20px rgba(108,92,231,0.3)` }}>
                       💸 Agregar mi saldo de {prevMonthName}
                     </button>
                     <button onClick={dismissCarryover} style={{ width: "100%", padding: 14, background: "transparent", border: "2px solid #D4D0C8", borderRadius: 16, fontSize: 14, fontWeight: 600, color: C.muted, cursor: "pointer", fontFamily: "inherit" }}>
@@ -415,7 +415,7 @@ export function CarryoverModal({
                       Desde el próximo mes verás un ingreso llamado <strong style={{ color: C.purple }}>"Saldo mes anterior"</strong> que se agrega solo al inicio de cada mes.
                     </div>
                   </div>
-                  <button onClick={dismissCarryover} style={{ width: "100%", padding: 16, background: `linear-gradient(135deg, ${C.purple}, ${C.purpleLight})`, border: "none", borderRadius: 16, fontSize: 15, fontWeight: 700, color: "#fff", cursor: "pointer", fontFamily: "inherit", boxShadow: `0 4px 20px rgba(108,92,231,0.3)` }}>
+                  <button onClick={dismissCarryover} style={{ width: "100%", padding: 16, background: C.lime, border: "none", borderRadius: 16, fontSize: 15, fontWeight: 700, color: C.chocolate, cursor: "pointer", fontFamily: "inherit", boxShadow: `0 4px 20px rgba(108,92,231,0.3)` }}>
                     Entendido 👍
                   </button>
                 </div>
@@ -432,7 +432,7 @@ export function BudgetFeatureModal({ setShowBudgetFeatureModal, setSubScreen }) 
           <div onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: 430, background: "#fff", borderRadius: "28px 28px 0 0", paddingBottom: "calc(28px + env(safe-area-inset-bottom, 0px))", animation: "slideUp 0.35s cubic-bezier(0.4,0,0.2,1)" }}>
             <div style={{ width: 40, height: 4, background: "#D4D0C8", borderRadius: 2, margin: "14px auto 0" }} />
             {/* Hero banner */}
-            <div style={{ margin: "20px 20px 0", background: `linear-gradient(135deg, ${C.purple} 0%, ${C.purpleLight} 100%)`, borderRadius: 20, padding: "24px 22px 20px", position: "relative", overflow: "hidden" }}>
+            <div style={{ margin: "20px 20px 0", background: C.chocolate, borderRadius: 20, padding: "24px 22px 20px", position: "relative", overflow: "hidden" }}>
               <div style={{ position: "absolute", top: -30, right: -30, width: 140, height: 140, borderRadius: "50%", background: "rgba(255,255,255,0.08)" }} />
               <div style={{ position: "absolute", bottom: -20, left: 40, width: 100, height: 100, borderRadius: "50%", background: "rgba(255,255,255,0.06)" }} />
               <div style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "rgba(255,255,255,0.18)", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 20, padding: "4px 12px", fontSize: 11, fontWeight: 700, color: "#fff", letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 14 }}>✨ Nuevo en Qori</div>
@@ -462,7 +462,7 @@ export function BudgetFeatureModal({ setShowBudgetFeatureModal, setSubScreen }) 
                 setShowBudgetFeatureModal(false);
                 setTab("config");
                 setTimeout(() => setSubScreen("presupuestos"), 300);
-              }} style={{ width: "100%", padding: 16, background: `linear-gradient(135deg, ${C.purple}, ${C.purpleLight})`, border: "none", borderRadius: 16, fontSize: 16, fontWeight: 700, color: "#fff", cursor: "pointer", fontFamily: "inherit", boxShadow: `0 4px 20px rgba(108,92,231,0.35)` }}>
+              }} style={{ width: "100%", padding: 16, background: C.lime, border: "none", borderRadius: 16, fontSize: 16, fontWeight: 700, color: C.chocolate, cursor: "pointer", fontFamily: "inherit", boxShadow: `0 4px 20px rgba(108,92,231,0.35)` }}>
                 Configurar presupuesto →
               </button>
               <button onClick={() => {

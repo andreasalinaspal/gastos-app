@@ -76,7 +76,7 @@ export function AbonosScreen({ subScreen, setSubScreen, fmt }) {
       {subHeader("¿Cuánto abonar?", () => setSubScreen(null))}
       <div style={{ padding: "0 20px 40px" }}>
 
-        <div style={{ background: r.alcanza ? "linear-gradient(135deg, #1B6B3A 0%, #2D9F5B 100%)" : C.orange, borderRadius: 20, padding: "24px 20px", marginBottom: 16 }}>
+        <div style={{ background: r.alcanza ? C.chocolate : C.orange, borderRadius: 20, padding: "24px 20px", marginBottom: 16 }}>
           <div style={{ ...lbl, color: "rgba(255,255,255,0.65)", marginBottom: 6 }}>
             {r.alcanza ? "Puedes abonar este mes" : "Este mes no te alcanza"}
           </div>

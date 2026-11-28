@@ -327,7 +327,7 @@ export default function MiMes({
                         const pct = Math.round((spent / limit) * 100);
                         const isDanger = pct >= 100;
                         const isWarn = pct >= 80 && pct < 100;
-                        const barClass = isDanger ? "linear-gradient(90deg,#C2410C,#E8561E)" : isWarn ? "linear-gradient(90deg,#D97706,#F59E0B)" : `linear-gradient(90deg,${C.green},${C.greenLight})`;
+                        const barClass = isDanger ? "#E8561E" : isWarn ? "#F59E0B" : C.green;
                         const pctColor = isDanger ? C.orange : isWarn ? "#D97706" : C.greenLight;
                         const chipBg = isDanger ? "#FEE2E2" : isWarn ? "#FEF3C7" : "#E8F5EE";
                         const chipColor = isDanger ? "#991B1B" : isWarn ? "#92400E" : C.green;

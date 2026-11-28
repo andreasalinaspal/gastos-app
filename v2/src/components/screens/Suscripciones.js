@@ -411,7 +411,7 @@ export function SuscripcionesScreen({ subScreen, setSubScreen, fmt, showToast })
       <div style={{ padding: "0 20px 40px" }}>
         <PorCancelar items={pendientes} fmt={fmt} onHecho={marcarHecha} />
         {mias.length > 0 && (
-          <div style={{ background: "linear-gradient(135deg, #1B6B3A 0%, #2D9F5B 100%)", borderRadius: 20, padding: "22px 20px", marginBottom: 16 }}>
+          <div style={{ background: C.chocolate, borderRadius: 20, padding: "22px 20px", marginBottom: 16 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(255,255,255,0.65)", letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 6 }}>Te cuestan al mes</div>
             <div style={{ fontFamily: FONT_TITLE, fontSize: "clamp(26px, 9vw, 42px)", fontWeight: 900, color: "#fff", letterSpacing: -1 }}>{fmt(total.PEN)}</div>
             {total.USD > 0 && (
