@@ -156,7 +156,7 @@ export function DeudasScreen({ subScreen, setSubScreen, fmt, showToast, setConfi
             </button>
           )}
           <div style={{ flex: 1 }} />
-          <button onClick={() => borrar(d)} style={{ background: "none", border: "none", cursor: "pointer", padding: 4 }}><TrashIcon /></button>
+          <button onClick={() => borrar(d)} style={{ background: "rgba(43,10,15,0.1)", border: "none", borderRadius: 8, padding: 8, cursor: "pointer", display: "flex" }}><TrashIcon size={16} color="#fff" /></button>
         </div>
       </div>
     );
