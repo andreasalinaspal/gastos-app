@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { C, FONT_TITLE, cardStyle, inputStyle } from "../../theme";
 import { fmtWith } from "../../lib/format";
+
+// "S/20 + US$5": cada moneda con su signo, nunca sumadas entre sí.
+export function totalPorMoneda(items) {
+  const t = { PEN: 0, USD: 0 };
+  (items || []).forEach(i => { t[i.currency === "USD" ? "USD" : "PEN"] += i.amount; });
+  return [t.PEN > 0 ? fmtWith(t.PEN, "PEN") : null, t.USD > 0 ? fmtWith(t.USD, "USD") : null].filter(Boolean).join(" + ") || fmtWith(0, "PEN");
+}
 import { toDateInput } from "../../lib/dates";
 import { useStore } from "../../state/store";
 import { CategoryPicker } from "./CategoryPicker";
@@ -21,7 +28,7 @@ export function InboxBanner({ items, total, onOpen, fmt }) {
             {n} {n === 1 ? "gasto por confirmar" : "gastos por confirmar"}
           </div>
           <div style={{ fontSize: 12, color: C.muted, fontWeight: 600, marginTop: 1 }}>
-            <span style={{ fontFamily: FONT_TITLE, fontWeight: 900, color: C.orange }}>{fmt(total)}</span> de tus compras con la tarjeta
+            <span style={{ fontFamily: FONT_TITLE, fontWeight: 900, color: C.orange }}>{totalPorMoneda(items)}</span> de tus compras con la tarjeta
           </div>
         </div>
         <div style={{ fontSize: 20, color: C.muted, flexShrink: 0 }}>›</div>
@@ -52,7 +59,7 @@ function InboxItemForm({ item, data, onRegister, onDiscard }) {
   return (
     <div style={{ ...cardStyle, padding: "16px 16px 18px" }}>
       <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>Comercio</div>
-      <input type="text" value={desc} onChange={e => setDesc(e.target.value)} placeholder="Comercio" style={{ ...inputStyle, color: C.black, marginBottom: 12 }} />
+      <input type="text" value={desc} onChange={e => setDesc(e.target.value)} placeholder="Comercio" style={{ ...inputStyle, color: C.black, marginBottom: 12, display: "block", minWidth: 0, maxWidth: "100%", WebkitAppearance: "none", appearance: "none" }} />
 
       <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>Monto</div>
       <input type="number" value={amt} onChange={e => setAmt(e.target.value)} inputMode="decimal" placeholder="Monto" style={{ ...inputStyle, color: C.black, marginBottom: 8 }} />
@@ -113,13 +120,13 @@ export function InboxSheet({ items, onRegister, onDiscard, onDiscardAll, onClose
           <p style={{ fontSize: 13, color: C.muted, marginTop: 6, marginBottom: 0 }}>
             {/* La bandeja trae 50 como mucho: con el tope lleno hay más esperando
                 y decir "quedan 50" sería mentira. */}
-            {items.length === 1 ? "Queda 1 compra" : `Quedan ${items.length}${items.length >= 50 ? " o más" : ""} compras`} · {fmt(total)}. Elige la categoría y registra.
+            {items.length === 1 ? "Queda 1 compra" : `Quedan ${items.length}${items.length >= 50 ? " o más" : ""} compras`} · {totalPorMoneda(items)}. Elige la categoría y registra.
           </p>
         </div>
         <button onClick={onClose} style={{ background: "#E0DCD4", border: "none", borderRadius: "50%", width: 32, height: 32, fontSize: 17, fontWeight: 700, color: "#666", cursor: "pointer", fontFamily: "inherit", flexShrink: 0, lineHeight: 1 }}>×</button>
       </div>
       <div style={{ flex: 1, padding: "8px 20px 40px" }}>
-        <div style={{ fontSize: 34, fontWeight: 900, color: C.orange, fontFamily: FONT_TITLE, letterSpacing: -1, marginBottom: 12 }}>{fmt(item.amount)}</div>
+        <div style={{ display: "inline-block", background: C.chocolate, borderRadius: 16, padding: "6px 18px 8px", marginBottom: 14, fontSize: 34, fontWeight: 900, color: "#FFA46B", fontFamily: FONT_TITLE, letterSpacing: -1 }}>{fmtWith(item.amount, item.currency === "USD" ? "USD" : "PEN")}</div>
         <InboxItemForm key={item.id} item={item} data={data} onRegister={onRegister} onDiscard={onDiscard} />
         {/* F38: con una tanda grande (sumar un banco al filtro arrastra meses de
             correo viejo), ir de a una no es viable. Va abajo y discreto: lo

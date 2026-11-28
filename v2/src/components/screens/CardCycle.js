@@ -26,6 +26,7 @@ export function CardCycleScreen({ card, subScreen, setSubScreen, fmt, showToast,
   const data = useStore(s => s.data);
   const setData = useStore(s => s.setData);
   const [showRule30, setShowRule30] = useState(false);
+  const [catAbierta, setCatAbierta] = useState(null); // categoría del ciclo con su detalle desplegado
   // Moneda que se está mirando (F10). La tarjeta del simulador tiene una sola
   // moneda, así que el selector ni aparece y todo funciona igual que antes.
   const [cur, setCur] = useState("PEN");
@@ -371,7 +372,7 @@ export function CardCycleScreen({ card, subScreen, setSubScreen, fmt, showToast,
         {catMap.map((cat, i) => {
           const pct = Math.round((cat.amount / maxCat) * 100);
           return (
-            <div key={cat.name} style={{ ...cardStyle, padding: "12px 16px", marginBottom: 8 }}>
+            <div key={cat.name} style={{ ...cardStyle, padding: "12px 16px", marginBottom: 8, cursor: "pointer" }} onClick={() => setCatAbierta(catAbierta === cat.name ? null : cat.name)}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
                 <div style={{ fontSize: 20 }}>{cat.emoji}</div>
                 <div style={{ flex: 1, fontSize: 14, fontWeight: 600, color: C.black }}>{cat.name}</div>
@@ -380,6 +381,22 @@ export function CardCycleScreen({ card, subScreen, setSubScreen, fmt, showToast,
               <div style={{ height: 6, background: "#F0EDE4", borderRadius: 3, overflow: "hidden" }}>
                 <div style={{ height: "100%", width: `${pct}%`, background: i === 0 ? accent : C.orange, borderRadius: 3, transition: "width 0.4s ease" }} />
               </div>
+              <div style={{ fontSize: 11.5, fontWeight: 700, color: C.muted, marginTop: 8 }}>
+                {catAbierta === cat.name ? "Ocultar detalle ▴" : (cat.expenses.length === 1 ? "Ver el gasto ▾" : `Ver los ${cat.expenses.length} gastos ▾`)}
+              </div>
+              {catAbierta === cat.name && (
+                <div style={{ marginTop: 8, borderTop: "1px solid #F0EDE4" }}>
+                  {[...cat.expenses].sort((a, b) => new Date(b.date) - new Date(a.date)).map(e => (
+                    <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: "1px solid #F0EDE4" }}>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: 13.5, fontWeight: 600, color: C.black }}>{e.description || "Gasto"}</div>
+                        <div style={{ fontSize: 11.5, color: C.muted, marginTop: 1 }}>{fmtDay(new Date(e.date))}{e.subcategory ? " · " + e.subcategory.name : ""}</div>
+                      </div>
+                      <div style={{ fontFamily: FONT_TITLE, fontSize: 13.5, fontWeight: 900, color: C.black, whiteSpace: "nowrap" }}>{fmtCur(e.amount)}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           );
         })}
