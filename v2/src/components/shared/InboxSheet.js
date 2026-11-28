@@ -168,7 +168,7 @@ export function InboxSheet({ items, onRegister, onRegisterPayment, onDiscard, on
 
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 400, display: "flex", flexDirection: "column", background: C.lavender, overflow: "auto" }}>
-      <div style={{ padding: "48px 24px 12px", display: "flex", alignItems: "flex-start", gap: 12 }}>
+      <div style={{ padding: "calc(max(env(safe-area-inset-top, 0px), 36px) + 16px) 24px 12px", display: "flex", alignItems: "flex-start", gap: 12 }}>
         <div style={{ flex: 1 }}>
           <h2 style={{ fontSize: 26, fontWeight: 900, color: C.black, fontStyle: "italic", margin: 0, fontFamily: FONT_TITLE }}>Gastos por confirmar</h2>
           <p style={{ fontSize: 13, color: C.muted, marginTop: 6, marginBottom: 0 }}>

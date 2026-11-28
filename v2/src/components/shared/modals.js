@@ -17,7 +17,7 @@ export function ScanResultsSheet({ scanResults, setScanResults, removeScanItem, 
   const data = useStore(s => s.data);
   return (
         <div style={{ position: "fixed", inset: 0, zIndex: 400, display: "flex", flexDirection: "column", background: C.lavender, overflow: "auto" }}>
-          <div style={{ padding: "48px 24px 16px" }}>
+          <div style={{ padding: "calc(max(env(safe-area-inset-top, 0px), 36px) + 16px) 24px 16px" }}>
             <h2 style={{ fontSize: 28, fontWeight: 900, color: C.black, fontStyle: "italic", margin: 0 }}>Gastos detectados</h2>
             <p style={{ fontSize: 14, color: C.muted, marginTop: 6 }}>{scanResults.length} movimientos encontrados. Corrige la fecha si hace falta y elimina los que no quieras registrar.</p>
           </div>

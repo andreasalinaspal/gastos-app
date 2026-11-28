@@ -39,7 +39,7 @@ export default function Login({
   if (showRescate && localBlob) {
     const nGastos = localBlob.expenses?.length || 0;
     return (
-      <div style={{ fontFamily: FONT_BODY, position: "fixed", inset: 0, background: C.lavender, display: "flex", flexDirection: "column", overflowY: "auto", padding: "56px 28px 40px" }}>
+      <div style={{ fontFamily: FONT_BODY, position: "fixed", inset: 0, background: C.lavender, display: "flex", flexDirection: "column", overflowY: "auto", padding: "calc(max(env(safe-area-inset-top, 0px), 36px) + 20px) 28px 40px" }}>
         <style>{sharedStyle}</style>
         <button onClick={() => setShowRescate(false)} style={{ alignSelf: "flex-start", background: "none", border: "none", color: C.muted, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginBottom: 20, padding: 0 }}>‹ Volver</button>
         <div style={{ fontSize: 28, fontWeight: 900, color: C.black, fontFamily: FONT_TITLE, marginBottom: 10 }}>Tus datos están aquí</div>

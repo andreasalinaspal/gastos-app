@@ -30,7 +30,7 @@ export function FijosScreen({
     return (
     <div style={subStyle(subScreen, "fijos")}>
       <div style={{ flex: 1, background: C.lavender, minHeight: "100vh", paddingBottom: 80 }}>
-        <div style={{ padding: "52px 24px 0", display: "flex", flexDirection: "column" }}>
+        <div style={{ padding: "calc(max(env(safe-area-inset-top, 0px), 36px) + 16px) 24px 0", display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
             <button onClick={() => setSubScreen(null)} style={{ width: 38, height: 38, borderRadius: "50%", background: "#fff", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 6px rgba(0,0,0,0.1)", fontSize: 22, color: C.black, flexShrink: 0 }}>‹</button>
             <h1 style={{ fontSize: 34, fontWeight: 900, color: C.black, margin: 0, fontStyle: "italic", fontFamily: FONT_TITLE }}>Fijos</h1>

@@ -24,7 +24,7 @@ export default function Busqueda({ data, fmt, onClose }) {
   return createPortal((
     <div style={{ position: "fixed", inset: 0, zIndex: 500, background: C.lavender, overflowY: "auto" }}>
       <div style={{ maxWidth: 430, margin: "0 auto", minHeight: "100%", paddingBottom: 40 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "52px 16px 12px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "calc(max(env(safe-area-inset-top, 0px), 36px) + 16px) 16px 12px" }}>
           <button onClick={onClose} aria-label="Volver" style={{ width: 38, height: 38, borderRadius: "50%", background: "#fff", border: "none", cursor: "pointer", fontSize: 20, fontFamily: "inherit", color: C.chocolate, flex: "none" }}>‹</button>
           <input ref={input} value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar: Uber, Comida, Visa BCP…" type="search" enterKeyHint="search"
             style={{ ...inputStyle, flex: 1, minWidth: 0, color: C.black, background: "#FBF3E8", border: "none", borderRadius: 19, height: 40, padding: "0 16px", fontSize: 15 }} />

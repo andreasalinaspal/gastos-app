@@ -222,7 +222,7 @@ function DetalleCategoria({ cat, hist, data, fmt, onClose }) {
   return createPortal((
     <div style={{ position: "fixed", inset: 0, zIndex: 500, background: C.lavender, overflowY: "auto" }}>
       <div style={{ maxWidth: 430, margin: "0 auto", minHeight: "100%", paddingBottom: 40 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "52px 20px 12px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "calc(max(env(safe-area-inset-top, 0px), 36px) + 16px) 20px 12px" }}>
           <button onClick={onClose} aria-label="Volver" style={{ width: 38, height: 38, borderRadius: "50%", background: "#fff", border: "none", cursor: "pointer", fontSize: 20, fontFamily: "inherit", color: C.chocolate }}>‹</button>
           <div style={{ fontFamily: FONT_TITLE, fontSize: 24, fontWeight: 900, fontStyle: "italic", color: C.chocolate, lineHeight: 1.1 }}>{cat.emoji} {cat.name}</div>
         </div>
