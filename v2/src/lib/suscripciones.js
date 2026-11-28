@@ -397,3 +397,14 @@ export function pasarACancelada(data, idAviso, hoy = new Date(), idNuevo = "c-" 
     canceladas: [...previas, cancelada],
   };
 }
+
+// F82: las anuales se olvidan: pasan once meses sin cobrar y de golpe aparece el
+// cargo. Se avisa unos días antes para que ella decida si la renueva o la cancela.
+// Las mensuales no entran: se cobran siempre y ya las tiene presentes.
+export function renovacionesCercanas(lista, hoy = new Date(), dias = 7) {
+  return (lista || [])
+    .filter(s => s && esAnual(s))
+    .map(s => ({ ...s, proximoCobro: proximoCobroDe(s, hoy), dias: diasParaCobro(s, hoy) }))
+    .filter(s => s.dias !== null && s.dias >= 0 && s.dias <= dias)
+    .sort((a, b) => a.dias - b.dias);
+}

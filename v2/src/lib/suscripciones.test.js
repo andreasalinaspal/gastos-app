@@ -367,3 +367,25 @@ describe("pasarACancelada", () => {
     expect(pasarACancelada(null, "p1", hoy)).toEqual({ porCancelar: [], suscripciones: [], canceladas: [] });
   });
 });
+
+import { renovacionesCercanas } from "./suscripciones";
+describe("renovacionesCercanas (F82)", () => {
+  const hoy = new Date(2026, 10, 28, 10, 0, 0);
+  const lista = [
+    { id: "a", nombre: "Dazz Cam", monto: 16.9, cadencia: "anual", cobra: "2026-12-02" },
+    { id: "b", nombre: "CapCut", monto: 299.9, cadencia: "anual", cobra: "2027-01-16" },
+    { id: "c", nombre: "Netflix", monto: 44.9, cadencia: "mensual", cobra: 30 },
+    { id: "d", nombre: "Sin fecha", monto: 5, cadencia: "anual", cobra: null },
+  ];
+  it("solo anuales que cobran dentro de la ventana", () => {
+    expect(renovacionesCercanas(lista, hoy).map(s => s.id)).toEqual(["a"]);
+  });
+  it("las mensuales y las sin fecha no entran", () => {
+    expect(renovacionesCercanas(lista, hoy, 400).map(s => s.id)).toEqual(["a", "b"]);
+  });
+  it("hoy cuenta, ayer no", () => {
+    const l = [{ id: "x", cadencia: "anual", cobra: "2026-11-28" }, { id: "y", cadencia: "anual", cobra: "2026-11-27" }];
+    expect(renovacionesCercanas(l, hoy).map(s => s.id)).toEqual(["x"]);
+  });
+  it("sin datos no se cae", () => { expect(renovacionesCercanas(null, hoy)).toEqual([]); });
+});

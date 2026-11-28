@@ -11,6 +11,7 @@ import { PaymentMethodPicker, PmChip } from "../shared/PaymentMethodPicker";
 import { CategoryPicker } from "../shared/CategoryPicker";
 import { InboxBanner } from "../shared/InboxSheet";
 import { agendaDePagos, parseFecha } from "../../lib/abonos";
+import { renovacionesCercanas } from "../../lib/suscripciones";
 
 export default function Home({
   fmt, curMonth, todayTotal, todayTotalUSD, recentExp, budgetAlerts,
@@ -127,6 +128,32 @@ export default function Home({
                   </div>
                 ))}
                 <div style={{ fontSize: 12, color: "rgba(43,10,15,0.8)", marginTop: 6 }}>Toca para ver cuánto puedes abonar ›</div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* F82: una suscripción anual que se renueva esta semana. Se olvidan: once
+            meses sin cobrar y de golpe aparece el cargo. */}
+        {(() => {
+          const renuevan = renovacionesCercanas(data.suscripciones, new Date());
+          if (renuevan.length === 0) return null;
+          const cuando = (d) => d === 0 ? "hoy" : d === 1 ? "mañana" : "en " + d + " días";
+          return (
+            <div style={{ padding: "14px 20px 0" }}>
+              <div onClick={() => setSubScreen("suscripciones")} style={{ background: C.lime, borderRadius: 16, padding: "13px 15px", cursor: "pointer" }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(43,10,15,0.75)", letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 6 }}>
+                  {renuevan.length === 1 ? "Se renueva una suscripción anual" : "Se renuevan suscripciones anuales"}
+                </div>
+                {renuevan.map(x => (
+                  <div key={x.id} style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, padding: "3px 0" }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: C.chocolate, minWidth: 0 }}>
+                      {x.nombre} <span style={{ fontWeight: 600, opacity: 0.85 }}>· te cobran {cuando(x.dias)}</span>
+                    </div>
+                    <div style={{ fontSize: 14, fontWeight: 800, color: C.chocolate, whiteSpace: "nowrap" }}>{fmtWith(x.monto, x.currency === "USD" ? "USD" : "PEN")}</div>
+                  </div>
+                ))}
+                <div style={{ fontSize: 12, color: "rgba(43,10,15,0.8)", marginTop: 6 }}>¿La sigues usando? Toca para cancelarla a tiempo ›</div>
               </div>
             </div>
           );
