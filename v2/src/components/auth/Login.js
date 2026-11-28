@@ -71,7 +71,7 @@ export default function Login({
       <style>{sharedStyle}</style>
       <div style={{ padding: "76px 32px 28px", textAlign: "center" }}>
         <div style={{ fontSize: 64, fontWeight: 900, color: C.chocolate, letterSpacing: -2.5, marginBottom: 8, fontFamily: FONT_TITLE, fontStyle: "italic", lineHeight: 1 }}>Qori<span style={{ color: "#fff" }}>.</span></div>
-        <div style={{ fontSize: 15, color: "rgba(43,10,15,0.75)", fontWeight: 600 }}>Controla tus gastos, sin complicaciones.</div>
+        <div style={{ fontSize: 15, color: "rgba(43,10,15,0.75)", fontWeight: 600 }}>Controla tus gastos, crece tu futuro.</div>
       </div>
       <div style={{ padding: "0 24px", flex: 1, width: "100%", maxWidth: 430, margin: "0 auto" }}>
         <Segmentado opciones={[{ id: "login", label: "Iniciar sesión" }, { id: "register", label: "Registrarme" }]} valor={authTab} onChange={(t) => { setAuthTab(t); setAuthError(""); }} style={{ marginBottom: 22 }} />
