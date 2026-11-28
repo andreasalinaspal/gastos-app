@@ -21,6 +21,9 @@ export function rowToInboxItem(row) {
     // F27: la moneda del aviso. Sin dato se asume soles, como el resto de la app.
     currency: row.currency === "USD" ? "USD" : "PEN",
     occurredAt: isNaN(when.getTime()) ? new Date().toISOString() : when.toISOString(),
+    // F91: el aviso de un pago de tarjeta propia (BBVA "Pagar tarjetas propias").
+    // Se registra como pago a la tarjeta, no como gasto suelto.
+    esPago: /^pago de tarjeta/i.test(String(row.merchant || "").trim()),
   };
 }
 

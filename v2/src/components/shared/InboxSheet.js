@@ -99,13 +99,59 @@ function InboxItemForm({ item, data, onRegister, onDiscard }) {
   );
 }
 
+// F91: formulario de un PAGO de tarjeta que avisó el banco. Pide a qué tarjeta
+// fue (preseleccionada por los últimos 4 o el nombre del banco), el monto, la
+// moneda y la fecha. Al registrar baja el saldo de esa tarjeta.
+function InboxPagoForm({ item, data, onRegisterPayment, onDiscard }) {
+  const tarjetas = (data.paymentMethods || []).filter(m => m && m.type === "credito" && !m.archived);
+  const matched = matchPaymentMethod(item.cardHint, tarjetas);
+  const [cardId, setCardId] = useState(matched || (tarjetas[0] && tarjetas[0].id) || null);
+  const [amt, setAmt] = useState(String(item.amount));
+  const [cur, setCur] = useState(item.currency === "USD" ? "USD" : "PEN");
+  const [dateStr, setDateStr] = useState(toDateInput(new Date(item.occurredAt)));
+  const puede = Number(amt) > 0 && !!cardId;
+  const etiqueta = { fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 };
+  return (
+    <div style={{ ...cardStyle, padding: "16px 16px 18px" }}>
+      <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.45, marginBottom: 14 }}>
+        Tu banco avisó que pagaste una tarjeta ({item.merchant.replace(/^pago de tarjeta\s*/i, "") || "sin últimos 4"}). Se registra como pago: baja lo que debes en esa tarjeta.
+      </div>
+      <div style={etiqueta}>¿A qué tarjeta?</div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 6 }}>
+        {tarjetas.map(m => (
+          <button key={m.id} onClick={() => setCardId(m.id)}
+            style={{ padding: "8px 14px", borderRadius: 20, border: "2px solid " + (cardId === m.id ? C.chocolate : "#D4D0C8"), background: cardId === m.id ? C.lime : "#fff", color: C.chocolate, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>{m.name}</button>
+        ))}
+      </div>
+      {matched
+        ? <div style={{ fontSize: 11, color: C.green, fontWeight: 600, marginBottom: 12 }}>Reconocimos “{item.cardHint}” como {(tarjetas.find(m => m.id === matched) || {}).name}</div>
+        : <div style={{ fontSize: 11, color: C.muted, fontWeight: 600, marginBottom: 12 }}>No pude saber cuál es: elígela tú.</div>}
+      <div style={etiqueta}>Monto</div>
+      <input type="number" value={amt} onChange={e => setAmt(e.target.value)} inputMode="decimal" style={{ ...inputStyle, color: C.black, marginBottom: 8 }} />
+      <div style={{ display: "flex", background: "#F0EDE4", borderRadius: 12, padding: 4, marginBottom: 12 }}>
+        {[["PEN", "S/ Soles"], ["USD", "US$ Dólares"]].map(([v, l]) => (
+          <button key={v} onClick={() => setCur(v)}
+            style={{ flex: 1, padding: "8px 0", borderRadius: 9, border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: cur === v ? 800 : 600, color: cur === v ? C.black : C.muted, background: cur === v ? "#fff" : "transparent" }}>{l}</button>
+        ))}
+      </div>
+      <div style={etiqueta}>Fecha</div>
+      <div style={{ overflow: "hidden", borderRadius: 10, marginBottom: 6 }}><input type="date" value={dateStr} onChange={e => setDateStr(e.target.value)} style={{ ...inputStyle, color: C.black, display: "block", width: "100%", minWidth: 0, maxWidth: "100%", WebkitAppearance: "none", appearance: "none", textAlign: "left" }} /></div>
+      <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
+        <button onClick={() => onDiscard(item)} style={{ flex: 1, padding: 15, borderRadius: 14, background: "#E0DCD4", color: "#666", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Descartar</button>
+        <button onClick={() => puede && onRegisterPayment(item, { cardId, amt, cur, dateStr })} disabled={!puede}
+          style={{ flex: 1, padding: 15, borderRadius: 14, background: puede ? C.lime : "#C8C4BC", color: C.chocolate, border: "none", fontSize: 15, fontWeight: 700, cursor: puede ? "pointer" : "default", fontFamily: "inherit" }}>Registrar pago</button>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Hoja de confirmación de la bandeja. Va de uno en uno: siempre muestra el
  * primero de `items`; el padre lo saca de la lista al registrar o descartar, y
  * cierra la hoja cuando ya no queda ninguno. Mismo flujo que confirmar un
  * escaneo, pero con categoría por compra (cada tienda es una categoría distinta).
  */
-export function InboxSheet({ items, onRegister, onDiscard, onDiscardAll, onClose }) {
+export function InboxSheet({ items, onRegister, onRegisterPayment, onDiscard, onDiscardAll, onClose }) {
   const data = useStore(s => s.data);
   const item = items?.[0];
   if (!item) return null;
@@ -126,8 +172,10 @@ export function InboxSheet({ items, onRegister, onDiscard, onDiscardAll, onClose
         <button onClick={onClose} style={{ background: "#E0DCD4", border: "none", borderRadius: "50%", width: 32, height: 32, fontSize: 17, fontWeight: 700, color: "#666", cursor: "pointer", fontFamily: "inherit", flexShrink: 0, lineHeight: 1 }}>×</button>
       </div>
       <div style={{ flex: 1, padding: "8px 20px 40px" }}>
-        <div style={{ display: "inline-block", background: C.chocolate, borderRadius: 16, padding: "6px 18px 8px", marginBottom: 14, fontSize: 34, fontWeight: 900, color: "#FFA46B", fontFamily: FONT_TITLE, letterSpacing: -1 }}>{fmtWith(item.amount, item.currency === "USD" ? "USD" : "PEN")}</div>
-        <InboxItemForm key={item.id} item={item} data={data} onRegister={onRegister} onDiscard={onDiscard} />
+        <div style={{ display: "inline-block", background: C.chocolate, borderRadius: 16, padding: "6px 18px 8px", marginBottom: 14, fontSize: 34, fontWeight: 900, color: "#FFA46B", fontFamily: FONT_TITLE, letterSpacing: -1 }}>{fmtWith(item.amount, item.currency === "USD" ? "USD" : "PEN")}{item.esPago ? <span style={{ fontSize: 12, fontWeight: 700, color: "#FBF3E8", letterSpacing: 0, marginLeft: 10, fontFamily: "inherit" }}>💳 pago</span> : null}</div>
+        {item.esPago && onRegisterPayment
+          ? <InboxPagoForm key={item.id} item={item} data={data} onRegisterPayment={onRegisterPayment} onDiscard={onDiscard} />
+          : <InboxItemForm key={item.id} item={item} data={data} onRegister={onRegister} onDiscard={onDiscard} />}
         {/* F38: con una tanda grande (sumar un banco al filtro arrastra meses de
             correo viejo), ir de a una no es viable. Va abajo y discreto: lo
             normal es confirmarlas, no barrerlas. */}

@@ -9,7 +9,7 @@ describe("rowToInboxItem", () => {
     });
     expect(item).toEqual({
       id: "row-1", amount: 25.5, merchant: "Starbucks", currency: "PEN",
-      cardHint: "Visa BCP ••1234", occurredAt: "2026-09-20T15:04:00.000Z",
+      cardHint: "Visa BCP ••1234", occurredAt: "2026-09-20T15:04:00.000Z", esPago: false,
     });
   });
 
@@ -57,7 +57,7 @@ describe("fetchPendingInbox (local-first)", () => {
   it("devuelve los items mapeados", async () => {
     const client = fakeClient({ data: [{ id: "a", amount: 5, merchant: "Wong" }], error: null });
     expect(await fetchPendingInbox(client, "u1")).toEqual([
-      { id: "a", amount: 5, merchant: "Wong", cardHint: "", currency: "PEN", occurredAt: expect.any(String) },
+      { id: "a", amount: 5, merchant: "Wong", cardHint: "", currency: "PEN", occurredAt: expect.any(String), esPago: false },
     ]);
   });
 
@@ -90,5 +90,17 @@ describe("moneda del pendiente", () => {
   it("sin moneda se asume soles, como el resto de la app", () => {
     expect(rowToInboxItem({ id: "r", amount: 10 }).currency).toBe("PEN");
     expect(rowToInboxItem({ id: "r", amount: 10, currency: "EUR" }).currency).toBe("PEN");
+  });
+});
+
+import { rowToInboxItem as rowAItem } from "./inbox";
+describe("avisos de pago de tarjeta (F91)", () => {
+  it("el aviso de un pago de tarjeta se marca como pago", () => {
+    const i = rowAItem({ id: "1", amount: 73.87, merchant: "Pago de tarjeta ••1849", card_hint: "BBVA ••1849", occurred_at: "2026-09-15T13:37:00Z", currency: "PEN" });
+    expect(i.esPago).toBe(true);
+  });
+  it("una compra normal no es un pago", () => {
+    expect(rowAItem({ id: "2", amount: 20, merchant: "Pago a Mary", currency: "PEN" }).esPago).toBe(false);
+    expect(rowAItem({ id: "3", amount: 20, merchant: "Uber", currency: "PEN" }).esPago).toBe(false);
   });
 });

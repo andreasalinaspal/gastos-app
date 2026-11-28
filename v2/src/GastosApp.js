@@ -4,7 +4,7 @@ import { C, FONT_TITLE, FONT_BODY } from "./theme";
 import { HomeFill, CalFill, WalletFill, GearFill, PlusIcon } from "./components/shared/icons";
 import { MONTHS, getCurrentMonthLabel, getMonthLabel, monthLabelOf, toDateInput, parseDateInput, scanDateToInput, normalizaDiaDelMes } from "./lib/dates";
 import { genId, fmtWith } from "./lib/format";
-import { DEFAULT_CATS_GASTOS, DEFAULT_CATS_INGRESOS, initData } from "./constants";
+import { DEFAULT_CATS_GASTOS, DEFAULT_CATS_INGRESOS, CAT_PAGO_TC, initData } from "./constants";
 import { parseAmount, extractDescription } from "./lib/voice";
 import { hasSignificantData, saveLocalBackup, loadLocalBackup, clearLocalData } from "./lib/sync";
 import { saveLocalSession, loadLocalSession, clearLocalSession, stashRescueCopy, saveLastSyncAt, loadLastSyncAt, CLOUD_RESCUE_KEY } from "./lib/localSession";
@@ -38,7 +38,7 @@ import Pin from "./components/auth/Pin";
 import { sharedStyle } from "./components/shared/globalStyles";
 import { Toast, ScanResultsSheet, ConfirmModal, CatDetailSheet, AddExpenseModal, ScanOptionsModal, ManualModal, RecordingOverlay, NameSetupScreen, CatPickerModal, NotifPanel, CarryoverModal, BudgetFeatureModal } from "./components/shared/modals";
 import { catSpend as catSpendSel, budgetAlerts as budgetAlertsSel, getMonthData as getMonthDataSel, isPEN, sumUSD } from "./state/selectors";
-import { hasLine } from "./lib/cycles";
+import { hasLine, getCycleFor } from "./lib/cycles";
 import { getDefaultPaymentMethodId } from "./components/shared/PaymentMethodPicker";
 
 export default function App() {
@@ -453,6 +453,30 @@ export default function App() {
     }));
     dropInboxItem(item.id);
     showToast((form.cat ? form.cat.emoji + " " : "") + d + " " + fmtWith(a, esUsd ? "USD" : data.currency) + " registrado");
+    markInboxRowOrQueue(supabase, item.id, "confirmed");
+  };
+
+  // F91: confirmar el aviso de un pago de tarjeta. Entra a `cardPayments` (baja
+  // el saldo de esa tarjeta y cuenta como gasto el día que sale la plata), con
+  // la misma forma que PayCardSheet, y nunca a `expenses`.
+  const registerInboxPayment = (item, form) => {
+    const a = Number(form.amt);
+    const card = (data.paymentMethods || []).find(m => m.id === form.cardId);
+    if (!a || a <= 0 || !card) return;
+    const when = parseDateInput(form.dateStr) || new Date(item.occurredAt);
+    const cur = form.cur === "USD" ? "USD" : "PEN";
+    const cycleKey = getCycleFor(card, when).key;
+    setData(p => {
+      const gastos = p.categories?.gastos || [];
+      const existe = gastos.some(c => c && String(c.name || "").trim().toLowerCase() === CAT_PAGO_TC.name.toLowerCase());
+      return {
+        ...p,
+        ...(existe ? {} : { categories: { ...p.categories, gastos: [...gastos, { id: genId(), ...CAT_PAGO_TC }] } }),
+        cardPayments: [...(p.cardPayments || []), { id: genId(), cardId: card.id, amount: a, currency: cur, date: when.toISOString(), cycleKey }],
+      };
+    });
+    dropInboxItem(item.id);
+    showToast("Pago de " + card.name + " registrado: " + fmtWith(a, cur));
     markInboxRowOrQueue(supabase, item.id, "confirmed");
   };
 
@@ -1100,7 +1124,7 @@ export default function App() {
         <ScanResultsSheet scanResults={scanResults} setScanResults={setScanResults} removeScanItem={removeScanItem} updateScanItem={updateScanItem} confirmScanResults={confirmScanResults} scanPm={scanPm} setScanPm={setScanPm} />
       )}
       {showInbox && inboxItems.length > 0 && (
-        <InboxSheet items={inboxItems} onRegister={registerInboxItem} onDiscard={discardInboxItem} onDiscardAll={discardAllInboxItems} onClose={() => setShowInbox(false)} />
+        <InboxSheet items={inboxItems} onRegister={registerInboxItem} onRegisterPayment={registerInboxPayment} onDiscard={discardInboxItem} onDiscardAll={discardAllInboxItems} onClose={() => setShowInbox(false)} />
       )}
       {confirm && <ConfirmModal confirm={confirm} setConfirm={setConfirm} />}
       {tab === "home" && (

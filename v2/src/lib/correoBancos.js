@@ -225,19 +225,40 @@ function bbvaConsumo(cuerpo) {
   };
 }
 
-// Pago de tarjeta propia. Con el modelo de caja SÍ es un gasto —la plata sale de
-// su cuenta ese día— pero la bandeja de pendientes solo sabe crear gastos
-// sueltos, y un pago además tiene que bajar el saldo de UNA tarjeta.
-// Registrarlo acá como gasto a secas dejaría la deuda intacta, y si después lo
-// anota desde la tarjeta quedaría contado dos veces.
-// Por eso se reconoce y se descarta con su motivo, hasta que la bandeja aprenda
-// a crear pagos. El motivo lleva los últimos 4 para que se sepa cuál era.
+// "15 setiembre, 2026 08:37" → Date (hora de 24 h, sin AM/PM).
+export function fechaPagoBBVA(raw) {
+  const m = /^(\d{1,2})\s+([A-Za-zÁÉÍÓÚáéíóúÑñ]+),?\s+(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(limpia(raw));
+  if (!m) return null;
+  const mes = MESES[plano(m[2]).slice(0, 3)];
+  if (mes === undefined) return null;
+  const out = new Date(Number(m[3]), mes, Number(m[1]), Number(m[4] || 12), Number(m[5] || 0), 0, 0);
+  return isNaN(out.getTime()) ? null : out;
+}
+
+// F91: pago de tarjeta propia. Antes se descartaba: la bandeja solo sabía crear
+// gastos sueltos, y un pago además tiene que bajar el saldo de UNA tarjeta.
+// Ahora entra a la bandeja marcado como pago (el comercio empieza con "Pago de
+// tarjeta") y la app lo registra como pago a la tarjeta, no como gasto.
+// Los últimos 4 son los de la tarjeta que se PAGÓ, no los de la cuenta de origen.
 function bbvaPagoTarjeta(cuerpo) {
+  const monto = campo(cuerpo, "Importe transferido");
+  if (!monto) return { accion: "no-reconocido", motivo: "no encontré el importe del pago" };
+  const moneda = /us\$|\$|usd|d[oó]lar/i.test(monto) && !/s\//i.test(monto) ? "USD" : "PEN";
+  const num = /[\d][\d.,]*/.exec(monto);
+  if (!num) return { accion: "no-reconocido", motivo: "no encontré el importe del pago" };
+  const fecha = fechaPagoBBVA(campo(cuerpo, "Fecha y hora de la operación"));
   const mt = /n[uú]mero de tarjeta\s*\n+\s*[•*]?\s*(\d{4})/i.exec(String(cuerpo || ""));
-  const cual = mt ? " (la ••" + mt[1] + ")" : "";
   return {
-    accion: "ignorar",
-    motivo: "es un pago de tarjeta" + cual + ": anótalo desde la tarjeta, así baja tu saldo y cuenta como gasto",
+    accion: "registrar",
+    tipo: "pago-tarjeta",
+    payload: {
+      amount: SIMBOLO[moneda] + " " + num[0],
+      merchant: "Pago de tarjeta" + (mt ? " ••" + mt[1] : ""),
+      cardHint: mt ? "BBVA ••" + mt[1] : "BBVA",
+      occurredAt: fecha ? fecha.toISOString() : null,
+      source: "correo",
+      externalId: campo(cuerpo, "Número de operación") || undefined,
+    },
   };
 }
 

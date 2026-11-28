@@ -84,7 +84,7 @@ export default function Home({
         {/* Total del período elegido */}
         <div style={{ textAlign: "center", padding: "20px 0 8px" }}>
           <div style={{ fontSize: 11, color: "rgba(43,10,15,0.72)", fontWeight: 700, letterSpacing: 1.5, marginBottom: 4 }}>{verMes ? "ESTE MES GASTASTE" : "HOY GASTASTE"}</div>
-          <div style={{ fontSize: 48, fontWeight: 900, color: C.chocolate, letterSpacing: -2, fontFamily: FONT_TITLE }}>{fmt(totalGrande)}</div>
+          <div style={{ fontSize: tamanoQueCabe(fmt(totalGrande), 330, 48, 22), fontWeight: 900, color: C.chocolate, letterSpacing: -2, fontFamily: FONT_TITLE, whiteSpace: "nowrap" }}>{fmt(totalGrande)}</div>
           {/* Los dólares no se suman a los soles: van como línea aparte (F10) */}
           {usdGrande > 0 && (
             <div style={{ fontSize: 13, fontWeight: 600, color: "rgba(43,10,15,0.65)", marginTop: 2 }}>+ {fmtWith(usdGrande, "USD")} en dólares</div>

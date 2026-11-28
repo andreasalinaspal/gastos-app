@@ -356,10 +356,26 @@ describe("BBVA", () => {
     expect(r.accion).toBe("no-reconocido");
   });
 
-  it("el pago de tarjeta se descarta y dice cuál era", () => {
+  it("el pago de tarjeta entra a la bandeja como pago, con su tarjeta, monto y fecha (F91)", () => {
     const r = leeAvisoBancario(BBVA_PAGO_TC);
-    expect(r.accion).toBe("ignorar");
-    expect(r.motivo).toContain("1849");
+    expect(r.accion).toBe("registrar");
+    expect(r.tipo).toBe("pago-tarjeta");
+    expect(r.payload.amount).toBe("S/ 73.87");
+    expect(r.payload.merchant).toBe("Pago de tarjeta ••1849");
+    expect(r.payload.cardHint).toBe("BBVA ••1849");
+    expect(r.payload.externalId).toBe("000000047");
+    const f = new Date(r.payload.occurredAt);
+    expect([f.getFullYear(), f.getMonth(), f.getDate(), f.getHours(), f.getMinutes()]).toEqual([2026, 8, 15, 8, 37]);
+  });
+
+  it("un pago sin importe no se registra", () => {
+    const r = leeAvisoBancario({ ...BBVA_PAGO_TC, cuerpo: BBVA_PAGO_TC.cuerpo.replace("Importe transferido", "Otra cosa") });
+    expect(r.accion).toBe("no-reconocido");
+  });
+
+  it("un pago en dólares se lee como dólares", () => {
+    const r = leeAvisoBancario({ ...BBVA_PAGO_TC, cuerpo: BBVA_PAGO_TC.cuerpo.replace("S/ 73.87", "US$ 87.32") });
+    expect(r.payload.amount).toBe("US$ 87.32");
   });
 
   it("un asunto que no conoce no se registra", () => {
