@@ -1,7 +1,7 @@
-import crypto from "crypto";
 import { createClient } from "@supabase/supabase-js";
 import { leeAvisoBancario } from "../../src/lib/correoBancos";
 import { normalizeTransaction } from "../../src/lib/ingest";
+import { resolverUsuario } from "../../src/lib/ingestAuth";
 
 // F28: ingesta de avisos bancarios por correo.
 //
@@ -16,34 +16,28 @@ import { normalizeTransaction } from "../../src/lib/ingest";
 const SUPABASE_URL = "https://ewczxeqkwwrugxxiqxar.supabase.co";
 const MAX_CUERPO = 20000; // un aviso de banco no pasa de unos pocos KB
 
-function safeEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string") return false;
-  const ha = crypto.createHash("sha256").update(a, "utf8").digest();
-  const hb = crypto.createHash("sha256").update(b, "utf8").digest();
-  return crypto.timingSafeEqual(ha, hb);
-}
-
-function bearerToken(req) {
-  const header = req.headers?.authorization || "";
-  const m = /^Bearer\s+(.+)$/i.exec(String(header).trim());
-  return m ? m[1].trim() : "";
-}
-
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Método no permitido" });
   }
 
-  const expected = process.env.QORI_INGEST_TOKEN;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const userId = process.env.QORI_INGEST_USER_ID;
-  if (!expected || !serviceKey || !userId) {
+  if (!serviceKey) {
     return res.status(500).json({ error: "La ingesta no está configurada en el servidor" });
   }
-  if (!safeEqual(bearerToken(req), expected)) {
-    return res.status(401).json({ error: "No autorizado" });
+  const admin = createClient(SUPABASE_URL, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  let userId;
+  try {
+    userId = await resolverUsuario(req, admin);
+  } catch (e) {
+    console.error("[Qori/correo] No se pudo verificar el token:", e);
+    return res.status(500).json({ error: "No se pudo verificar el token" });
   }
+  if (!userId) return res.status(401).json({ error: "No autorizado" });
 
   let body = req.body;
   if (typeof body === "string") {
@@ -85,10 +79,6 @@ export default async function handler(req, res) {
   const { amount, merchant, occurredAt, cardHint, source, externalId, currency } = parsed.value;
 
   try {
-    const admin = createClient(SUPABASE_URL, serviceKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-
     if (externalId) {
       const { data: yaEsta } = await admin.from("inbox")
         .select("id").eq("user_id", userId).eq("external_id", externalId).limit(1);

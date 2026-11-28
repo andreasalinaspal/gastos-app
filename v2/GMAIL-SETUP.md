@@ -101,3 +101,19 @@ del servidor — este script no se toca.
 
 **¿Cómo lo apago?** En script.google.com → tu proyecto → ⏰ **Activadores** →
 borra el que está. O borra el proyecto entero.
+
+---
+
+## Varias personas (tokens por usuaria)
+
+Cada usuaria genera sus propios tokens en **Config → Registro automático** y los
+usa en lugar del token compartido. En la base solo queda el hash.
+
+1. Una sola vez, en Supabase → SQL Editor, correr `supabase-ingest-tokens.sql`.
+2. En la app: Config → Registro automático → ponle nombre ("Gmail") → **Crear** → copia el token (no se vuelve a mostrar).
+3. Ese token va en `guardarToken()` (script de Gmail) o en el encabezado `Authorization: Bearer …` del atajo.
+4. Para cortar un acceso: **Revocar**.
+
+El token único de Vercel (`QORI_INGEST_TOKEN` + `QORI_INGEST_USER_ID`) sigue
+funcionando. Cuando ya tengas el tuyo en la app y lo hayas cambiado en el script
+y el atajo, puedes borrar esas dos variables.

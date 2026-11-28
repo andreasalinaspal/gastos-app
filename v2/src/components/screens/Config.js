@@ -7,6 +7,8 @@ import { LESSONS } from "../../content/lessons";
 import { useStore } from "../../state/store";
 import { textoVersion, buscaVersion } from "../../lib/version";
 import { resumenDeudas } from "../../lib/deudas";
+import { supabase } from "../../supabase";
+import { listaTokens, creaToken, revocaToken } from "../../lib/ingestTokens";
 import { resumenSuscripciones, ordenaPorCancelar, resumenLista } from "../../lib/suscripciones";
 
 // F25: resumen de una línea para la fila de Config.
@@ -69,6 +71,68 @@ function VersionApp({ showToast }) {
           {estado === "buscando" ? "Revisando…" : estado === "al-dia" ? "Estás al día ✅" : "¿Hay versión nueva?"}
         </button>
       )}
+    </div>
+  );
+}
+
+// Tokens de ingesta: uno por cada cosa que manda avisos a Qori (script de
+// Gmail, atajo de Apple Pay). Cada quien tiene los suyos: así los avisos de
+// una persona nunca caen en las cuentas de otra. El valor se ve UNA vez.
+function TokensIngesta({ userId, showToast }) {
+  const [tokens, setTokens] = useState([]);
+  const [label, setLabel] = useState("");
+  const [nuevo, setNuevo] = useState(null); // token en claro, solo tras crearlo
+  const [ocupada, setOcupada] = useState(false);
+
+  const cargar = async () => setTokens(await listaTokens(supabase));
+  useEffect(() => { if (userId) cargar(); }, [userId]);
+  if (!userId) return null;
+
+  const crear = async () => {
+    setOcupada(true);
+    const r = await creaToken(supabase, userId, label);
+    setOcupada(false);
+    if (!r.ok) { showToast(r.error); return; }
+    setNuevo(r.token);
+    setLabel("");
+    cargar();
+  };
+  const copiar = async () => {
+    try { await navigator.clipboard.writeText(nuevo); showToast("Token copiado"); }
+    catch (e) { showToast("No se pudo copiar — selecciónalo a mano"); }
+  };
+  const revocar = async (t) => {
+    if (await revocaToken(supabase, t.id)) { showToast("Token revocado"); cargar(); }
+    else showToast("No se pudo revocar");
+  };
+
+  return (
+    <div style={{ ...cardStyle, padding: "14px 20px 16px", marginBottom: 12 }}>
+      <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 6 }}>Registro automático</div>
+      <div style={{ fontSize: 12.5, color: C.muted, marginBottom: 12 }}>
+        Un token por cada cosa que te manda avisos (tu script de Gmail, tu atajo de Apple Pay). Es tuyo: los avisos llegan solo a tu bandeja.
+      </div>
+      {nuevo && (
+        <div style={{ background: C.lavender, borderRadius: 10, padding: 12, marginBottom: 12 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: C.black, marginBottom: 6 }}>Cópialo ahora: no se vuelve a mostrar</div>
+          <div style={{ fontSize: 12, wordBreak: "break-all", fontFamily: "monospace", color: C.black, marginBottom: 8, userSelect: "all" }}>{nuevo}</div>
+          <button onClick={copiar} style={{ padding: "8px 14px", borderRadius: 10, background: C.lime, color: C.chocolate, border: "none", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginRight: 8 }}>Copiar</button>
+          <button onClick={() => setNuevo(null)} style={{ padding: "8px 14px", borderRadius: 10, background: "transparent", color: C.muted, border: "1.5px solid #E0DCD4", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Listo</button>
+        </div>
+      )}
+      {tokens.map(t => (
+        <div key={t.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", borderTop: "1px solid #EEE9E0" }}>
+          <div>
+            <div style={{ fontSize: 13.5, fontWeight: 700, color: C.black }}>{t.label}</div>
+            <div style={{ fontSize: 11.5, color: C.muted }}>{t.last_used_at ? "Último uso: " + fmtSync(new Date(t.last_used_at)) : "Sin usar todavía"}</div>
+          </div>
+          <button onClick={() => revocar(t)} style={{ padding: "6px 12px", borderRadius: 10, background: "transparent", color: C.muted, border: "1.5px solid #E0DCD4", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Revocar</button>
+        </div>
+      ))}
+      <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+        <input placeholder="Nombre (ej. Gmail, iPhone)" maxLength={40} value={label} onChange={e => setLabel(e.target.value)} style={{ ...inputStyle, color: C.black, flex: 1 }} />
+        <button onClick={crear} disabled={ocupada} style={{ padding: "10px 14px", borderRadius: 10, background: C.lime, color: C.chocolate, border: "none", fontSize: 13, fontWeight: 700, cursor: ocupada ? "default" : "pointer", fontFamily: "inherit" }}>{ocupada ? "…" : "Crear"}</button>
+      </div>
     </div>
   );
 }
@@ -304,6 +368,8 @@ export default function Config({ fmt, curMonth, setSubScreen, setConfirm, showTo
             {cloudStatus === "offline" ? "🔄 Reintentar ahora" : "☁️ Sincronizar ahora"}
           </button>
         </div>
+        <TokensIngesta userId={authUser?.id} showToast={showToast} />
+
         {/* Cuenta */}
         <div style={{ ...cardStyle, padding: 20, marginBottom: 12 }}>
           <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 1.5, marginBottom: 12, textTransform: "uppercase" }}>Cuenta</div>

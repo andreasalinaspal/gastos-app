@@ -1,6 +1,6 @@
-import crypto from "crypto";
 import { createClient } from "@supabase/supabase-js";
 import { normalizeTransaction } from "../../src/lib/ingest";
+import { resolverUsuario } from "../../src/lib/ingestAuth";
 
 // Ruta de ingesta para el atajo de iOS (automatización "Transacción" de Apple Pay).
 //
@@ -11,48 +11,35 @@ import { normalizeTransaction } from "../../src/lib/ingest";
 
 const SUPABASE_URL = "https://ewczxeqkwwrugxxiqxar.supabase.co";
 
-// Comparación de tiempo constante. timingSafeEqual explota con longitudes
-// distintas, así que comparamos hashes de largo fijo — y además nunca filtramos
-// el largo del token real por el tiempo de respuesta.
-function safeEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string") return false;
-  const ha = crypto.createHash("sha256").update(a, "utf8").digest();
-  const hb = crypto.createHash("sha256").update(b, "utf8").digest();
-  return crypto.timingSafeEqual(ha, hb);
-}
-
-function bearerToken(req) {
-  const header = req.headers?.authorization || "";
-  const m = /^Bearer\s+(.+)$/i.exec(String(header).trim());
-  return m ? m[1].trim() : "";
-}
-
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Método no permitido" });
   }
 
-  const expected = process.env.QORI_INGEST_TOKEN;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const userId = process.env.QORI_INGEST_USER_ID;
-
-  // Sin configuración no hay forma segura de autenticar: 500 explícito, nunca
-  // un valor por defecto que deje la ruta abierta.
-  if (!expected || !serviceKey || !userId) {
-    console.error("[Qori/ingest] Faltan variables de entorno:", {
-      QORI_INGEST_TOKEN: !!expected,
-      SUPABASE_SERVICE_ROLE_KEY: !!serviceKey,
-      QORI_INGEST_USER_ID: !!userId,
-    });
+  // Sin la llave del servidor no hay forma segura de autenticar: 500 explícito,
+  // nunca un valor por defecto que deje la ruta abierta.
+  if (!serviceKey) {
+    console.error("[Qori/ingest] Falta SUPABASE_SERVICE_ROLE_KEY");
     return res.status(500).json({ error: "La ingesta no está configurada en el servidor" });
   }
 
+  // Cliente de service role: escribe saltando RLS y no persiste sesión.
+  const admin = createClient(SUPABASE_URL, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
   // Autenticación primero: un cuerpo inválido no debe revelar nada a quien no
-  // tiene el token.
-  if (!safeEqual(bearerToken(req), expected)) {
-    return res.status(401).json({ error: "No autorizado" });
+  // tiene el token. El token dice de QUIÉN es la compra.
+  let userId;
+  try {
+    userId = await resolverUsuario(req, admin);
+  } catch (e) {
+    console.error("[Qori/ingest] No se pudo verificar el token:", e);
+    return res.status(500).json({ error: "No se pudo verificar el token" });
   }
+  if (!userId) return res.status(401).json({ error: "No autorizado" });
 
   let body = req.body;
   if (typeof body === "string") {
@@ -64,11 +51,6 @@ export default async function handler(req, res) {
   const { amount, merchant, occurredAt, cardHint, source, externalId, currency } = parsed.value;
 
   try {
-    // Cliente de service role: escribe saltando RLS y no persiste sesión.
-    const admin = createClient(SUPABASE_URL, serviceKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-
     // F26 · duplicado exacto: el mismo correo procesado dos veces. El id externo
     // lo identifica sin ambigüedad, así que se corta antes de escribir.
     if (externalId) {
