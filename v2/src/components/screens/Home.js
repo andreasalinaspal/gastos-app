@@ -14,6 +14,7 @@ import { agendaDePagos, parseFecha, proximaFechaDePago } from "../../lib/abonos"
 import { renovacionesCercanas } from "../../lib/suscripciones";
 import { mesQueViene } from "../../lib/proyeccion";
 import { resumenDeCierre } from "../../lib/cierre";
+import GraficoMes from "./GraficoMes";
 import { useState } from "react";
 import { Segmentado } from "../shared/Segmentado";
 
@@ -88,26 +89,39 @@ export default function Home({
           )}
         </div>
         {/* Bar chart */}
-        {topCats.length > 0 ? (
-          <div style={{ margin: "8px 20px 0", padding: "8px 4px 4px" }}>
-            {/* Categorías en horizontal, solo ícono y barra (sin números): cada una es una fila que
-                usa todo el ancho, sean 1 o 5. Tocar una abre su detalle. */}
-            {topCats.map((cat, i) => {
-              const ancho = Math.max(Math.round((cat.amount / maxCat) * 100), 4);
-              return (
-                <div key={cat.name} onClick={() => setSelectedCatDetail(cat)} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12, cursor: "pointer" }}>
-                  <div style={{ fontSize: 22, width: 30, textAlign: "center", flexShrink: 0 }}>{cat.emoji}</div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ height: 12, background: "rgba(43,10,15,0.15)", borderRadius: 6, overflow: "hidden" }}>
-                      <div style={{ height: "100%", width: ancho + "%", borderRadius: 6, background: i === 0 ? C.chocolate : C.lime, boxShadow: i === 0 ? "none" : "inset 0 0 0 1px rgba(43,10,15,0.3)", transition: "width 0.4s ease" }} />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-            <div style={{ textAlign: "center", marginTop: 4 }}>
-              <button onClick={() => setSubScreen("all-cats")} style={{ background: "rgba(255,255,255,0.5)", border: "none", color: C.chocolate, fontSize: 12, fontWeight: 700, padding: "6px 16px", borderRadius: 20, cursor: "pointer", fontFamily: "inherit" }}>Ver todas las categorías →</button>
+        {/* F110: Este mes = línea día a día (interactiva). Hoy = una sola barra
+            partida por categoría, con su ícono debajo de cada tramo. */}
+        {verMes ? (
+          itemsMes.length > 0 ? (
+            <>
+              <GraficoMes items={itemsMes} hoy={new Date()} fmt={fmt} />
+            </>
+          ) : (
+            <div style={{ textAlign: "center", padding: "24px 28px 0" }}>
+              <div style={{ fontSize: 14, color: "rgba(43,10,15,0.72)", lineHeight: 1.6 }}>Toca <strong style={{ color: C.chocolate }}>+</strong> para registrar tu primer gasto</div>
             </div>
+          )
+        ) : topCats.length > 0 ? (
+          <div style={{ margin: "8px 20px 0" }}>
+            {(() => {
+              const todas = buildCatMap(itemsHoy);
+              const totalHoy = todas.reduce((t, c) => t + c.amount, 0) || 1;
+              const COLORES = ["#2B0A0F", "#D4DE2E", "#FFFFFF", "#9DBBE3", "#FF8A4C", "#7A5C9E", "#FBF3E8"];
+              return (
+                <>
+                  <div style={{ display: "flex", height: 30, borderRadius: 12, overflow: "hidden", gap: 3 }}>
+                    {todas.map((c, i) => (
+                      <div key={c.name} onClick={() => setSelectedCatDetail(c)} style={{ flex: c.amount / totalHoy, minWidth: 6, borderRadius: 8, background: COLORES[i % COLORES.length], boxShadow: ["#FFFFFF", "#FBF3E8", "#D4DE2E"].includes(COLORES[i % COLORES.length]) ? "inset 0 0 0 1px rgba(43,10,15,0.25)" : "none", cursor: "pointer" }} />
+                    ))}
+                  </div>
+                  <div style={{ display: "flex", gap: 3, marginTop: 4 }}>
+                    {todas.map(c => (
+                      <div key={c.name} onClick={() => setSelectedCatDetail(c)} style={{ flex: c.amount / totalHoy, minWidth: 6, textAlign: "center", fontSize: 19, cursor: "pointer", overflow: "hidden", whiteSpace: "nowrap" }}>{c.amount / totalHoy >= 0.08 ? c.emoji : ""}</div>
+                    ))}
+                  </div>
+                </>
+              );
+            })()}
           </div>
         ) : (
           <div style={{ textAlign: "center", padding: "24px 28px 0" }}>
