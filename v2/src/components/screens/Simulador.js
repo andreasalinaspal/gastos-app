@@ -114,10 +114,10 @@ export function SimuladorScreen({ subScreen, setSubScreen, fmt }) {
           </div>
         )}
         <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-          <button onClick={() => { setAddError(null); setShowAdd(true); }} style={{ flex: 1, padding: "10px 8px", borderRadius: 12, background: C.purple, border: "none", color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+          <button onClick={() => { setAddError(null); setShowAdd(true); }} style={{ flex: 1, padding: "10px 8px", borderRadius: 12, background: C.lime, border: "none", color: C.chocolate, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
             ＋ Gasto de práctica
           </button>
-          <button disabled={!advance.ok} onClick={() => setSim(advanceWeek(sim))} style={{ flex: 1, padding: "10px 8px", borderRadius: 12, background: advance.ok ? C.green : "#D4D0C8", border: "none", color: "#fff", fontSize: 13, fontWeight: 700, cursor: advance.ok ? "pointer" : "default", fontFamily: "inherit" }}>
+          <button disabled={!advance.ok} onClick={() => setSim(advanceWeek(sim))} style={{ flex: 1, padding: "10px 8px", borderRadius: 12, background: advance.ok ? C.lime : "#D4D0C8", border: "none", color: C.chocolate, fontSize: 13, fontWeight: 700, cursor: advance.ok ? "pointer" : "default", fontFamily: "inherit" }}>
             ⏩ Avanzar 1 semana
           </button>
         </div>
@@ -232,7 +232,7 @@ export function SimuladorScreen({ subScreen, setSubScreen, fmt }) {
                     Score: {decisionResult.scoreDelta > 0 ? "+" : ""}{decisionResult.scoreDelta} → <strong style={{ fontFamily: FONT_TITLE }}>{sim.score}</strong>
                   </div>
                 </div>
-                <button onClick={() => setDecisionResult(null)} style={{ width: "100%", padding: 15, borderRadius: 14, background: C.purple, border: "none", color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Seguir practicando</button>
+                <button onClick={() => setDecisionResult(null)} style={{ width: "100%", padding: 15, borderRadius: 14, background: C.lime, border: "none", color: C.chocolate, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Seguir practicando</button>
               </div>
             </div>
           )}

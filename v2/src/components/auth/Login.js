@@ -50,10 +50,10 @@ export default function Login({
           <div style={{ fontSize: 13, color: C.muted }}>Último cambio</div>
           <div style={{ fontSize: 14, fontWeight: 600, color: C.black }}>{fmtFecha(ultimoCambio(localBlob))}</div>
         </div>
-        <button onClick={() => downloadBackup(localBlob)} style={{ width: "100%", padding: 16, borderRadius: 14, background: C.green, color: "#fff", border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginBottom: 12 }}>
+        <button onClick={() => downloadBackup(localBlob)} style={{ width: "100%", padding: 16, borderRadius: 14, background: C.lime, color: C.chocolate, border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginBottom: 12 }}>
           ⬇️ Descargar mis datos
         </button>
-        <button onClick={() => enterOffline && enterOffline()} style={{ width: "100%", padding: 16, borderRadius: 14, background: C.purple, color: "#fff", border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+        <button onClick={() => enterOffline && enterOffline()} style={{ width: "100%", padding: 16, borderRadius: 14, background: C.lime, color: C.chocolate, border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
           Entrar sin conexión
         </button>
         <div style={{ fontSize: 12, color: C.muted, marginTop: 14, lineHeight: 1.5 }}>
@@ -81,7 +81,7 @@ export default function Login({
           <input type="password" placeholder="Contraseña" value={authPass} onChange={e => { setAuthPass(e.target.value); setAuthError(""); }} onKeyDown={e => e.key === "Enter" && (authTab === "login" ? signIn() : signUp())} style={{ ...inputStyle, color: C.black }} />
           {authTab === "register" && <input type="tel" placeholder="Celular (opcional)" value={authPhone} onChange={e => setAuthPhone(e.target.value)} style={{ ...inputStyle, color: C.black }} />}
           {authError && <div style={{ fontSize: 13, fontWeight: 600, textAlign: "center", color: authError.startsWith("✓") ? C.green : C.orange }}>{authError}</div>}
-          <button onClick={authTab === "login" ? signIn : signUp} disabled={authLoading} style={{ width: "100%", padding: 16, borderRadius: 14, background: C.purple, color: "#fff", border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", opacity: authLoading ? 0.7 : 1, marginTop: 4 }}>
+          <button onClick={authTab === "login" ? signIn : signUp} disabled={authLoading} style={{ width: "100%", padding: 16, borderRadius: 14, background: C.lime, color: C.chocolate, border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", opacity: authLoading ? 0.7 : 1, marginTop: 4 }}>
             {authLoading ? "Cargando..." : authTab === "login" ? "Entrar" : "Crear cuenta"}
           </button>
           <button onClick={enterDemo} style={{ padding: "12px 0", background: "transparent", border: "none", color: C.purple, fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>

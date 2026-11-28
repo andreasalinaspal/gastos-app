@@ -126,7 +126,7 @@ export default function Ingresos({
               </div>
               <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.45, marginBottom: 12 }}>La fecha en que te entra. Si todavía no llega, queda marcada como <strong style={{ color: C.black }}>por entrar</strong> y pasa a contar sola el día que le toca. Puedes poner una fecha del próximo mes: el ingreso se guarda en ese mes. Si no la sabes, déjala vacía.</div>
               <div style={{ display: "flex", gap: 8 }}>
-                <button onClick={addFixedIncome} style={{ flex: 1, padding: 12, borderRadius: 12, background: C.green, color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Agregar</button>
+                <button onClick={addFixedIncome} style={{ flex: 1, padding: 12, borderRadius: 12, background: C.lime, color: C.chocolate, border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Agregar</button>
                 <button onClick={() => { setShowAddFixedIncome(false); setNewFixedIncomeName(""); setNewFixedIncomeDay(""); setNewFixedIncomeAmt(""); setNewFixedIncomeCur("PEN"); setNewFixedIncomeRate(""); }} style={{ flex: 1, padding: 12, borderRadius: 12, background: "#E0DCD4", color: "#666", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
               </div>
             </div>
@@ -150,7 +150,7 @@ export default function Ingresos({
                   {editFixedIncomeName === i.id ? (
                     <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                       <input type="text" value={editFixedIncomeNameVal} onChange={e => setEditFixedIncomeNameVal(e.target.value)} autoFocus style={{ ...inputStyle, padding: "6px 10px", fontSize: 14, color: C.black, flex: 1 }} />
-                      <button onClick={() => saveFixedIncomeName(i.id)} style={{ background: C.green, color: "#fff", border: "none", borderRadius: 8, padding: "6px 12px", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>OK</button>
+                      <button onClick={() => saveFixedIncomeName(i.id)} style={{ background: C.lime, color: C.chocolate, border: "none", borderRadius: 8, padding: "6px 12px", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>OK</button>
                     </div>
                   ) : (
                     <div onClick={() => { setEditFixedIncomeName(i.id); setEditFixedIncomeNameVal(i.name); }} style={{ cursor: "pointer" }}>
@@ -162,7 +162,7 @@ export default function Ingresos({
                   {editIncomeDayId === i.id ? (
                     <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 8 }}>
                       <input type="date" value={editIncomeDayVal} onChange={e => setEditIncomeDayVal(e.target.value)} autoFocus {...(rangoDelMes(curMonth) ? { min: rangoDelMes(curMonth).min, max: rangoDelMes(curMonth).max } : {})} style={{ ...inputStyle, padding: "6px 10px", fontSize: 14, color: C.black, width: "auto", flex: 1, minWidth: 0 }} />
-                      <button onClick={() => saveIncomeDay(i.id)} style={{ background: C.green, color: "#fff", border: "none", borderRadius: 8, padding: "6px 12px", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>OK</button>
+                      <button onClick={() => saveIncomeDay(i.id)} style={{ background: C.lime, color: C.chocolate, border: "none", borderRadius: 8, padding: "6px 12px", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>OK</button>
                       <button onClick={() => { setEditIncomeDayId(null); setEditIncomeDayVal(""); }} style={{ background: "none", border: "none", color: C.muted, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
                     </div>
                   ) : (
@@ -189,7 +189,7 @@ export default function Ingresos({
                   {editIncomeId === i.id ? (
                     <>
                       <input type="number" value={editIncomeAmt} onChange={e => setEditIncomeAmt(e.target.value)} inputMode="decimal" autoFocus style={{ ...inputStyle, width: 90, padding: "6px 10px", fontSize: 14, color: C.black }} />
-                      <button onClick={() => saveIncomeAmt(i.id)} style={{ background: C.green, color: "#fff", border: "none", borderRadius: 8, padding: "6px 12px", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>OK</button>
+                      <button onClick={() => saveIncomeAmt(i.id)} style={{ background: C.lime, color: C.chocolate, border: "none", borderRadius: 8, padding: "6px 12px", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>OK</button>
                     </>
                   ) : (
                     <button onClick={() => { setEditIncomeId(i.id); setEditIncomeAmt(i.amount > 0 ? String(i.amount) : ""); }} style={{ background: "none", border: "1.5px solid #D4D0C8", borderRadius: 10, padding: "8px 14px", fontSize: 14, fontWeight: 600, color: C.muted, cursor: "pointer", fontFamily: "inherit" }}>{i.amount > 0 ? fmtIngreso(i, fmt) : "Agregar >"}</button>
@@ -226,7 +226,7 @@ export default function Ingresos({
               {/* F57: la fecha en que entra. Hoy por defecto; una futura queda "por entrar". */}
               <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 0.5, textTransform: "uppercase", margin: "2px 0 6px" }}>Fecha en que entra</div>
               <input type="date" value={newExtraDate || toDateInput()} onChange={e => setNewExtraDate(e.target.value)} style={{ ...inputStyle, marginBottom: 12, color: C.black }} />
-              <button onClick={addExtra} style={{ width: "100%", padding: 12, borderRadius: 12, background: C.green, color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Agregar</button>
+              <button onClick={addExtra} style={{ width: "100%", padding: 12, borderRadius: 12, background: C.lime, color: C.chocolate, border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Agregar</button>
             </div>
           )}
           {data.incomeExtra.filter(i => i.month === mesVisto).map(i => (
@@ -249,7 +249,7 @@ export default function Ingresos({
                     </div>
                   </div>
                   <div style={{ display: "flex", gap: 8 }}>
-                    <button onClick={() => saveExtraEdit(i.id)} style={{ flex: 1, padding: 10, borderRadius: 10, background: C.green, color: "#fff", border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Guardar</button>
+                    <button onClick={() => saveExtraEdit(i.id)} style={{ flex: 1, padding: 10, borderRadius: 10, background: C.lime, color: C.chocolate, border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Guardar</button>
                     <button onClick={() => { setEditExtraId(null); setEditExtraName(""); setEditExtraAmt(""); setEditExtraCategory(undefined); setEditExtraDate(""); }} style={{ flex: 1, padding: 10, borderRadius: 10, background: "#E0DCD4", color: "#666", border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
                   </div>
                 </div>

@@ -55,7 +55,7 @@ function VersionApp({ showToast }) {
           <div style={{ fontSize: 12.5, color: C.black, fontWeight: 700, marginBottom: 8 }}>Hay una versión nueva 🎉</div>
           <button
             onClick={() => window.location.reload()}
-            style={{ padding: "10px 18px", borderRadius: 10, background: C.purple, color: "#fff", border: "none", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
+            style={{ padding: "10px 18px", borderRadius: 10, background: C.lime, color: C.chocolate, border: "none", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
           >
             Actualizar ahora
           </button>
@@ -264,7 +264,7 @@ export default function Config({ fmt, curMonth, setSubScreen, setConfirm, showTo
         {/* Backup */}
         <div style={{ ...cardStyle, padding: 20, marginBottom: 12 }}>
           <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 1.5, marginBottom: 12, textTransform: "uppercase" }}>Backup</div>
-          <button onClick={exportData} style={{ width: "100%", padding: 14, borderRadius: 12, background: C.green, color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginBottom: 10 }}>Exportar datos</button>
+          <button onClick={exportData} style={{ width: "100%", padding: 14, borderRadius: 12, background: C.lime, color: C.chocolate, border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginBottom: 10 }}>Exportar datos</button>
           <input ref={backupInputRef} type="file" accept=".json" onChange={importData} style={{ display: "none" }} />
           <button onClick={() => backupInputRef.current?.click()} style={{ width: "100%", padding: 14, borderRadius: 12, background: "#fff", color: C.black, border: "2px solid #D4D0C8", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Importar backup</button>
           <div style={{ fontSize: 12, color: C.muted, marginTop: 8, lineHeight: 1.5 }}>Exporta tus datos para tener un respaldo. Si pierdes tus datos, puedes restaurarlos importando el archivo.</div>

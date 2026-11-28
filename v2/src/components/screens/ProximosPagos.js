@@ -154,7 +154,7 @@ export function ProximosPagosScreen({ subScreen, setSubScreen, fmt, traerFijosDe
             <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.55, marginBottom: 16 }}>
               Registra tu tarjeta de crédito y Qori te dirá, antes de que llegue el estado de cuenta, cuánto vas a tener que pagar el próximo mes.
             </div>
-            <button onClick={() => setSubScreen("medios-pago")} style={{ width: "100%", padding: 14, borderRadius: 12, background: C.purple, color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Registrar una tarjeta</button>
+            <button onClick={() => setSubScreen("medios-pago")} style={{ width: "100%", padding: 14, borderRadius: 12, background: C.lime, color: C.chocolate, border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Registrar una tarjeta</button>
           </div>
         </div>
       ) : (
@@ -209,7 +209,7 @@ export function ProximosPagosScreen({ subScreen, setSubScreen, fmt, traerFijosDe
                   </div>
                   <button
                     onClick={traerFijosDe && onTraerFijos ? onTraerFijos : irAIngresos}
-                    style={{ width: "100%", marginTop: 11, padding: 12, borderRadius: 11, background: C.purple, color: "#fff", border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
+                    style={{ width: "100%", marginTop: 11, padding: 12, borderRadius: 11, background: C.lime, color: C.chocolate, border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
                   >
                     {traerFijosDe && onTraerFijos ? `Traer mis fijos de ${traerFijosDe}` : "Registrar mis ingresos"}
                   </button>

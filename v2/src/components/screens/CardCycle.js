@@ -201,7 +201,7 @@ export function CardCycleScreen({ card, subScreen, setSubScreen, fmt, showToast,
                   const entry = buildStatementEntry(card, allExps, data.cardStatements, now ? new Date(now) : new Date());
                   if (entry) setStmt(entry);
                 }}
-                style={{ marginTop: 10, background: C.purple, color: "#fff", border: "none", borderRadius: 10, padding: "9px 14px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}
+                style={{ marginTop: 10, background: C.lime, color: C.chocolate, border: "none", borderRadius: 10, padding: "9px 14px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}
               >
                 🧾 Registrar lo que debo
               </button>

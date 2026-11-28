@@ -92,7 +92,7 @@ function InboxItemForm({ item, data, onRegister, onDiscard }) {
         <button
           onClick={() => puedeRegistrar && onRegister(item, { amt, desc, dateStr, cat, sub, pm, cur })}
           disabled={!puedeRegistrar}
-          style={{ flex: 1, padding: 15, borderRadius: 14, background: puedeRegistrar ? C.green : "#C8C4BC", color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: puedeRegistrar ? "pointer" : "default", fontFamily: "inherit" }}
+          style={{ flex: 1, padding: 15, borderRadius: 14, background: puedeRegistrar ? C.lime : "#C8C4BC", color: C.chocolate, border: "none", fontSize: 15, fontWeight: 700, cursor: puedeRegistrar ? "pointer" : "default", fontFamily: "inherit" }}
         >Registrar</button>
       </div>
     </div>

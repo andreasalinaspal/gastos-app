@@ -234,7 +234,7 @@ function FormSuscripcion({ form, setForm, onGuardar, onBorrar, onCerrar }) {
       <input value={form.nota} onChange={e => setForm(f => ({ ...f, nota: e.target.value }))} placeholder="Ej: dónde se cancela" style={{ ...inputStyle, color: C.black, marginBottom: 14 }} />
 
       <button onClick={onGuardar} disabled={!valido}
-        style={{ width: "100%", padding: 14, borderRadius: 13, background: valido ? C.green : "#D4D0C8", color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: valido ? "pointer" : "default", fontFamily: "inherit", marginBottom: 8 }}>Guardar</button>
+        style={{ width: "100%", padding: 14, borderRadius: 13, background: valido ? C.lime : "#D4D0C8", color: C.chocolate, border: "none", fontSize: 15, fontWeight: 700, cursor: valido ? "pointer" : "default", fontFamily: "inherit", marginBottom: 8 }}>Guardar</button>
       <div style={{ display: "flex", gap: 8 }}>
         <button onClick={onCerrar} style={{ flex: 1, padding: 12, borderRadius: 13, background: "#F0EDE4", color: "#666", border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
         {onBorrar && <button onClick={onBorrar} style={{ flex: 1, padding: 12, borderRadius: 13, background: "transparent", color: C.orange, border: `1px solid ${C.orange}`, fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Eliminar</button>}
@@ -313,7 +313,7 @@ function FormCancelada({ form, setForm, onGuardar, onCerrar }) {
         <input value={form.nota} onChange={e => setForm(f => ({ ...f, nota: e.target.value }))} placeholder="Ej: te duró hasta el 18 de octubre" style={{ ...inputStyle, color: C.black, marginBottom: 14 }} />
 
         <button onClick={onGuardar} disabled={!valido}
-          style={{ width: "100%", padding: 14, borderRadius: 13, background: valido ? C.green : "#D4D0C8", color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: valido ? "pointer" : "default", fontFamily: "inherit", marginBottom: 8 }}>Guardar</button>
+          style={{ width: "100%", padding: 14, borderRadius: 13, background: valido ? C.lime : "#D4D0C8", color: C.chocolate, border: "none", fontSize: 15, fontWeight: 700, cursor: valido ? "pointer" : "default", fontFamily: "inherit", marginBottom: 8 }}>Guardar</button>
         <button onClick={onCerrar} style={{ width: "100%", padding: 12, borderRadius: 13, background: "#F0EDE4", color: "#666", border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
       </div>
     </div>
@@ -447,7 +447,7 @@ export function SuscripcionesScreen({ subScreen, setSubScreen, fmt, showToast })
           <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 1.2, textTransform: "uppercase" }}>Activas</div>
           {!form && (
             <button onClick={() => setForm({ ...vacia })}
-              style={{ padding: "7px 13px", borderRadius: 10, background: C.purple, color: "#fff", border: "none", fontSize: 12.5, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>+ Agregar</button>
+              style={{ padding: "7px 13px", borderRadius: 10, background: C.lime, color: C.chocolate, border: "none", fontSize: 12.5, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>+ Agregar</button>
           )}
         </div>
         {mias.map(s => (

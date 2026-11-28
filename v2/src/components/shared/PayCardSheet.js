@@ -124,7 +124,7 @@ export function PayCardSheet({ card, fmt, showToast, onClose }) {
           <strong style={{ color: C.black }}>Puedes abonar menos del total.</strong> Lo que pongas se descuenta de tu saldo y de lo que te toca pagar, y queda anotado en la tarjeta.
           <div style={{ marginTop: 4 }}>Esto no crea ningún gasto nuevo: liquida compras que ya registraste.</div>
         </div>
-        <button onClick={confirmar} disabled={!valid} style={{ width: "100%", padding: 16, borderRadius: 14, background: valid ? C.green : "#D4D0C8", color: "#fff", border: "none", fontSize: 16, fontWeight: 700, cursor: valid ? "pointer" : "default", fontFamily: "inherit", marginBottom: 10 }}>Confirmar pago</button>
+        <button onClick={confirmar} disabled={!valid} style={{ width: "100%", padding: 16, borderRadius: 14, background: valid ? C.lime : "#D4D0C8", color: C.chocolate, border: "none", fontSize: 16, fontWeight: 700, cursor: valid ? "pointer" : "default", fontFamily: "inherit", marginBottom: 10 }}>Confirmar pago</button>
         <button onClick={onClose} style={{ width: "100%", padding: 14, borderRadius: 14, background: "#F0EDE4", color: "#666", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
       </div>
     </div>

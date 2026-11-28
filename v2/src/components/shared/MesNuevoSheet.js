@@ -143,7 +143,7 @@ export function MesNuevoSheet({ mesActual, mesOrigen, plantilla, fmt, onConfirm,
 
         <button
           onClick={confirmar}
-          style={{ width: "100%", padding: 15, borderRadius: 14, background: marcados > 0 ? C.green : "#C8C4BC", color: "#fff", border: "none", fontSize: 16, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" }}
+          style={{ width: "100%", padding: 15, borderRadius: 14, background: marcados > 0 ? C.lime : "#C8C4BC", color: C.chocolate, border: "none", fontSize: 16, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" }}
         >
           {marcados > 0 ? `Confirmar ${marcados === 1 ? "el que marqué" : "los " + marcados + " que marqué"}` : "No traer ninguno"}
         </button>

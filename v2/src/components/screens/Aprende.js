@@ -94,7 +94,7 @@ export function AprendeScreen({ subScreen, setSubScreen }) {
                 {slideIdx > 0 && (
                   <button onClick={() => setSlideIdx(slideIdx - 1)} style={{ flex: 1, padding: 15, borderRadius: 14, background: "#fff", border: "1.5px solid #D4D0C8", color: C.black, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Atrás</button>
                 )}
-                <button onClick={() => setSlideIdx(slideIdx + 1)} style={{ flex: 2, padding: 15, borderRadius: 14, background: C.purple, border: "none", color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+                <button onClick={() => setSlideIdx(slideIdx + 1)} style={{ flex: 2, padding: 15, borderRadius: 14, background: C.lime, border: "none", color: C.chocolate, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
                   {slideIdx < lesson.slides.length - 1 ? "Siguiente" : "Ir al quiz →"}
                 </button>
               </div>
@@ -128,7 +128,7 @@ export function AprendeScreen({ subScreen, setSubScreen }) {
               </div>
               <div style={{ marginTop: "auto", paddingTop: 20 }}>
                 {quizPick !== null && (
-                  <button onClick={finishLesson} style={{ width: "100%", padding: 15, borderRadius: 14, background: C.green, border: "none", color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Terminar ✓</button>
+                  <button onClick={finishLesson} style={{ width: "100%", padding: 15, borderRadius: 14, background: C.lime, border: "none", color: C.chocolate, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Terminar ✓</button>
                 )}
               </div>
             </>

@@ -145,7 +145,7 @@ export function DeudasScreen({ subScreen, setSubScreen, fmt, showToast, setConfi
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 11, flexWrap: "wrap" }}>
           {!saldada && (
             <button onClick={() => { setCobrando(d); setMontoPago(c ? String(c.monto) : String(saldo(d))); }}
-              style={{ background: C.green, color: "#fff", border: "none", borderRadius: 10, padding: "8px 14px", fontWeight: 700, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
+              style={{ background: C.lime, color: C.chocolate, border: "none", borderRadius: 10, padding: "8px 14px", fontWeight: 700, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>
               Me pagó
             </button>
           )}
@@ -263,7 +263,7 @@ export function DeudasScreen({ subScreen, setSubScreen, fmt, showToast, setConfi
 
             {error && <div style={{ fontSize: 13, color: C.orange, fontWeight: 600, marginBottom: 10 }}>{error}</div>}
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={guardar} style={{ flex: 1, padding: 13, borderRadius: 12, background: C.green, color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Guardar</button>
+              <button onClick={guardar} style={{ flex: 1, padding: 13, borderRadius: 12, background: C.lime, color: C.chocolate, border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Guardar</button>
               <button onClick={() => { setForm(null); setError(""); }} style={{ flex: 1, padding: 13, borderRadius: 12, background: "#E0DCD4", color: "#666", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
             </div>
           </div>
@@ -295,7 +295,7 @@ export function DeudasScreen({ subScreen, setSubScreen, fmt, showToast, setConfi
               <div style={{ fontSize: 12, color: C.muted, marginBottom: 16, lineHeight: 1.5 }}>
                 Puede ser menos de una cuota: Qori descuenta lo que sea y te dice cuánto falta.
               </div>
-              <button onClick={registrarPago} style={{ width: "100%", padding: 16, borderRadius: 14, background: C.green, color: "#fff", border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginBottom: 10 }}>Registrar pago</button>
+              <button onClick={registrarPago} style={{ width: "100%", padding: 16, borderRadius: 14, background: C.lime, color: C.chocolate, border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginBottom: 10 }}>Registrar pago</button>
               <button onClick={() => { setCobrando(null); setMontoPago(""); }} style={{ width: "100%", padding: 14, borderRadius: 14, background: "#F0EDE4", color: "#666", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
             </div>
           </div>

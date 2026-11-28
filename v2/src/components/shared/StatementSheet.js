@@ -192,7 +192,7 @@ export function StatementSheet({ card, prompt, fmt, onClose, showToast }) {
         </div>
 
         {error && <div style={{ fontSize: 13, color: C.orange, fontWeight: 600, marginBottom: 10 }}>{error}</div>}
-        <button onClick={guardar} style={{ width: "100%", padding: 16, borderRadius: 14, background: C.green, color: "#fff", border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginBottom: 10 }}>Guardar estado de cuenta</button>
+        <button onClick={guardar} style={{ width: "100%", padding: 16, borderRadius: 14, background: C.lime, color: C.chocolate, border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginBottom: 10 }}>Guardar estado de cuenta</button>
         <button onClick={onClose} style={{ width: "100%", padding: 14, borderRadius: 14, background: "#F0EDE4", color: "#666", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Ahora no</button>
       </div>
     </div>

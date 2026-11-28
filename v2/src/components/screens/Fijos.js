@@ -56,7 +56,7 @@ export function FijosScreen({
                   {editFixedExpName === f.id ? (
                     <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 6 }}>
                       <input type="text" value={editFixedExpNameVal} onChange={e => setEditFixedExpNameVal(e.target.value)} autoFocus style={{ ...inputStyle, padding: "6px 10px", fontSize: 14, color: C.black, flex: 1 }} />
-                      <button onClick={() => saveFixedExpName(f.id)} style={{ background: C.green, color: "#fff", border: "none", borderRadius: 8, padding: "6px 12px", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>OK</button>
+                      <button onClick={() => saveFixedExpName(f.id)} style={{ background: C.lime, color: C.chocolate, border: "none", borderRadius: 8, padding: "6px 12px", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>OK</button>
                     </div>
                   ) : (
                     <div onClick={() => { setEditFixedExpName(f.id); setEditFixedExpNameVal(f.name); }} style={{ fontSize: 15, fontWeight: 500, color: C.black, textDecoration: f.paid ? "line-through" : "none", textDecorationColor: C.muted, cursor: "pointer" }}>{f.name}</div>
@@ -80,7 +80,7 @@ export function FijosScreen({
                   {editFixed === f.id ? (
                     <div style={{ display: "flex", gap: 6 }}>
                       <input type="number" value={editFixedAmt} onChange={e => setEditFixedAmt(e.target.value)} inputMode="decimal" autoFocus style={{ ...inputStyle, width: 80, padding: "6px 10px", fontSize: 14, color: C.black }} />
-                      <button onClick={() => saveFixedAmt(f.id)} style={{ background: C.green, color: "#fff", border: "none", borderRadius: 8, padding: "6px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12 }}>OK</button>
+                      <button onClick={() => saveFixedAmt(f.id)} style={{ background: C.lime, color: C.chocolate, border: "none", borderRadius: 8, padding: "6px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12 }}>OK</button>
                     </div>
                   ) : (
                     <div onClick={() => { setEditFixed(f.id); setEditFixedAmt(f.amount > 0 ? String(f.amount) : ""); }} style={{ fontSize: 17, fontWeight: 600, color: f.amount > 0 ? C.black : C.muted, cursor: "pointer" }}>{f.amount > 0 ? fmt(f.amount) : "$0"}</div>
@@ -121,7 +121,7 @@ export function FijosScreen({
                     setNewFixedName(""); setNewFixedType("manual"); setShowAddFixed(false);
                     showToast("Gasto fijo agregado");
                   }});
-                }} style={{ flex: 1, padding: 13, borderRadius: 12, background: C.green, color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Agregar</button>
+                }} style={{ flex: 1, padding: 13, borderRadius: 12, background: C.lime, color: C.chocolate, border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Agregar</button>
                 <button onClick={() => { setShowAddFixed(false); setNewFixedName(""); }} style={{ flex: 1, padding: 13, borderRadius: 12, background: "#E0DCD4", color: "#666", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
               </div>
             </div>
@@ -167,7 +167,7 @@ export function CatsSubScreen({
                 <>
                   <input value={catEditEmoji} onChange={e => setCatEditEmoji(e.target.value)} placeholder="🏷️" style={{ ...inputStyle, width: 52, textAlign: "center", padding: "8px 6px", fontSize: 20, color: C.black, flex: "none" }} />
                   <input value={catEditName} onChange={e => setCatEditName(e.target.value)} autoFocus style={{ ...inputStyle, flex: 1, padding: "8px 12px", fontSize: 14, color: C.black }} onKeyDown={e => e.key === "Enter" && saveCatEdit(type)} />
-                  <button onClick={() => saveCatEdit(type)} style={{ background: C.green, color: "#fff", border: "none", borderRadius: 8, padding: "8px 14px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>OK</button>
+                  <button onClick={() => saveCatEdit(type)} style={{ background: C.lime, color: C.chocolate, border: "none", borderRadius: 8, padding: "8px 14px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>OK</button>
                   <button onClick={() => { setCatEditId(null); }} style={{ background: "#E0DCD4", color: "#666", border: "none", borderRadius: 8, padding: "8px 10px", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>✕</button>
                 </>
               ) : (
@@ -192,7 +192,7 @@ export function CatsSubScreen({
                     {subEditId === s.id ? (
                       <>
                         <input value={subEditName} onChange={e => setSubEditName(e.target.value)} autoFocus style={{ ...inputStyle, flex: 1, padding: "7px 10px", fontSize: 13, color: C.black }} onKeyDown={e => { if (e.key === "Enter") { saveSubcatEdit(type, c.id, s.id, subEditName); setSubEditId(null); } }} />
-                        <button onClick={() => { saveSubcatEdit(type, c.id, s.id, subEditName); setSubEditId(null); }} style={{ background: C.green, color: "#fff", border: "none", borderRadius: 8, padding: "7px 12px", fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>OK</button>
+                        <button onClick={() => { saveSubcatEdit(type, c.id, s.id, subEditName); setSubEditId(null); }} style={{ background: C.lime, color: C.chocolate, border: "none", borderRadius: 8, padding: "7px 12px", fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>OK</button>
                         <button onClick={() => setSubEditId(null)} style={{ background: "#E0DCD4", color: "#666", border: "none", borderRadius: 8, padding: "7px 9px", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>✕</button>
                       </>
                     ) : (
@@ -206,7 +206,7 @@ export function CatsSubScreen({
                 ))}
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6 }}>
                   <input value={newSubName} onChange={e => setNewSubName(e.target.value)} placeholder="Nueva subcategoría" style={{ ...inputStyle, flex: 1, padding: "7px 10px", fontSize: 13, color: C.black }} onKeyDown={e => { if (e.key === "Enter") { addSubcat(type, c.id, newSubName); setNewSubName(""); } }} />
-                  <button onClick={() => { addSubcat(type, c.id, newSubName); setNewSubName(""); }} style={{ background: C.purple, color: "#fff", border: "none", borderRadius: 8, padding: "7px 13px", fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>Agregar</button>
+                  <button onClick={() => { addSubcat(type, c.id, newSubName); setNewSubName(""); }} style={{ background: C.lime, color: C.chocolate, border: "none", borderRadius: 8, padding: "7px 13px", fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>Agregar</button>
                 </div>
               </div>
             )}
@@ -218,7 +218,7 @@ export function CatsSubScreen({
             <div style={{ ...catRowStyle, background: "#fff", borderRadius: "0 0 14px 14px", borderBottom: "none" }}>
               <input value={newCatEmoji} onChange={e => setNewCatEmoji(e.target.value)} placeholder="🏷️" style={{ ...inputStyle, width: 52, textAlign: "center", padding: "8px 6px", fontSize: 20, color: C.black, flex: "none" }} />
               <input value={newCatName} onChange={e => setNewCatName(e.target.value)} autoFocus placeholder="Nombre" style={{ ...inputStyle, flex: 1, padding: "8px 12px", fontSize: 14, color: C.black }} onKeyDown={e => e.key === "Enter" && addCat(type)} />
-              <button onClick={() => addCat(type)} style={{ background: C.green, color: "#fff", border: "none", borderRadius: 8, padding: "8px 14px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>OK</button>
+              <button onClick={() => addCat(type)} style={{ background: C.lime, color: C.chocolate, border: "none", borderRadius: 8, padding: "8px 14px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>OK</button>
               <button onClick={() => setShowAddCat(null)} style={{ background: "#E0DCD4", color: "#666", border: "none", borderRadius: 8, padding: "8px 10px", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>✕</button>
             </div>
           ) : (

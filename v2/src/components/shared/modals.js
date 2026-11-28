@@ -44,7 +44,7 @@ export function ScanResultsSheet({ scanResults, setScanResults, removeScanItem, 
           </div>
           <div style={{ padding: "16px 20px 32px", display: "flex", gap: 10 }}>
             <button onClick={() => setScanResults(null)} style={{ flex: 1, padding: 16, borderRadius: 14, background: "#E0DCD4", color: "#666", border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
-            <button onClick={confirmScanResults} style={{ flex: 1, padding: 16, borderRadius: 14, background: C.green, color: "#fff", border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Registrar todos</button>
+            <button onClick={confirmScanResults} style={{ flex: 1, padding: 16, borderRadius: 14, background: C.lime, color: C.chocolate, border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Registrar todos</button>
           </div>
         </div>
   );
@@ -61,7 +61,7 @@ export function ConfirmModal({ confirm, setConfirm }) {
             )}
             <div style={{ display: "flex", gap: 10 }}>
               <button onClick={() => setConfirm(null)} style={{ flex: 1, padding: 14, borderRadius: 12, background: "#F0EDE4", color: "#666", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
-              <button onClick={() => { confirm.onConfirm(); setConfirm(null); }} style={{ flex: 1, padding: 14, borderRadius: 12, background: C.purple, color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Confirmar</button>
+              <button onClick={() => { confirm.onConfirm(); setConfirm(null); }} style={{ flex: 1, padding: 14, borderRadius: 12, background: C.lime, color: C.chocolate, border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Confirmar</button>
             </div>
           </div>
         </div>
@@ -155,7 +155,7 @@ export function ManualModal({ manAmt, setManAmt, manDesc, setManDesc, setShowMan
             <div style={{ fontSize: 20, fontWeight: 800, color: C.black, marginBottom: 20 }}>Nuevo gasto</div>
             <input type="number" placeholder="0.00" value={manAmt} onChange={e => setManAmt(e.target.value)} inputMode="decimal" autoFocus style={{ ...inputStyle, color: C.black, fontSize: 28, fontWeight: 800, textAlign: "center", marginBottom: 12, padding: "16px" }} />
             <input type="text" placeholder="Descripción (ej: Almuerzo)" value={manDesc} onChange={e => setManDesc(e.target.value)} style={{ ...inputStyle, color: C.black, marginBottom: 16 }} />
-            <button onClick={() => { if (!manAmt || Number(manAmt) <= 0) return; openCatPicker(Number(manAmt), manDesc || "Gasto"); setShowManual(false); }} style={{ width: "100%", padding: 16, borderRadius: 14, background: C.purple, color: "#fff", border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginBottom: 10 }}>Elegir categoría →</button>
+            <button onClick={() => { if (!manAmt || Number(manAmt) <= 0) return; openCatPicker(Number(manAmt), manDesc || "Gasto"); setShowManual(false); }} style={{ width: "100%", padding: 16, borderRadius: 14, background: C.lime, color: C.chocolate, border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginBottom: 10 }}>Elegir categoría →</button>
             <button onClick={() => setShowManual(false)} style={{ width: "100%", padding: 14, borderRadius: 14, background: "#F0EDE4", color: "#666", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
           </div>
         </div>
@@ -195,7 +195,7 @@ export function NameSetupScreen({ nameSetupValue, setNameSetupValue, setShowName
           <button
             onClick={() => { if (nameSetupValue.trim()) { setData(p => ({ ...p, userName: nameSetupValue.trim() })); setShowNameSetup(false); } }}
             disabled={!nameSetupValue.trim()}
-            style={{ width: "100%", maxWidth: 320, padding: 16, borderRadius: 16, background: nameSetupValue.trim() ? C.purple : "#D4D0C8", color: "#fff", border: "none", fontSize: 16, fontWeight: 700, cursor: nameSetupValue.trim() ? "pointer" : "default", fontFamily: "inherit" }}
+            style={{ width: "100%", maxWidth: 320, padding: 16, borderRadius: 16, background: nameSetupValue.trim() ? C.lime : "#D4D0C8", color: C.chocolate, border: "none", fontSize: 16, fontWeight: 700, cursor: nameSetupValue.trim() ? "pointer" : "default", fontFamily: "inherit" }}
           >
             Continuar →
           </button>
@@ -258,7 +258,7 @@ export function CatPickerModal({ setShowCatPicker, pendingExpAmt, pendingExpDesc
             <div style={{ marginBottom: 22 }}>
               <PaymentMethodPicker value={pendingExpPm} onChange={elegirPm} />
             </div>
-            <button onClick={() => registerExpense(pendingExpAmt, pendingExpDesc, pendingExpCat, pendingExpDate, pendingExpSub)} disabled={!pendingExpCat} style={{ width: "100%", padding: 16, borderRadius: 14, background: pendingExpCat ? C.purple : "#D4D0C8", color: "#fff", border: "none", fontSize: 16, fontWeight: 700, cursor: pendingExpCat ? "pointer" : "default", fontFamily: "inherit", marginBottom: 10, transition: "background 0.2s" }}>Confirmar gasto</button>
+            <button onClick={() => registerExpense(pendingExpAmt, pendingExpDesc, pendingExpCat, pendingExpDate, pendingExpSub)} disabled={!pendingExpCat} style={{ width: "100%", padding: 16, borderRadius: 14, background: pendingExpCat ? C.lime : "#D4D0C8", color: C.chocolate, border: "none", fontSize: 16, fontWeight: 700, cursor: pendingExpCat ? "pointer" : "default", fontFamily: "inherit", marginBottom: 10, transition: "background 0.2s" }}>Confirmar gasto</button>
             <button onClick={() => registerExpense(pendingExpAmt, pendingExpDesc, null, pendingExpDate, null)} style={{ width: "100%", padding: 14, borderRadius: 14, background: "#F0EDE4", color: "#666", border: "none", fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Sin categoría</button>
           </div>
         </div>
