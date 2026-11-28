@@ -1137,6 +1137,7 @@ export default function App() {
           saveExpenseEdit={saveExpenseEdit} deleteExpense={deleteExpense}
           setSelectedCatDetail={setSelectedCatDetail} setShowNotifPanel={setShowNotifPanel} setSubScreen={setSubScreen}
           fileInputRef={fileInputRef} cameraInputRef={cameraInputRef} handleScanImage={handleScanImage}
+          onVerCierre={(offset) => { setMonthTab(offset); setMiMesSubTab("analisis"); setTab("month"); }}
         />
       )}
       {tab === "month" && (

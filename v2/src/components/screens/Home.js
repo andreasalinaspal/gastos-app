@@ -13,6 +13,7 @@ import { InboxBanner } from "../shared/InboxSheet";
 import { agendaDePagos, parseFecha, proximaFechaDePago } from "../../lib/abonos";
 import { renovacionesCercanas } from "../../lib/suscripciones";
 import { mesQueViene } from "../../lib/proyeccion";
+import { resumenDeCierre } from "../../lib/cierre";
 import { useState } from "react";
 import { Segmentado } from "../shared/Segmentado";
 
@@ -31,10 +32,11 @@ export default function Home({
   editExpDate, setEditExpDate, editExpCat, setEditExpCat, editExpSub, setEditExpSub, editExpPm, setEditExpPm,
   saveExpenseEdit, deleteExpense,
   setSelectedCatDetail, setShowNotifPanel, setSubScreen,
-  fileInputRef, cameraInputRef, handleScanImage,
+  fileInputRef, cameraInputRef, handleScanImage, onVerCierre,
 }) {
   const data = useStore(s => s.data);
   const setTab = useStore(s => s.setTab);
+  const setData = useStore(s => s.setData);
     const monthExps = data.expenses.filter(e => e.month === curMonth);
     // F89: el gráfico de arriba se puede ver de HOY o del MES. Los dos con el
     // mismo criterio de caja que Mi Mes: lo comprado con tarjeta no cuenta hasta
@@ -177,6 +179,37 @@ export default function Home({
                   </div>
                 ))}
                 <div style={{ fontSize: 12, color: "rgba(43,10,15,0.8)", marginTop: 6 }}>¿La sigues usando? Toca para cancelarla a tiempo ›</div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* F109: cómo te fue el mes que acaba de cerrar. Se ofrece los primeros días
+            del mes y se descarta una vez. */}
+        {(() => {
+          const c = resumenDeCierre(data, new Date());
+          if (!c) return null;
+          const mesNombre = c.label.split(" ")[0].toLowerCase();
+          const m = c.mes;
+          return (
+            <div style={{ padding: "14px 20px 0" }}>
+              <div style={{ background: C.lime, borderRadius: 16, padding: "14px 16px", color: C.chocolate, position: "relative" }}>
+                <button onClick={() => setData(p => ({ ...p, cierreVisto: c.label }))} aria-label="Cerrar" style={{ position: "absolute", top: 8, right: 8, width: 30, height: 30, borderRadius: "50%", border: "none", background: "rgba(43,10,15,0.1)", color: C.chocolate, fontSize: 16, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" }}>×</button>
+                <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(43,10,15,0.75)", letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 6, paddingRight: 30 }}>Así te fue en {mesNombre}</div>
+                <div style={{ fontFamily: FONT_TITLE, fontSize: 22, fontWeight: 900, letterSpacing: -0.5, lineHeight: 1.2 }}>
+                  {m.pct === null ? "Gastaste " + fmt(m.gastos) : m.ahorro >= 0 ? "Ahorraste " + m.pct + "% (" + fmt(m.ahorro) + ")" : "Gastaste " + fmt(-m.ahorro) + " más de lo que entró"}
+                </div>
+                {c.meta && (
+                  <div style={{ fontSize: 13, fontWeight: 700, marginTop: 6 }}>
+                    {c.meta.cumple ? "✅ Cumpliste tu meta de " + c.meta.metaPct + "%" : "Te faltaron " + fmt(c.meta.falta) + " para tu meta de " + c.meta.metaPct + "%"}
+                  </div>
+                )}
+                {c.comparacion && (
+                  <div style={{ fontSize: 13, marginTop: 4 }}>
+                    {c.comparacion.nombre} {c.comparacion.sube ? "subió " : "bajó "}<strong>{c.comparacion.pct}%</strong> frente al mes anterior
+                  </div>
+                )}
+                <button onClick={() => onVerCierre && onVerCierre(-1)} style={{ marginTop: 10, border: "none", background: C.chocolate, color: C.lime, borderRadius: 14, padding: "8px 14px", fontFamily: "inherit", fontSize: 12.5, fontWeight: 800, cursor: "pointer" }}>Ver el análisis de {mesNombre} ›</button>
               </div>
             </div>
           );
