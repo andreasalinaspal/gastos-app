@@ -59,13 +59,13 @@ export function StatementBanner({ card, expenses, statements, now, onOpen, compa
   return (
     <div
       onClick={() => onOpen(prompt)}
-      style={{ background: C.purpleSoft, border: "1.5px solid " + C.purple + "40", borderRadius: 14, padding: compact ? "10px 12px" : "12px 14px", marginTop: 10, display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}
+      style={{ background: "rgba(255,255,255,0.55)", border: "none", borderRadius: 14, padding: compact ? "10px 12px" : "12px 14px", marginTop: 10, display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}
     >
       <div style={{ fontSize: 20, flexShrink: 0 }}>🧾</div>
       <div style={{ flex: 1, fontSize: 12.5, color: "#4A3FA0", lineHeight: 1.45 }}>
         Cerró tu ciclo del <strong>{fmtDay(prompt.cycle.end)}</strong> ¿Cuánto te cobró el banco?
       </div>
-      <div style={{ fontSize: 12, fontWeight: 800, color: C.purple, whiteSpace: "nowrap" }}>Registrar ›</div>
+      <div style={{ fontSize: 12, fontWeight: 800, color: C.chocolate, whiteSpace: "nowrap" }}>Registrar ›</div>
     </div>
   );
 }

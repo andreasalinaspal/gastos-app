@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { C, FONT_TITLE, cardStyle } from "../../theme";
+import { C, FONT_TITLE, cardStyle as cardStyleBlanca } from "../../theme";
+import { Segmentado } from "../shared/Segmentado";
+
+// Las tarjetas de contenido van translúcidas sobre el lavanda (ver DISENO.md).
+const cardStyle = { ...cardStyleBlanca, background: "rgba(255,255,255,0.32)", boxShadow: "none" };
 import { subStyle } from "../shared/subnav";
 import { getCycleFor, getSharedUsage, getLineUsage, getBalanceBreakdown, getNextPayment, getCardPayments, cardCurrencies, curOf, buildStatementEntry } from "../../lib/cycles";
 import { tasaVigente, textoTasa } from "../../lib/fx";
@@ -41,7 +45,7 @@ export function CardCycleScreen({ card, subScreen, setSubScreen, fmt, showToast,
   const allPayments = cardPayments ?? data.cardPayments ?? [];
   const catBudgets = budgets ?? data.budgets;
   const cycle = getCycleFor(card, now ? new Date(now) : new Date());
-  const accent = card.color || C.purple;
+  const accent = C.chocolate; // F113: el detalle usa la paleta de Qori, no el color suelto de cada tarjeta
   const curs = cardCurrencies(card);
   const activeCur = curs.includes(cur) ? cur : "PEN";
   const fmtCur = (n) => (activeCur === "USD" ? fmtWith(n, "USD") : fmt(n));
@@ -124,20 +128,14 @@ export function CardCycleScreen({ card, subScreen, setSubScreen, fmt, showToast,
         <button onClick={() => { setSubScreen(null); setShowRule30(false); }} style={{ width: 38, height: 38, borderRadius: "50%", background: "#fff", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 6px rgba(0,0,0,0.1)", fontSize: 22, color: C.black, flexShrink: 0 }}>‹</button>
         <div>
           <div style={{ fontSize: 26, fontWeight: 900, color: C.black, fontStyle: "italic", fontFamily: FONT_TITLE, lineHeight: 1.1 }}>{card.name}</div>
-          <div style={{ fontSize: 13, fontWeight: 700, color: accent, marginTop: 2 }}>{fmtDay(cycle.start)} – {fmtDay(cycle.end)}</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: C.muted, marginTop: 2 }}>{fmtDay(cycle.start)} – {fmtDay(cycle.end)}</div>
         </div>
       </div>
 
       {/* Selector de moneda (F10): solo si la tarjeta maneja las dos monedas.
           Cambia TODO el contenido de la pantalla; nunca mezcla los números. */}
       {curs.length > 1 && (
-        <div style={{ display: "flex", background: "#E8E4DA", borderRadius: 12, padding: 4, margin: "0 16px 10px" }}>
-          {curs.map(c => (
-            <button key={c} onClick={() => setCur(c)} style={{ flex: 1, padding: "9px 0", borderRadius: 9, border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: activeCur === c ? 800 : 500, color: activeCur === c ? C.black : C.muted, background: activeCur === c ? "#fff" : "transparent", boxShadow: activeCur === c ? "0 1px 4px rgba(0,0,0,0.08)" : "none", transition: "all 0.2s" }}>
-              {CUR_SYMBOL[c]} {CUR_LABEL[c]}
-            </button>
-          ))}
-        </div>
+        <Segmentado opciones={curs.map(c => ({ id: c, label: CUR_SYMBOL[c] + " " + CUR_LABEL[c] }))} valor={activeCur} onChange={setCur} style={{ margin: "0 16px 10px" }} />
       )}
 
       {/* Slot extra (F3): banner/panel del simulador; null para tarjetas reales */}
@@ -149,7 +147,7 @@ export function CardCycleScreen({ card, subScreen, setSubScreen, fmt, showToast,
           <div style={{ fontSize: 13, fontWeight: 700, color: C.black }}>Día <span style={{ fontFamily: FONT_TITLE, fontSize: 16, fontWeight: 900 }}>{cycle.dayOfCycle}</span> de {cycle.totalDays}</div>
           <div style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{cyclePct}% del ciclo</div>
         </div>
-        <div style={{ height: 8, background: "#F0EDE4", borderRadius: 99, overflow: "hidden" }}>
+        <div style={{ height: 8, background: "rgba(43,10,15,0.15)", borderRadius: 99, overflow: "hidden" }}>
           <div style={{ height: "100%", width: `${Math.min(cyclePct, 100)}%`, background: accent, borderRadius: 99, transition: "width 0.4s ease" }} />
         </div>
         <div style={{ fontSize: 12, color: C.muted, marginTop: 8 }}>Corte: {fmtDay(cycle.end)} · Pago: {fmtDay(cycle.paymentDate)}</div>
@@ -283,12 +281,12 @@ export function CardCycleScreen({ card, subScreen, setSubScreen, fmt, showToast,
           <button onClick={() => {
             const entry = buildStatementEntry(card, allExps, data.cardStatements, now ? new Date(now) : new Date());
             if (entry) setStmt(entry);
-          }} style={{ background: "#fff", color: C.purple, border: "1.5px solid " + C.purple + "55", borderRadius: 10, padding: "9px 14px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>🧾 Lo que debo</button>
+          }} style={{ background: "#FBF3E8", color: C.chocolate, border: "none", borderRadius: 10, padding: "9px 14px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>🧾 Lo que debo</button>
           <div style={{ flex: 1 }} />
           {hayDeuda ? (
-            <button onClick={() => setPagando(true)} style={{ background: accent, color: "#fff", border: "none", borderRadius: 10, padding: "9px 16px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>Pagar tarjeta</button>
+            <button onClick={() => setPagando(true)} style={{ background: C.lime, color: C.chocolate, border: "none", borderRadius: 10, padding: "9px 16px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>Pagar tarjeta</button>
           ) : (
-            <button disabled style={{ background: "#F0EDE4", color: C.muted, border: "none", borderRadius: 10, padding: "9px 16px", fontWeight: 700, fontSize: 13, cursor: "default", fontFamily: "inherit" }}>Sin deuda 🎉</button>
+            <button disabled style={{ background: "rgba(43,10,15,0.1)", color: C.muted, border: "none", borderRadius: 10, padding: "9px 16px", fontWeight: 700, fontSize: 13, cursor: "default", fontFamily: "inherit" }}>Sin deuda 🎉</button>
           )}
         </div>
       )}
@@ -332,15 +330,15 @@ export function CardCycleScreen({ card, subScreen, setSubScreen, fmt, showToast,
       )}
 
       {/* Gasto acumulado del ciclo vs presupuesto del ciclo */}
-      <div style={{ background: accent, borderRadius: 16, margin: "0 16px 12px", padding: "18px 18px" }}>
-        <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(255,255,255,0.7)", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>Gasto del ciclo{curs.length > 1 ? " en " + CUR_LABEL[activeCur] : ""}</div>
-        <div style={{ fontFamily: FONT_TITLE, fontSize: 34, fontWeight: 900, color: "#fff", letterSpacing: -0.5 }}>
+      <div style={{ background: C.chocolate, borderRadius: 16, margin: "0 16px 12px", padding: "18px 18px" }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(251,243,232,0.7)", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>Gasto del ciclo{curs.length > 1 ? " en " + CUR_LABEL[activeCur] : ""}</div>
+        <div style={{ fontFamily: FONT_TITLE, fontSize: 34, fontWeight: 900, color: C.lime, letterSpacing: -0.5 }}>
           {fmtCur(cycleSpend)}{budget > 0 && <span style={{ fontSize: 17, fontWeight: 600, opacity: 0.65 }}> / {fmtCur(budget)}</span>}
         </div>
         {budget > 0 ? (
           <>
-            <div style={{ height: 7, background: "rgba(255,255,255,0.25)", borderRadius: 99, overflow: "hidden", marginTop: 10 }}>
-              <div style={{ height: "100%", width: `${Math.min(budgetPct, 100)}%`, background: "#fff", borderRadius: 99, transition: "width 0.4s ease" }} />
+            <div style={{ height: 7, background: "rgba(251,243,232,0.2)", borderRadius: 99, overflow: "hidden", marginTop: 10 }}>
+              <div style={{ height: "100%", width: `${Math.min(budgetPct, 100)}%`, background: C.lime, borderRadius: 99, transition: "width 0.4s ease" }} />
             </div>
             {/* Línea de ritmo */}
             <div style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 10, background: "rgba(255,255,255,0.92)", borderRadius: 20, padding: "5px 12px" }}>
@@ -350,7 +348,7 @@ export function CardCycleScreen({ card, subScreen, setSubScreen, fmt, showToast,
             </div>
           </>
         ) : (
-          <div style={{ fontSize: 12, color: "rgba(255,255,255,0.75)", marginTop: 8, lineHeight: 1.5 }}>Define un presupuesto por ciclo en Config → Medios de pago</div>
+          <div style={{ fontSize: 12, color: "rgba(251,243,232,0.75)", marginTop: 8, lineHeight: 1.5 }}>Define un presupuesto por ciclo en Config → Medios de pago</div>
         )}
       </div>
 
@@ -379,8 +377,8 @@ export function CardCycleScreen({ card, subScreen, setSubScreen, fmt, showToast,
                 <div style={{ flex: 1, fontSize: 14, fontWeight: 600, color: C.black }}>{cat.name}</div>
                 <div style={{ fontFamily: FONT_TITLE, fontSize: 15, fontWeight: 900, color: C.black }}>{fmtCur(cat.amount)}</div>
               </div>
-              <div style={{ height: 6, background: "#F0EDE4", borderRadius: 3, overflow: "hidden" }}>
-                <div style={{ height: "100%", width: `${pct}%`, background: i === 0 ? accent : C.orange, borderRadius: 3, transition: "width 0.4s ease" }} />
+              <div style={{ height: 6, background: "rgba(43,10,15,0.15)", borderRadius: 3, overflow: "hidden" }}>
+                <div style={{ height: "100%", width: `${pct}%`, background: i === 0 ? C.chocolate : C.lime, borderRadius: 3, transition: "width 0.4s ease" }} />
               </div>
               <div style={{ fontSize: 11.5, fontWeight: 700, color: C.muted, marginTop: 8 }}>
                 {cat.expenses.length === 1 ? "Ver el gasto ›" : `Ver los ${cat.expenses.length} gastos ›`}
@@ -480,7 +478,7 @@ export function CardCycleScreen({ card, subScreen, setSubScreen, fmt, showToast,
             <div style={{ fontSize: 14, color: C.black, lineHeight: 1.65, marginBottom: 20 }}>
               ¿Un mes te pasaste? No es grave: amortiza antes de la fecha de corte para que el banco reporte un saldo más bajo. Pagos chicos durante el mes también ayudan un montón.
             </div>
-            <button onClick={() => setShowRule30(false)} style={{ width: "100%", padding: 15, borderRadius: 14, background: accent, color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Entendido</button>
+            <button onClick={() => setShowRule30(false)} style={{ width: "100%", padding: 15, borderRadius: 14, background: C.lime, color: C.chocolate, border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Entendido</button>
           </div>
         </div>
       )}
