@@ -8,6 +8,7 @@ import { parseEtiqueta } from "../../lib/mesNuevo";
 import { toDateInput, diasEnMes, fechaDelDiaEnMes } from "../../lib/dates";
 import { TraerFijosButton } from "../shared/MesNuevoSheet";
 import { MonedaIngreso } from "../shared/MonedaIngreso";
+import { EditarIngresoSheet } from "../shared/EditarIngresoSheet";
 
 // El selector se acota al mes de esa fila: un ingreso de septiembre entra en
 // septiembre. Si ya tenía día pero no fecha (registros viejos), se propone ese
@@ -60,7 +61,7 @@ const notaCambio = (i) => {
 };
 
 export default function Ingresos({
-  fmt, curMonth, traerFijosDe, onTraerFijos,
+  fmt, curMonth, showToast, traerFijosDe, onTraerFijos,
   editIncomeId, setEditIncomeId, editIncomeAmt, setEditIncomeAmt, saveIncomeAmt,
   editFixedIncomeName, setEditFixedIncomeName, editFixedIncomeNameVal, setEditFixedIncomeNameVal, saveFixedIncomeName,
   showAddFixedIncome, setShowAddFixedIncome, newFixedIncomeName, setNewFixedIncomeName, addFixedIncome, deleteFixedIncome,
@@ -74,6 +75,8 @@ export default function Ingresos({
   editExtraCategory, setEditExtraCategory, saveExtraEdit,
 }) {
   const data = useStore(s => s.data);
+  // La edición abre una hoja desde abajo: { tipo: "fijo" | "extra", id }.
+  const [editando, setEditando] = useState(null);
   // F83: los extras de meses anteriores también se pueden ver y corregir (fecha,
   // monto, categoría). Antes la lista solo mostraba el mes actual y los de abril a
   // octubre, que quedaron con una fecha provisoria, no tenían por dónde editarse.
@@ -147,31 +150,16 @@ export default function Ingresos({
             <div key={i.id} style={{ ...cardStyle, padding: "16px", marginBottom: 10 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <div style={{ flex: 1 }}>
-                  {editFixedIncomeName === i.id ? (
-                    <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                      <input type="text" value={editFixedIncomeNameVal} onChange={e => setEditFixedIncomeNameVal(e.target.value)} autoFocus style={{ ...inputStyle, padding: "6px 10px", fontSize: 14, color: C.black, flex: 1 }} />
-                      <button onClick={() => saveFixedIncomeName(i.id)} style={{ background: C.lime, color: C.chocolate, border: "none", borderRadius: 8, padding: "6px 12px", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>OK</button>
-                    </div>
-                  ) : (
-                    <div onClick={() => { setEditFixedIncomeName(i.id); setEditFixedIncomeNameVal(i.name); }} style={{ cursor: "pointer" }}>
-                      <div style={{ fontSize: 15, fontWeight: 500, color: C.black }}>{i.name}</div>
-                      <div style={{ fontSize: 12, color: C.muted }}>Mensual fijo · toca para editar</div>
-                    </div>
-                  )}
-                  {/* F14: el día en que entra, con el mismo patrón de edición en línea */}
-                  {editIncomeDayId === i.id ? (
-                    <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 8 }}>
-                      <input type="date" value={editIncomeDayVal} onChange={e => setEditIncomeDayVal(e.target.value)} autoFocus {...(rangoDelMes(curMonth) ? { min: rangoDelMes(curMonth).min, max: rangoDelMes(curMonth).max } : {})} style={{ ...inputStyle, padding: "6px 10px", fontSize: 14, color: C.black, width: "auto", flex: 1, minWidth: 0 }} />
-                      <button onClick={() => saveIncomeDay(i.id)} style={{ background: C.lime, color: C.chocolate, border: "none", borderRadius: 8, padding: "6px 12px", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>OK</button>
-                      <button onClick={() => { setEditIncomeDayId(null); setEditIncomeDayVal(""); }} style={{ background: "none", border: "none", color: C.muted, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
-                    </div>
-                  ) : (
-                    <div onClick={() => { setEditIncomeDayId(i.id); setEditIncomeDayVal(valorInicialFecha(i, curMonth)); }} style={{ cursor: "pointer", marginTop: 6, display: "inline-flex", alignItems: "center", gap: 6, background: diaDeIngreso(i) !== null ? "#E8F5EE" : "#F2F0EA", borderRadius: 20, padding: "3px 10px" }}>
-                      <span style={{ fontSize: 12, fontWeight: 600, color: diaDeIngreso(i) !== null ? C.green : C.muted }}>
-                        {etiquetaFecha(i, curMonth)}
-                      </span>
-                    </div>
-                  )}
+                  <div onClick={() => setEditando({ tipo: "fijo", id: i.id })} style={{ cursor: "pointer" }}>
+                    <div style={{ fontSize: 15, fontWeight: 500, color: C.black }}>{i.name}</div>
+                    <div style={{ fontSize: 12, color: C.muted }}>Mensual fijo · toca para editar</div>
+                  </div>
+                  {/* F14: el día en que entra */}
+                  <div onClick={() => setEditando({ tipo: "fijo", id: i.id })} style={{ cursor: "pointer", marginTop: 6, display: "inline-flex", alignItems: "center", gap: 6, background: diaDeIngreso(i) !== null ? "#E8F5EE" : "#F2F0EA", borderRadius: 20, padding: "3px 10px" }}>
+                    <span style={{ fontSize: 12, fontWeight: 600, color: diaDeIngreso(i) !== null ? C.green : C.muted }}>
+                      {etiquetaFecha(i, curMonth)}
+                    </span>
+                  </div>
                   {/* F24: si entra en dólares, se dice a cuánto lo cambió (o que no) */}
                   {curOfIngreso(i) === "USD" && (
                     <div style={{ display: "inline-flex", alignItems: "center", marginTop: 6, marginLeft: 6, background: tasaDeIngreso(i) ? "#E8F5EE" : "#F2F0EA", borderRadius: 20, padding: "3px 10px" }}>
@@ -186,14 +174,7 @@ export default function Ingresos({
                   )}
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: 10 }}>
-                  {editIncomeId === i.id ? (
-                    <>
-                      <input type="number" value={editIncomeAmt} onChange={e => setEditIncomeAmt(e.target.value)} inputMode="decimal" autoFocus style={{ ...inputStyle, width: 90, padding: "6px 10px", fontSize: 14, color: C.black }} />
-                      <button onClick={() => saveIncomeAmt(i.id)} style={{ background: C.lime, color: C.chocolate, border: "none", borderRadius: 8, padding: "6px 12px", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>OK</button>
-                    </>
-                  ) : (
-                    <button onClick={() => { setEditIncomeId(i.id); setEditIncomeAmt(i.amount > 0 ? String(i.amount) : ""); }} style={{ background: "rgba(43,10,15,0.1)", border: "none", borderRadius: 10, padding: "8px 14px", fontSize: 14, fontWeight: 800, color: C.chocolate, cursor: "pointer", fontFamily: FONT_TITLE }}>{i.amount > 0 ? fmtIngreso(i, fmt) : "Agregar >"}</button>
-                  )}
+                  <button onClick={() => setEditando({ tipo: "fijo", id: i.id })} style={{ background: "rgba(43,10,15,0.1)", border: "none", borderRadius: 10, padding: "8px 14px", fontSize: 14, fontWeight: 800, color: C.chocolate, cursor: "pointer", fontFamily: FONT_TITLE }}>{i.amount > 0 ? fmtIngreso(i, fmt) : "Agregar >"}</button>
                   <button onClick={() => deleteFixedIncome(i.id)} style={{ background: "rgba(43,10,15,0.1)", border: "none", borderRadius: 8, padding: 8, cursor: "pointer", display: "flex" }}><TrashIcon size={16} color="#fff" /></button>
                 </div>
               </div>
@@ -231,32 +212,10 @@ export default function Ingresos({
           )}
           {data.incomeExtra.filter(i => i.month === mesVisto).map(i => (
             <div key={i.id} style={{ ...cardStyle, padding: "14px 16px", marginBottom: 10 }}>
-              {editExtraId === i.id ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  <input type="text" value={editExtraName} onChange={e => setEditExtraName(e.target.value)} placeholder="Nombre" style={{ ...inputStyle, padding: "8px 12px", fontSize: 14, color: C.black }} />
-                  <input type="number" value={editExtraAmt} onChange={e => setEditExtraAmt(e.target.value)} inputMode="decimal" placeholder="Monto" style={{ ...inputStyle, padding: "8px 12px", fontSize: 14, color: C.black }} />
-                  {/* F58: la fecha en que entró. Vacía = se queda como está. */}
-                  <div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 6 }}>Fecha en que entra</div>
-                    <input type="date" value={editExtraDate} onChange={e => setEditExtraDate(e.target.value)} style={{ ...inputStyle, padding: "8px 12px", fontSize: 14, color: C.black }} />
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 6 }}>Categoría</div>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                      {(data.categories?.ingresos || []).map(cat => { const cur = editExtraCategory !== undefined ? editExtraCategory : i.category; const sel = cur?.id === cat.id; return (
-                        <button key={cat.id} onClick={() => setEditExtraCategory(sel ? null : cat)} style={{ padding: "5px 10px", borderRadius: 20, border: `2px solid ${sel ? C.green : "#D4D0C8"}`, background: sel ? "#E8F5EE" : "#fff", color: sel ? C.green : C.muted, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{cat.emoji} {cat.name}</button>
-                      );})}
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <button onClick={() => saveExtraEdit(i.id)} style={{ flex: 1, padding: 10, borderRadius: 10, background: C.lime, color: C.chocolate, border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Guardar</button>
-                    <button onClick={() => { setEditExtraId(null); setEditExtraName(""); setEditExtraAmt(""); setEditExtraCategory(undefined); setEditExtraDate(""); }} style={{ flex: 1, padding: 10, borderRadius: 10, background: "#E0DCD4", color: "#666", border: "none", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
-                  </div>
-                </div>
-              ) : (
+              {(
                 <div style={{ display: "flex", alignItems: "center" }}>
                   <div style={{ width: 38, height: 38, borderRadius: 10, background: "#E8F5EE", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, marginRight: 14, flexShrink: 0 }}>{i.category?.emoji || i.name.charAt(0).toUpperCase()}</div>
-                  <div style={{ flex: 1, cursor: "pointer" }} onClick={() => { setEditExtraId(i.id); setEditExtraName(i.name); setEditExtraAmt(String(i.amount)); setEditExtraCategory(undefined); setEditExtraDate(i.date ? toDateInput(new Date(i.date)) : ""); }}>
+                  <div style={{ flex: 1, cursor: "pointer" }} onClick={() => setEditando({ tipo: "extra", id: i.id })}>
                     <div style={{ fontSize: 15, fontWeight: 500, color: C.black }}>{i.name}</div>
                     <div style={{ fontSize: 12, color: C.muted, display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
                       {i.category ? <span style={{ background: "#E8F5EE", color: C.green, borderRadius: 20, padding: "1px 8px", fontSize: 11, fontWeight: 600 }}>{i.category.emoji} {i.category.name}</span> : <span>Toca para editar</span>}
@@ -274,6 +233,22 @@ export default function Ingresos({
           ))}
           {data.incomeExtra.filter(i => i.month === mesVisto).length === 0 && !showAddExtra && <div style={{ ...cardStyle, textAlign: "center", color: C.muted, fontSize: 13, padding: 20 }}>Sin ingresos extra</div>}
         </div>
+        {editando && (() => {
+          const lista = editando.tipo === "fijo" ? data.incomeFixed : data.incomeExtra;
+          const ing = lista.find(x => x.id === editando.id);
+          return ing ? (
+            <EditarIngresoSheet
+              key={editando.tipo + editando.id}
+              ingreso={ing}
+              tipo={editando.tipo}
+              fechaInicial={editando.tipo === "fijo" ? valorInicialFecha(ing, curMonth) : (ing.date ? toDateInput(new Date(ing.date)) : "")}
+              rango={rangoDelMes(curMonth)}
+              curMonth={curMonth}
+              showToast={showToast}
+              onClose={() => setEditando(null)}
+            />
+          ) : null;
+        })()}
       </div>
     );
 }

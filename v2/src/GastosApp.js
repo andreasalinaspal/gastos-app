@@ -1156,7 +1156,7 @@ export default function App() {
       )}
       {tab === "income" && (
         <Ingresos
-          fmt={fmt} curMonth={curMonth}
+          fmt={fmt} curMonth={curMonth} showToast={showToast}
           editIncomeId={editIncomeId} setEditIncomeId={setEditIncomeId} editIncomeAmt={editIncomeAmt} setEditIncomeAmt={setEditIncomeAmt} saveIncomeAmt={saveIncomeAmt}
           editFixedIncomeName={editFixedIncomeName} setEditFixedIncomeName={setEditFixedIncomeName} editFixedIncomeNameVal={editFixedIncomeNameVal} setEditFixedIncomeNameVal={setEditFixedIncomeNameVal} saveFixedIncomeName={saveFixedIncomeName}
           showAddFixedIncome={showAddFixedIncome} setShowAddFixedIncome={setShowAddFixedIncome} newFixedIncomeName={newFixedIncomeName} setNewFixedIncomeName={setNewFixedIncomeName} addFixedIncome={addFixedIncome} deleteFixedIncome={deleteFixedIncome}
