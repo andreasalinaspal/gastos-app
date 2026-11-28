@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { C, FONT_TITLE, cardStyle } from "../../theme";
 import { subStyle } from "../shared/subnav";
 import { getCycleFor, getSharedUsage, getLineUsage, getBalanceBreakdown, getNextPayment, getCardPayments, cardCurrencies, curOf, buildStatementEntry } from "../../lib/cycles";
@@ -278,7 +279,7 @@ export function CardCycleScreen({ card, subScreen, setSubScreen, fmt, showToast,
 
       {/* Acciones de la tarjeta (F19): viven acá, no en la lista de Medios de pago. */}
       {esReal && (
-        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 16px 12px", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "16px 16px 12px", flexWrap: "wrap" }}>
           <button onClick={() => {
             const entry = buildStatementEntry(card, allExps, data.cardStatements, now ? new Date(now) : new Date());
             if (entry) setStmt(entry);
@@ -372,7 +373,7 @@ export function CardCycleScreen({ card, subScreen, setSubScreen, fmt, showToast,
         {catMap.map((cat, i) => {
           const pct = Math.round((cat.amount / maxCat) * 100);
           return (
-            <div key={cat.name} style={{ ...cardStyle, padding: "12px 16px", marginBottom: 8, cursor: "pointer" }} onClick={() => setCatAbierta(catAbierta === cat.name ? null : cat.name)}>
+            <div key={cat.name} style={{ ...cardStyle, padding: "12px 16px", marginBottom: 8, cursor: "pointer" }} onClick={() => setCatAbierta(cat.name)}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
                 <div style={{ fontSize: 20 }}>{cat.emoji}</div>
                 <div style={{ flex: 1, fontSize: 14, fontWeight: 600, color: C.black }}>{cat.name}</div>
@@ -382,25 +383,51 @@ export function CardCycleScreen({ card, subScreen, setSubScreen, fmt, showToast,
                 <div style={{ height: "100%", width: `${pct}%`, background: i === 0 ? accent : C.orange, borderRadius: 3, transition: "width 0.4s ease" }} />
               </div>
               <div style={{ fontSize: 11.5, fontWeight: 700, color: C.muted, marginTop: 8 }}>
-                {catAbierta === cat.name ? "Ocultar detalle ▴" : (cat.expenses.length === 1 ? "Ver el gasto ▾" : `Ver los ${cat.expenses.length} gastos ▾`)}
+                {cat.expenses.length === 1 ? "Ver el gasto ›" : `Ver los ${cat.expenses.length} gastos ›`}
               </div>
-              {catAbierta === cat.name && (
-                <div style={{ marginTop: 8, borderTop: "1px solid #F0EDE4" }}>
-                  {[...cat.expenses].sort((a, b) => new Date(b.date) - new Date(a.date)).map(e => (
-                    <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: "1px solid #F0EDE4" }}>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 13.5, fontWeight: 600, color: C.black }}>{e.description || "Gasto"}</div>
-                        <div style={{ fontSize: 11.5, color: C.muted, marginTop: 1 }}>{fmtDay(new Date(e.date))}{e.subcategory ? " · " + e.subcategory.name : ""}</div>
-                      </div>
-                      <div style={{ fontFamily: FONT_TITLE, fontSize: 13.5, fontWeight: 900, color: C.black, whiteSpace: "nowrap" }}>{fmtCur(e.amount)}</div>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           );
         })}
       </div>
+
+      {/* Detalle de una categoría: vista aparte, porque pueden ser muchos gastos
+          y desplegarlos acá mismo alargaba demasiado la pantalla. Va en un
+          portal: la pantalla de la tarjeta está dentro de un contenedor con
+          transform y un position:fixed ahí adentro no cubriría la pantalla. */}
+      {catAbierta && (() => {
+        const cat = catMap.find(c => c.name === catAbierta);
+        if (!cat) return null;
+        const lista = [...cat.expenses].sort((a, b) => new Date(b.date) - new Date(a.date));
+        return createPortal((
+          <div style={{ position: "fixed", inset: 0, zIndex: 500, background: C.lavender, overflowY: "auto" }}>
+            <div style={{ maxWidth: 430, margin: "0 auto", minHeight: "100%", paddingBottom: 40 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "52px 20px 12px" }}>
+                <button onClick={() => setCatAbierta(null)} aria-label="Volver" style={{ width: 38, height: 38, borderRadius: "50%", background: "#fff", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontFamily: "inherit", color: C.black }}>‹</button>
+                <div>
+                  <div style={{ fontSize: 24, fontWeight: 900, color: C.black, fontStyle: "italic", fontFamily: FONT_TITLE, lineHeight: 1.1 }}>{cat.emoji} {cat.name}</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: C.muted, marginTop: 2 }}>{card.name} · {fmtDay(cycle.start)} – {fmtDay(cycle.end)}</div>
+                </div>
+              </div>
+              <div style={{ margin: "6px 16px 14px", background: C.chocolate, borderRadius: 16, padding: "14px 18px" }}>
+                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.2, textTransform: "uppercase", color: "rgba(251,243,232,0.7)" }}>Total del ciclo</div>
+                <div style={{ fontFamily: FONT_TITLE, fontSize: 28, fontWeight: 900, color: C.lime, marginTop: 2 }}>{fmtCur(cat.amount)}</div>
+                <div style={{ fontSize: 12, color: "rgba(251,243,232,0.7)", marginTop: 2 }}>{lista.length} {lista.length === 1 ? "gasto" : "gastos"}</div>
+              </div>
+              <div style={{ padding: "0 16px" }}>
+                {lista.map(e => (
+                  <div key={e.id} style={{ background: "rgba(255,255,255,0.32)", borderRadius: 14, padding: "12px 16px", marginBottom: 8, display: "flex", alignItems: "center", gap: 10 }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 15, fontWeight: 500, color: C.black }}>{e.description || "Gasto"}</div>
+                      <div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>{fmtDay(new Date(e.date))}{e.subcategory ? " · " + e.subcategory.name : ""}</div>
+                    </div>
+                    <div style={{ fontFamily: FONT_TITLE, fontSize: 15, fontWeight: 900, color: C.black, whiteSpace: "nowrap" }}>{fmtCur(e.amount)}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ), document.body);
+      })()}
 
       {/* Footer: uso de línea → abre sheet educativo de la regla del 30% */}
       <div onClick={() => setShowRule30(true)} style={{ ...cardStyle, margin: "10px 16px", padding: "14px 16px", cursor: "pointer" }}>

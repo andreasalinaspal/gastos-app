@@ -63,7 +63,7 @@ export function StatementBanner({ card, expenses, statements, now, onOpen, compa
     >
       <div style={{ fontSize: 20, flexShrink: 0 }}>🧾</div>
       <div style={{ flex: 1, fontSize: 12.5, color: "#4A3FA0", lineHeight: 1.45 }}>
-        Cerró tu ciclo del <strong>{fmtDay(prompt.cycle.end)}</strong>. ¿Cuánto te cobró el banco?
+        Cerró tu ciclo del <strong>{fmtDay(prompt.cycle.end)}</strong> ¿Cuánto te cobró el banco?
       </div>
       <div style={{ fontSize: 12, fontWeight: 800, color: C.purple, whiteSpace: "nowrap" }}>Registrar ›</div>
     </div>
