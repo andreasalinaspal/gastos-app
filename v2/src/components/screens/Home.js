@@ -151,26 +151,26 @@ export default function Home({
           const sinDato = !proximo && todos.some(i => i.status === "sin-dato");
           return (
             <div style={{ padding: "18px 20px 0" }}>
-              <div onClick={() => setSubScreen("proximos-pagos")} style={{ background: "#fff", borderRadius: 18, padding: "14px 16px", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, boxShadow: "0 4px 18px rgba(0,0,0,0.18)" }}>
+              <div onClick={() => setSubScreen("proximos-pagos")} style={{ background: C.chocolate, borderRadius: 18, padding: "14px 16px", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, boxShadow: "0 4px 18px rgba(0,0,0,0.18)" }}>
                 <div style={{ width: 44, height: 44, borderRadius: 13, background: proximo ? "#FDEDE0" : (sinDato ? "#FDEDE0" : C.purpleSoft), display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, flexShrink: 0 }}>{proximo ? "📅" : (sinDato ? "🧾" : "✅")}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 1.2, textTransform: "uppercase" }}>Próximos pagos</div>
-                  <div style={{ fontFamily: FONT_TITLE, fontSize: 24, fontWeight: 900, color: C.black, letterSpacing: -0.8, lineHeight: 1.2 }}>{fmt(total30)}</div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(251,243,232,0.62)", letterSpacing: 1.2, textTransform: "uppercase" }}>Próximos pagos</div>
+                  <div style={{ fontFamily: FONT_TITLE, fontSize: 24, fontWeight: 900, color: "#FBF3E8", letterSpacing: -0.8, lineHeight: 1.2 }}>{fmt(total30)}</div>
                   {usd30 > 0 && (
-                    <div style={{ fontSize: 12, color: C.muted, fontWeight: 600, marginTop: 1 }}>+ {fmtWith(usd30, "USD")} en dólares</div>
+                    <div style={{ fontSize: 12, color: "rgba(251,243,232,0.62)", fontWeight: 600, marginTop: 1 }}>+ {fmtWith(usd30, "USD")} en dólares</div>
                   )}
                   {/* Primero la tarjeta que toca pagar, con su nombre: es la
                       pregunta real ("¿cuál pago primero?"). El monto va con su
                       propia moneda, que puede no ser la del total de arriba. */}
-                  <div style={{ fontSize: 12, color: proximo || sinDato ? C.orange : C.green, fontWeight: 600, marginTop: 2, lineHeight: 1.4 }}>
+                  <div style={{ fontSize: 12, color: proximo || sinDato ? "#FFA17A" : C.lime, fontWeight: 600, marginTop: 2, lineHeight: 1.4 }}>
                     {proximo
-                      ? <>Paga primero <strong style={{ color: C.black }}>{proximo.card.name}</strong>: {fmtWith(proximo.amount, proximo.currency)}, {plazoLabel(proximo.days)}</>
+                      ? <>Paga primero <strong style={{ color: "#FBF3E8" }}>{proximo.card.name}</strong>: {fmtWith(proximo.amount, proximo.currency)}, {plazoLabel(proximo.days)}</>
                       : sinDato
                         ? "Falta tu estado de cuenta para saber cuánto vence"
                         : "Estás al día con tus tarjetas"}
                   </div>
                 </div>
-                <div style={{ fontSize: 22, color: C.muted, flexShrink: 0 }}>›</div>
+                <div style={{ fontSize: 22, color: "rgba(251,243,232,0.62)", flexShrink: 0 }}>›</div>
               </div>
             </div>
           );
@@ -196,28 +196,28 @@ export default function Home({
                 // porque es la diferencia entre "ojo" y "no pases esta".
                 const critica = alTope(pct);
                 return (
-                  <div key={card.id} onClick={() => setSubScreen("card-" + card.id)} style={{ flex: "0 0 auto", width: 152, scrollSnapAlign: "start", background: "rgba(255,255,255,0.94)", borderRadius: 16, padding: "12px 14px", cursor: "pointer", boxShadow: critica ? "0 0 0 2px " + C.red + ", 0 2px 10px rgba(0,0,0,0.12)" : "0 2px 10px rgba(0,0,0,0.12)" }}>
+                  <div key={card.id} onClick={() => setSubScreen("card-" + card.id)} style={{ flex: "0 0 auto", width: 152, scrollSnapAlign: "start", background: C.chocolate, borderRadius: 16, padding: "12px 14px", cursor: "pointer", boxShadow: critica ? "0 0 0 2px " + "#FF7A7A" + ", 0 2px 10px rgba(0,0,0,0.12)" : "0 2px 10px rgba(0,0,0,0.12)" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                       <div style={{ width: 26, height: 26, borderRadius: 8, background: accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, flexShrink: 0 }}>💳</div>
-                      <div style={{ fontSize: 12.5, fontWeight: 700, color: C.black, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{card.name}</div>
+                      <div style={{ fontSize: 12.5, fontWeight: 700, color: "#FBF3E8", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{card.name}</div>
                     </div>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: critica ? C.red : C.muted, letterSpacing: 0.8, textTransform: "uppercase" }}>{critica ? "Te queda" : "Disponible"}</div>
-                    <div style={{ fontFamily: FONT_TITLE, fontSize: tamDisponible, fontWeight: 900, color: critica ? C.red : C.black, letterSpacing: -0.5, lineHeight: 1.2, whiteSpace: "nowrap" }}>{fmt(available)}</div>
-                    <div style={{ height: 5, background: "#F0EDE4", borderRadius: 99, overflow: "hidden", marginTop: 7 }}>
-                      <div style={{ height: "100%", width: `${Math.min(Math.round(pct), 100)}%`, background: usageColor(pct), borderRadius: 99 }} />
+                    <div style={{ fontSize: 10, fontWeight: 700, color: critica ? "#FF7A7A" : "rgba(251,243,232,0.62)", letterSpacing: 0.8, textTransform: "uppercase" }}>{critica ? "Te queda" : "Disponible"}</div>
+                    <div style={{ fontFamily: FONT_TITLE, fontSize: tamDisponible, fontWeight: 900, color: critica ? "#FF7A7A" : "#FBF3E8", letterSpacing: -0.5, lineHeight: 1.2, whiteSpace: "nowrap" }}>{fmt(available)}</div>
+                    <div style={{ height: 5, background: "rgba(251,243,232,0.18)", borderRadius: 99, overflow: "hidden", marginTop: 7 }}>
+                      <div style={{ height: "100%", width: `${Math.min(Math.round(pct), 100)}%`, background: pct < 30 ? C.lime : usageColor(pct), borderRadius: 99 }} />
                     </div>
-                    <div style={{ fontSize: 10.5, fontWeight: critica ? 800 : 600, color: critica ? C.red : C.muted, marginTop: 5, whiteSpace: "nowrap" }}>{Math.round(pct)}% usado · día {cycle.dayOfCycle}/{cycle.totalDays}</div>
+                    <div style={{ fontSize: 10.5, fontWeight: critica ? 800 : 600, color: critica ? "#FF7A7A" : "rgba(251,243,232,0.62)", marginTop: 5, whiteSpace: "nowrap" }}>{Math.round(pct)}% usado · día {cycle.dayOfCycle}/{cycle.totalDays}</div>
                     {critica && (
-                      <div style={{ fontSize: 10.5, fontWeight: 800, color: C.red, marginTop: 2, lineHeight: 1.3 }}>⚠️ Casi sin línea</div>
+                      <div style={{ fontSize: 10.5, fontWeight: 800, color: "#FF7A7A", marginTop: 2, lineHeight: 1.3 }}>⚠️ Casi sin línea</div>
                     )}
                     {/* Deuda en dólares (F18): no es un cupo aparte — ya está contada
                         arriba dentro del disponible. Se muestra porque se paga aparte
                         y en dólares. */}
                     {uso.tieneUsd && (
-                      <div style={{ marginTop: 7, paddingTop: 6, borderTop: "1px solid #EDE9E0" }}>
-                        <div style={{ fontSize: 9.5, fontWeight: 700, color: C.muted, letterSpacing: 0.6, textTransform: "uppercase" }}>Debes en dólares</div>
-                        <div style={{ fontFamily: FONT_TITLE, fontSize: tamDolares, fontWeight: 900, color: C.black, letterSpacing: -0.3, whiteSpace: "nowrap" }}>{fmtWith(uso.balanceUSD, "USD")}</div>
-                        <div style={{ fontSize: 9.5, color: C.muted, marginTop: 3, lineHeight: 1.35 }}>
+                      <div style={{ marginTop: 7, paddingTop: 6, borderTop: "1px solid rgba(251,243,232,0.18)" }}>
+                        <div style={{ fontSize: 9.5, fontWeight: 700, color: "rgba(251,243,232,0.62)", letterSpacing: 0.6, textTransform: "uppercase" }}>Debes en dólares</div>
+                        <div style={{ fontFamily: FONT_TITLE, fontSize: tamDolares, fontWeight: 900, color: "#FBF3E8", letterSpacing: -0.3, whiteSpace: "nowrap" }}>{fmtWith(uso.balanceUSD, "USD")}</div>
+                        <div style={{ fontSize: 9.5, color: "rgba(251,243,232,0.62)", marginTop: 3, lineHeight: 1.35 }}>
                           {uso.faltaTasa ? "sin tipo de cambio" : "≈" + fmt(uso.usdEnSoles) + " de tu línea"}
                         </div>
                       </div>
