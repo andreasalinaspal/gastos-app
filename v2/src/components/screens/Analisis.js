@@ -4,6 +4,8 @@ import { C, FONT_TITLE } from "../../theme";
 import { DAYS, MONTHS_SHORT } from "../../lib/dates";
 import { tamanoQueCabe } from "../../lib/format";
 import { PmChip } from "../shared/PaymentMethodPicker";
+import { useStore } from "../../state/store";
+import { estadoMeta, mesesQueCumplen, normalizaMeta } from "../../lib/meta";
 import { mesesConDatos, resumenDeMes, resumenDeVarios, categoriasDeConsumo, comparaConMesAnterior, mejorMes } from "../../lib/analisis";
 
 // F95: Balance › Análisis. Ver el diseño aprobado en analisis-preview.html.
@@ -17,6 +19,9 @@ export default function Analisis({ data, offset, fmt }) {
   const [detalle, setDetalle] = useState(null); // categoría abierta en su propia pantalla
   const cw = useRef(null);
   const hist = offset === "hist";
+  const setData = useStore(s => s.setData);
+  const [editMeta, setEditMeta] = useState(false); // la hoja para poner o cambiar la meta
+  const metaPct = normalizaMeta(data.metaAhorroPct);
 
   // Meses a mostrar: el elegido, o todos los que tienen datos (Histórico).
   const conDatos = mesesConDatos(data);
@@ -27,6 +32,9 @@ export default function Analisis({ data, offset, fmt }) {
   const gastos = hist ? cuenta.gastos : unMes.gastos;
   const ahorro = hist ? cuenta.ahorro : unMes.ahorro;
   const pct = hist ? cuenta.pct : unMes.pct;
+  // F108: cómo va frente a la meta. En el Histórico, en cuántos meses la cumplió.
+  const meta = estadoMeta(ingresos, ahorro, metaPct);
+  const cumplidos = hist && metaPct !== null ? mesesQueCumplen(cuenta.meses, metaPct) : null;
 
   // Barras: 6 meses terminando en el actual (o el elegido si es futuro); en el
   // Histórico, todos los meses con datos (hasta 12).
@@ -116,6 +124,39 @@ export default function Analisis({ data, offset, fmt }) {
           </div>
           <b style={{ fontFamily: FONT_TITLE, fontSize: 24, fontWeight: 800, color: ahorro >= 0 ? C.lime : "#FFA17A", flex: "none", marginLeft: 10 }}>{pct === null ? "—" : pct + "%"}</b>
         </div>
+        {/* F108: la meta de ahorro */}
+        <div style={{ ...tarjeta("#FBF3E8", C.chocolate), gridColumn: "1 / 3" }}>
+          {metaPct === null ? (
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+              <div style={{ minWidth: 0 }}>
+                <small style={chica}>Meta de ahorro</small>
+                <div style={{ fontSize: 12, opacity: 0.8, marginTop: 2 }}>Ponte una meta y aquí verás si la cumples.</div>
+              </div>
+              <button onClick={(e) => { e.stopPropagation(); setEditMeta(true); }} style={{ border: "none", background: C.lime, color: C.chocolate, borderRadius: 14, padding: "8px 14px", fontFamily: "inherit", fontSize: 12.5, fontWeight: 800, cursor: "pointer", whiteSpace: "nowrap", flex: "none" }}>Poner meta</button>
+            </div>
+          ) : (
+            <>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                <div style={{ minWidth: 0 }}>
+                  <small style={chica}>Meta de ahorro · {metaPct}%</small>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, marginTop: 3, lineHeight: 1.35 }}>
+                    {hist
+                      ? (cumplidos && cumplidos.total > 0 ? "La cumpliste en " + cumplidos.cumplidos + " de " + cumplidos.total + (cumplidos.total === 1 ? " mes" : " meses") : "Sin ingresos para comparar")
+                      : !meta ? "Sin ingresos este mes para comparar"
+                      : meta.cumple ? "¡La cumpliste! Te pasaste por " + fmt(meta.sobra)
+                      : "Te faltan " + fmt(meta.falta) + " para llegar a " + fmt(meta.metaMonto)}
+                  </div>
+                </div>
+                <button onClick={(e) => { e.stopPropagation(); setEditMeta(true); }} style={{ border: "none", background: "rgba(43,10,15,0.1)", color: C.chocolate, borderRadius: 14, padding: "8px 14px", fontFamily: "inherit", fontSize: 12.5, fontWeight: 800, cursor: "pointer", flex: "none" }}>Cambiar</button>
+              </div>
+              {!hist && meta && (
+                <div style={{ height: 8, borderRadius: 4, background: "rgba(43,10,15,0.12)", marginTop: 10, overflow: "hidden" }}>
+                  <div style={{ height: "100%", borderRadius: 4, width: Math.min(100, Math.max(0, Math.round((ahorro / meta.metaMonto) * 100))) + "%", background: meta.cumple ? C.chocolate : "#FF8A4C", transition: "width 0.4s" }} />
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       <div style={etiqueta}>En qué gastas</div>
@@ -167,6 +208,7 @@ export default function Analisis({ data, offset, fmt }) {
         );
       })}
 
+      {editMeta && <HojaMeta actual={metaPct} onClose={() => setEditMeta(false)} onGuardar={(v) => { setData(p => ({ ...p, metaAhorroPct: v })); setEditMeta(false); }} />}
       {detalle && <DetalleCategoria cat={detalle} hist={hist} data={data} fmt={fmt} onClose={() => setDetalle(null)} />}
     </div>
   );
@@ -206,6 +248,32 @@ function DetalleCategoria({ cat, hist, data, fmt, onClose }) {
             );
           })}
         </div>
+      </div>
+    </div>
+  ), document.body);
+}
+
+// La hoja para poner o cambiar la meta: unos porcentajes a un toque y uno propio.
+function HojaMeta({ actual, onClose, onGuardar }) {
+  const [valor, setValor] = useState(actual !== null ? String(actual) : "");
+  const v = normalizaMeta(valor);
+  return createPortal((
+    <div style={{ position: "fixed", inset: 0, zIndex: 480 }} onClick={onClose}>
+      <div style={{ position: "absolute", inset: 0, background: "rgba(43,10,15,0.45)" }} />
+      <div onClick={e => e.stopPropagation()} style={{ position: "absolute", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 430, background: "#FBF3E8", borderRadius: "24px 24px 0 0", padding: "20px 20px 28px" }}>
+        <div style={{ fontFamily: FONT_TITLE, fontSize: 18, fontWeight: 800, color: C.chocolate }}>Tu meta de ahorro</div>
+        <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.45, margin: "6px 0 14px" }}>¿Qué porcentaje de lo que ingresas quieres guardar cada mes?</div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+          {[10, 15, 20, 25, 30].map(n => (
+            <button key={n} onClick={() => setValor(String(n))} style={{ padding: "9px 16px", borderRadius: 20, border: "none", fontFamily: "inherit", fontSize: 14, fontWeight: 800, cursor: "pointer", background: v === n ? C.chocolate : "rgba(185,168,245,0.3)", color: v === n ? C.lime : C.chocolate }}>{n}%</button>
+          ))}
+        </div>
+        <input type="number" inputMode="numeric" min="1" max="90" value={valor} onChange={e => setValor(e.target.value)} placeholder="Otro porcentaje (1 a 90)"
+          style={{ width: "100%", height: 48, borderRadius: 14, border: "2px solid transparent", background: "#fff", padding: "0 16px", fontSize: 15, fontFamily: "inherit", color: C.chocolate, boxSizing: "border-box", marginBottom: 14 }} />
+        <button onClick={() => v !== null && onGuardar(v)} disabled={v === null} style={{ width: "100%", height: 52, borderRadius: 16, border: "none", background: v !== null ? C.lime : "#C8C4BC", color: C.chocolate, fontFamily: "inherit", fontSize: 16, fontWeight: 800, cursor: v !== null ? "pointer" : "default" }}>Guardar meta</button>
+        {actual !== null && (
+          <button onClick={() => onGuardar(null)} style={{ width: "100%", marginTop: 10, padding: 10, border: "none", background: "transparent", color: C.chocolate, fontFamily: "inherit", fontSize: 14, fontWeight: 800, textDecoration: "underline", cursor: "pointer" }}>Quitar mi meta</button>
+        )}
       </div>
     </div>
   ), document.body);
