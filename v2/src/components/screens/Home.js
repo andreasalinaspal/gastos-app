@@ -15,6 +15,8 @@ import { renovacionesCercanas } from "../../lib/suscripciones";
 import { mesQueViene } from "../../lib/proyeccion";
 import { resumenDeCierre } from "../../lib/cierre";
 import GraficoMes from "./GraficoMes";
+import { resumenDeMes } from "../../lib/analisis";
+import { estadoMeta, normalizaMeta } from "../../lib/meta";
 import { useState } from "react";
 import { Segmentado } from "../shared/Segmentado";
 
@@ -95,6 +97,33 @@ export default function Home({
           itemsMes.length > 0 ? (
             <>
               <GraficoMes items={itemsMes} hoy={new Date()} fmt={fmt} />
+              {/* F116: la meta de ahorro, en el Inicio. Solo en "Este mes". */}
+              {(() => {
+                const metaPct = normalizaMeta(data.metaAhorroPct);
+                const r = resumenDeMes(data, 0);
+                const e = estadoMeta(r.ingresos, r.ahorro, metaPct);
+                const abrir = () => onVerCierre && onVerCierre(0);
+                if (metaPct === null) {
+                  return (
+                    <div onClick={abrir} style={{ margin: "14px 20px 0", display: "flex", justifyContent: "center", cursor: "pointer" }}>
+                      <span style={{ background: "rgba(255,255,255,0.45)", borderRadius: 16, padding: "7px 14px", fontSize: 12.5, fontWeight: 800, color: C.chocolate }}>🎯 Ponte una meta de ahorro ›</span>
+                    </div>
+                  );
+                }
+                if (!e) return null; // con meta pero sin ingresos este mes no hay nada que comparar
+                const avance = Math.min(100, Math.max(0, Math.round((r.ahorro / e.metaMonto) * 100)));
+                return (
+                  <div onClick={abrir} style={{ margin: "14px 20px 0", background: "rgba(255,255,255,0.32)", borderRadius: 16, padding: "10px 14px", cursor: "pointer" }}>
+                    <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
+                      <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 1.2, textTransform: "uppercase", color: C.muted }}>🎯 Meta de ahorro · {e.metaPct}%</span>
+                      <span style={{ fontSize: 12.5, fontWeight: 800, color: C.chocolate, whiteSpace: "nowrap" }}>{e.cumple ? "¡Cumplida! ✅" : "Te faltan " + fmt(e.falta)}</span>
+                    </div>
+                    <div style={{ height: 8, borderRadius: 4, background: "rgba(43,10,15,0.15)", marginTop: 8, overflow: "hidden" }}>
+                      <div style={{ height: "100%", width: avance + "%", borderRadius: 4, background: e.cumple ? C.chocolate : "#FF8A4C", transition: "width 0.4s" }} />
+                    </div>
+                  </div>
+                );
+              })()}
             </>
           ) : (
             <div style={{ textAlign: "center", padding: "24px 28px 0" }}>
