@@ -50,7 +50,7 @@ export default function MiMes({
       return ordenRegistros === "nuevo" ? diff : -diff;
     });
     return (
-      <div style={{ flex: 1, background: C.beige, minHeight: "100vh", paddingBottom: 80 }}>
+      <div style={{ flex: 1, background: C.lavender, minHeight: "100vh", paddingBottom: 80 }}>
         <div style={{ padding: "32px 24px 12px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <h1 style={{ fontSize: 34, fontWeight: 900, color: C.black, margin: 0, fontStyle: "italic", fontFamily: FONT_TITLE }}>Mi Mes</h1>

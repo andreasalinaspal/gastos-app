@@ -106,7 +106,7 @@ export function InboxSheet({ items, onRegister, onDiscard, onDiscardAll, onClose
   const total = items.reduce((s, i) => s + i.amount, 0);
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 400, display: "flex", flexDirection: "column", background: C.beige, overflow: "auto" }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 400, display: "flex", flexDirection: "column", background: C.lavender, overflow: "auto" }}>
       <div style={{ padding: "48px 24px 12px", display: "flex", alignItems: "flex-start", gap: 12 }}>
         <div style={{ flex: 1 }}>
           <h2 style={{ fontSize: 26, fontWeight: 900, color: C.black, fontStyle: "italic", margin: 0, fontFamily: FONT_TITLE }}>Gastos por confirmar</h2>

@@ -79,7 +79,7 @@ export default function Ingresos({
     const { totalRecibido, totalPendiente, totalRecibidoUSD, totalPendienteUSD } = separaIngresos(delMes);
     const totalUSD = Math.round((totalRecibidoUSD + totalPendienteUSD) * 100) / 100;
     return (
-      <div style={{ flex: 1, background: C.beige, minHeight: "100vh", paddingBottom: 80 }}>
+      <div style={{ flex: 1, background: C.lavender, minHeight: "100vh", paddingBottom: 80 }}>
         <div style={{ padding: "32px 24px 0" }}>
           <h1 style={{ fontSize: 34, fontWeight: 900, color: C.black, margin: 0, fontStyle: "italic", fontFamily: FONT_TITLE }}>Ingresos</h1>
           <div style={{ borderBottom: "3px solid " + C.purple, marginTop: 6, width: 80, marginBottom: 4 }} />

@@ -16,7 +16,7 @@ export function Toast({ toast }) {
 export function ScanResultsSheet({ scanResults, setScanResults, removeScanItem, updateScanItem, confirmScanResults, scanPm, setScanPm }) {
   const data = useStore(s => s.data);
   return (
-        <div style={{ position: "fixed", inset: 0, zIndex: 400, display: "flex", flexDirection: "column", background: C.beige, overflow: "auto" }}>
+        <div style={{ position: "fixed", inset: 0, zIndex: 400, display: "flex", flexDirection: "column", background: C.lavender, overflow: "auto" }}>
           <div style={{ padding: "48px 24px 16px" }}>
             <h2 style={{ fontSize: 28, fontWeight: 900, color: C.black, fontStyle: "italic", margin: 0 }}>Gastos detectados</h2>
             <p style={{ fontSize: 14, color: C.muted, marginTop: 6 }}>{scanResults.length} movimientos encontrados. Corrige la fecha si hace falta y elimina los que no quieras registrar.</p>
@@ -72,7 +72,7 @@ export function CatDetailSheet({ selectedCatDetail, setSelectedCatDetail, fmt })
   return (
         <div style={{ position: "fixed", inset: 0, zIndex: 350 }} onClick={() => setSelectedCatDetail(null)}>
           <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)" }} />
-          <div onClick={e => e.stopPropagation()} style={{ position: "absolute", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 430, background: C.beige, borderRadius: "24px 24px 0 0", maxHeight: "80vh", overflowY: "auto", animation: "slideUp 0.3s ease" }}>
+          <div onClick={e => e.stopPropagation()} style={{ position: "absolute", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 430, background: C.lavender, borderRadius: "24px 24px 0 0", maxHeight: "80vh", overflowY: "auto", animation: "slideUp 0.3s ease" }}>
             <div style={{ width: 40, height: 4, background: "#D4D0C8", borderRadius: 2, margin: "12px auto 0" }} />
             <div style={{ padding: "16px 20px 8px", display: "flex", alignItems: "center", gap: 12 }}>
               <div style={{ width: 48, height: 48, borderRadius: 14, background: C.purpleSoft, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24 }}>{selectedCatDetail.emoji}</div>
@@ -111,17 +111,17 @@ export function AddExpenseModal({ setShowAddModal, handleRecord, setShowManual, 
             <div style={{ fontSize: 13, color: C.muted, marginBottom: 20 }}>Elige una opción para agregar un gasto</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {/* Voz */}
-              <button onClick={() => { setShowAddModal(false); handleRecord(); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: C.beige, border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+              <button onClick={() => { setShowAddModal(false); handleRecord(); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: C.lavender, border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                 <div style={{ width: 46, height: 46, borderRadius: 13, background: C.purpleSoft, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>🎙️</div>
                 <div><div style={{ fontSize: 15, fontWeight: 500, color: C.black }}>Grabar por voz</div><div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>Di el monto y descripción</div></div>
               </button>
               {/* Manual */}
-              <button onClick={() => { setShowAddModal(false); setShowManual(true); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: C.beige, border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+              <button onClick={() => { setShowAddModal(false); setShowManual(true); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: C.lavender, border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                 <div style={{ width: 46, height: 46, borderRadius: 13, background: "#E8F5E9", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>⌨️</div>
                 <div><div style={{ fontSize: 15, fontWeight: 500, color: C.black }}>Escribir manualmente</div><div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>Ingresa monto y descripción</div></div>
               </button>
               {/* Cámara */}
-              <button onClick={() => { setShowAddModal(false); setShowScanOptions(true); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: C.beige, border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+              <button onClick={() => { setShowAddModal(false); setShowScanOptions(true); }} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 16, background: C.lavender, border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
                 <div style={{ width: 46, height: 46, borderRadius: 13, background: "#FFF3E0", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>📷</div>
                 <div><div style={{ fontSize: 15, fontWeight: 500, color: C.black }}>Subir captura</div><div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>{scanLoading ? "Analizando imagen..." : "Escanea un comprobante con IA"}</div></div>
               </button>
@@ -138,8 +138,8 @@ export function ScanOptionsModal({ setShowScanOptions, cameraInputRef, fileInput
           <div onClick={e => e.stopPropagation()} style={{ position: "absolute", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 430, background: "#fff", borderRadius: "28px 28px 0 0", padding: "16px 24px 40px", animation: "slideUp 0.3s ease" }}>
             <div style={{ width: 40, height: 4, background: "#E0DCD4", borderRadius: 2, margin: "0 auto 20px" }} />
             <div style={{ fontSize: 18, fontWeight: 800, color: C.black, marginBottom: 16 }}>Seleccionar imagen</div>
-            <button onClick={() => { cameraInputRef.current?.click(); setShowScanOptions(false); }} style={{ width: "100%", padding: "15px 20px", background: C.beige, border: "none", borderRadius: 14, fontSize: 15, fontWeight: 600, color: C.black, cursor: "pointer", fontFamily: "inherit", textAlign: "left", marginBottom: 10 }}>📸 Tomar foto</button>
-            <button onClick={() => { fileInputRef.current?.click(); setShowScanOptions(false); }} style={{ width: "100%", padding: "15px 20px", background: C.beige, border: "none", borderRadius: 14, fontSize: 15, fontWeight: 600, color: C.black, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>🖼️ Elegir de galería</button>
+            <button onClick={() => { cameraInputRef.current?.click(); setShowScanOptions(false); }} style={{ width: "100%", padding: "15px 20px", background: C.lavender, border: "none", borderRadius: 14, fontSize: 15, fontWeight: 600, color: C.black, cursor: "pointer", fontFamily: "inherit", textAlign: "left", marginBottom: 10 }}>📸 Tomar foto</button>
+            <button onClick={() => { fileInputRef.current?.click(); setShowScanOptions(false); }} style={{ width: "100%", padding: "15px 20px", background: C.lavender, border: "none", borderRadius: 14, fontSize: 15, fontWeight: 600, color: C.black, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>🖼️ Elegir de galería</button>
           </div>
         </div>
   );
@@ -180,7 +180,7 @@ export function RecordingOverlay({ recTime, setRecording, recognitionRef }) {
 export function NameSetupScreen({ nameSetupValue, setNameSetupValue, setShowNameSetup }) {
   const setData = useStore(s => s.setData);
   return (
-        <div style={{ position: "fixed", inset: 0, zIndex: 450, background: C.beige, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "40px 32px" }}>
+        <div style={{ position: "fixed", inset: 0, zIndex: 450, background: C.lavender, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "40px 32px" }}>
           <div style={{ fontSize: 56, marginBottom: 24 }}>👋</div>
           <div style={{ fontSize: 30, fontWeight: 900, color: C.black, fontStyle: "italic", marginBottom: 8, textAlign: "center", fontFamily: FONT_TITLE }}>¿Cómo te llamas?</div>
           <div style={{ fontSize: 15, color: C.muted, marginBottom: 36, textAlign: "center", lineHeight: 1.5 }}>Tu nombre aparecerá en el inicio del app.</div>
@@ -350,7 +350,7 @@ export function CarryoverModal({
                 <div style={{ padding: "0 24px 8px" }}>
                   <div style={{ width: 72, height: 72, borderRadius: 20, background: `linear-gradient(135deg, ${C.purple}, ${C.purpleLight})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 36, margin: "20px auto 18px", boxShadow: `0 8px 24px rgba(108,92,231,0.3)` }}>🔧</div>
                   <div style={{ textAlign: "center", marginBottom: 12 }}>
-                    <span style={{ background: C.beige, borderRadius: 20, padding: "4px 14px", fontSize: 11, fontWeight: 700, color: C.purple, letterSpacing: 0.5, textTransform: "uppercase" }}>✅ Mejora</span>
+                    <span style={{ background: C.lavender, borderRadius: 20, padding: "4px 14px", fontSize: 11, fontWeight: 700, color: C.purple, letterSpacing: 0.5, textTransform: "uppercase" }}>✅ Mejora</span>
                   </div>
                   <div style={{ fontFamily: FONT_TITLE, fontSize: 26, fontWeight: 900, color: C.black, letterSpacing: -0.5, lineHeight: 1.2, marginBottom: 12, textAlign: "center" }}>Corregimos algo<br/>importante</div>
                   <div style={{ fontSize: 15, color: C.muted, lineHeight: 1.65, textAlign: "center", marginBottom: 18 }}>
@@ -446,7 +446,7 @@ export function BudgetFeatureModal({ setShowBudgetFeatureModal, setSubScreen }) 
                 { icon: "🔔", bg: "#FEE8E0", title: "Alertas antes de pasarte", desc: "Te notificamos cuando llegás al 80% y cuando superás el límite." },
                 { icon: "📊", bg: "#E8F5EE", title: "Seguimiento en tiempo real", desc: "Barras de progreso en Mi Mes para ver de un vistazo cómo vas." },
               ].map(f => (
-                <div key={f.title} style={{ display: "flex", alignItems: "center", gap: 14, background: C.beige, borderRadius: 14, padding: "12px 14px" }}>
+                <div key={f.title} style={{ display: "flex", alignItems: "center", gap: 14, background: C.lavender, borderRadius: 14, padding: "12px 14px" }}>
                   <div style={{ width: 42, height: 42, borderRadius: 12, background: f.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>{f.icon}</div>
                   <div>
                     <div style={{ fontSize: 14, fontWeight: 600, color: C.black }}>{f.title}</div>

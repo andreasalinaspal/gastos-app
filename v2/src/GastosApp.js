@@ -1093,7 +1093,7 @@ export default function App() {
   );
 
   return (
-    <div style={{ fontFamily: FONT_BODY, maxWidth: 430, margin: "0 auto", position: "relative", background: tab === "home" ? "#B9A8F5" : C.beige }}>
+    <div style={{ fontFamily: FONT_BODY, maxWidth: 430, margin: "0 auto", position: "relative", background: C.lavender }}>
       <style>{sharedStyle}</style>
       {toast && <Toast toast={toast} />}
       {scanResults && (

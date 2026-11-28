@@ -29,7 +29,7 @@ export function FijosScreen({
     const totalPaid = fixedCur.filter(f => f.paid).reduce((s, f) => s + f.amount, 0);
     return (
     <div style={subStyle(subScreen, "fijos")}>
-      <div style={{ flex: 1, background: C.beige, minHeight: "100vh", paddingBottom: 80 }}>
+      <div style={{ flex: 1, background: C.lavender, minHeight: "100vh", paddingBottom: 80 }}>
         <div style={{ padding: "52px 24px 0", display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
             <button onClick={() => setSubScreen(null)} style={{ width: 38, height: 38, borderRadius: "50%", background: "#fff", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 6px rgba(0,0,0,0.1)", fontSize: 22, color: C.black, flexShrink: 0 }}>‹</button>
@@ -271,7 +271,7 @@ export function PresupuestosScreen({ subScreen, setSubScreen, fmt, catSpend }) {
         `}</style>
         {subHeader("Presupuestos", () => { setSubScreen(null); setEditCat(null); })}
         {/* Header de contexto: sticky justo debajo del subHeader (102px de alto) */}
-        <div style={{ position: "sticky", top: 102, zIndex: 9, background: C.beige, padding: "0 16px 10px" }}>
+        <div style={{ position: "sticky", top: 102, zIndex: 9, background: C.lavender, padding: "0 16px 10px" }}>
           <div style={{ ...cardStyle, padding: "14px 16px" }}>
             <div style={{ display: "flex", gap: 8, fontSize: 12, color: C.muted, fontWeight: 500 }}>
               <span>Ingresos del mes: {fmt(totalInc)}</span><span>−</span><span>Fijos: {fmt(totalFijosAll)}</span>

@@ -119,7 +119,7 @@ export default function Config({ fmt, curMonth, setSubScreen, setConfirm, showTo
     if (backupInputRef.current) backupInputRef.current.value = "";
   };
   return (
-    <div style={{ flex: 1, background: C.beige, minHeight: "100vh", paddingBottom: 80 }}>
+    <div style={{ flex: 1, background: C.lavender, minHeight: "100vh", paddingBottom: 80 }}>
       <div style={{ padding: "32px 24px 0" }}>
         <h1 style={{ fontSize: 34, fontWeight: 900, color: C.black, margin: 0, fontStyle: "italic", fontFamily: FONT_TITLE }}>Config</h1>
         <div style={{ borderBottom: "3px solid " + C.purple, marginTop: 6, width: 60, marginBottom: 20 }} />
