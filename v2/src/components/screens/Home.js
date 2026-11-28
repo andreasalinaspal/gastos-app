@@ -10,10 +10,18 @@ import { useStore } from "../../state/store";
 import { PaymentMethodPicker, PmChip } from "../shared/PaymentMethodPicker";
 import { CategoryPicker } from "../shared/CategoryPicker";
 import { InboxBanner } from "../shared/InboxSheet";
-import { agendaDePagos, parseFecha } from "../../lib/abonos";
+import { agendaDePagos, parseFecha, proximaFechaDePago } from "../../lib/abonos";
 import { renovacionesCercanas } from "../../lib/suscripciones";
 import { useState } from "react";
 import { Segmentado } from "../shared/Segmentado";
+
+// Un color plano por tarjeta, en orden. Sin degradados.
+const ESTILOS_TARJETA = [
+  { bg: "#2B0A0F", fg: "#FBF3E8", chip: "rgba(251,243,232,0.16)", barra: "#D4DE2E", boton: "#D4DE2E", botonTxt: "#2B0A0F" },
+  { bg: "#D4DE2E", fg: "#2B0A0F", chip: "rgba(43,10,15,0.12)", barra: "#2B0A0F", boton: "#2B0A0F", botonTxt: "#D4DE2E" },
+  { bg: "#9DBBE3", fg: "#2B0A0F", chip: "rgba(43,10,15,0.12)", barra: "#2B0A0F", boton: "#2B0A0F", botonTxt: "#9DBBE3" },
+  { bg: "#FBF3E8", fg: "#2B0A0F", chip: "rgba(43,10,15,0.1)", barra: "#2B0A0F", boton: "#2B0A0F", botonTxt: "#FBF3E8" },
+];
 
 export default function Home({
   fmt, curMonth, todayTotal, todayTotalUSD, recentExp, budgetAlerts,
@@ -30,6 +38,7 @@ export default function Home({
     // F89: el gráfico de arriba se puede ver de HOY o del MES. Los dos con el
     // mismo criterio de caja que Mi Mes: lo comprado con tarjeta no cuenta hasta
     // que se paga la tarjeta, y el pago entra como su propia categoría (F35).
+    const [tarjetaActiva, setTarjetaActiva] = useState(0);
     const [periodo, setPeriodo] = useState(() => {
       try { return localStorage.getItem("qori-home-periodo") === "mes" ? "mes" : "hoy"; } catch (e) { return "hoy"; }
     });
@@ -48,17 +57,6 @@ export default function Home({
     const usdGrande = verMes ? monthUSD : todayTotalUSD;
     const maxCat = topCats[0]?.amount || 1;
     const creditCards = (data.paymentMethods || []).filter(m => m.type === "credito" && !m.archived);
-    // F59: el monto grande tiene que caber en la tarjeta (124px útiles). Un solo
-    // tamaño para todas —el que le cabe al monto más largo—, porque con un
-    // tamaño por tarjeta los números quedan desparejos uno al lado del otro.
-    const ANCHO_MONTO = 122;
-    const montosTarjetas = creditCards.map(card => {
-      const vig = tasaVigente(card, data);
-      const u = getSharedUsage(card, data.expenses, data.cardPayments, vig && vig.tasa);
-      return { disp: fmt(u.available), usd: u.tieneUsd ? fmtWith(u.balanceUSD, "USD") : "" };
-    });
-    const tamDisponible = Math.min(19, ...montosTarjetas.map(m => tamanoQueCabe(m.disp, ANCHO_MONTO, 19)));
-    const tamDolares = Math.min(14, ...montosTarjetas.filter(m => m.usd).map(m => tamanoQueCabe(m.usd, ANCHO_MONTO, 14, 10)));
 
     return (
       <div style={{ flex: 1, background: "#B9A8F5", minHeight: "100vh", display: "flex", flexDirection: "column", paddingBottom: 88 }}>
@@ -223,57 +221,67 @@ export default function Home({
             </div>
           );
         })()}
-        {/* Tarjetas de crédito: tira horizontal para no empujar los movimientos.
-            El número grande es el DISPONIBLE, que es lo que se mira antes de gastar. */}
+        {/* F98: tus tarjetas, cada una con forma de tarjeta y su color plano. Se
+            deslizan de lado y la siguiente asoma por el borde. El número grande es
+            el DISPONIBLE, que es lo que se mira antes de gastar. */}
         {creditCards.length > 0 && (
           <div style={{ padding: "10px 0 0" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 20px", marginBottom: 12 }}>
+              <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: 1.5, textTransform: "uppercase", color: C.muted }}>Tus tarjetas</div>
+              <button onClick={() => setSubScreen("medios-pago")} style={{ border: "none", background: "#FBF3E8", borderRadius: 16, padding: "7px 13px", fontFamily: "inherit", fontSize: 12.5, fontWeight: 800, color: C.chocolate, cursor: "pointer" }}>+ Nueva tarjeta</button>
+            </div>
             {/* `scrollPaddingLeft` hace que al soltar el deslizamiento la tarjeta
-                quede a los mismos 20px que la card de arriba, en vez de pegada al
-                borde. Sin esto arrancan alineadas pero se desalinean al deslizar. */}
-            <div style={{ display: "flex", gap: 10, overflowX: "auto", padding: "0 20px 4px", scrollPaddingLeft: 20, WebkitOverflowScrolling: "touch", scrollSnapType: "x mandatory" }}>
-              {creditCards.map(card => {
+                quede a los mismos 20px que el resto, en vez de pegada al borde. */}
+            <div onScroll={(e) => { const el = e.currentTarget; const i = Math.round(el.scrollLeft / (306 + 12)); if (i !== tarjetaActiva) setTarjetaActiva(Math.min(i, creditCards.length - 1)); }}
+              style={{ display: "flex", gap: 12, overflowX: "auto", padding: "2px 20px 4px", scrollPaddingLeft: 20, WebkitOverflowScrolling: "touch", scrollSnapType: "x mandatory" }}>
+              {creditCards.map((card, idx) => {
                 const cycle = getCycleFor(card, new Date());
                 // F18: la línea es una sola. Lo consumido en dólares ocupa esa misma
                 // línea, convertido a soles, así que el disponible los cuenta juntos.
                 const vigente = tasaVigente(card, data);
                 const uso = getSharedUsage(card, data.expenses, data.cardPayments, vigente && vigente.tasa);
                 const { available, pct } = uso;
-                const accent = card.color || C.purple;
+                const e = ESTILOS_TARJETA[idx % ESTILOS_TARJETA.length];
                 // F42: al 90% o más la tarjeta está a nada de sobregirarse. Tiene
-                // que verse distinta —no igual que un uso alto pero tranquilo—
-                // porque es la diferencia entre "ojo" y "no pases esta".
+                // que verse distinta —no igual que un uso alto pero tranquilo—.
                 const critica = alTope(pct);
+                const venc = proximaFechaDePago(card, new Date());
+                const dispTxt = fmt(available);
                 return (
-                  <div key={card.id} onClick={() => setSubScreen("card-" + card.id)} style={{ ...(creditCards.length <= 2 ? { flex: "1 1 0", minWidth: 0 } : { flex: "0 0 auto", width: 152 }), scrollSnapAlign: "start", background: "rgba(255,255,255,0.94)", borderRadius: 16, padding: "12px 14px", cursor: "pointer", boxShadow: critica ? "0 0 0 2px " + C.red + ", 0 2px 10px rgba(0,0,0,0.12)" : "0 2px 10px rgba(0,0,0,0.12)" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                      <div style={{ width: 26, height: 26, borderRadius: 8, background: accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, flexShrink: 0 }}>💳</div>
-                      <div style={{ fontSize: 12.5, fontWeight: 700, color: C.black, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{card.name}</div>
-                    </div>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: critica ? C.red : C.muted, letterSpacing: 0.8, textTransform: "uppercase" }}>{critica ? "Te queda" : "Disponible"}</div>
-                    <div style={{ fontFamily: FONT_TITLE, fontSize: tamDisponible, fontWeight: 900, color: critica ? C.red : C.black, letterSpacing: -0.5, lineHeight: 1.2, whiteSpace: "nowrap" }}>{fmt(available)}</div>
-                    <div style={{ height: 5, background: "#F0EDE4", borderRadius: 99, overflow: "hidden", marginTop: 7 }}>
-                      <div style={{ height: "100%", width: `${Math.min(Math.round(pct), 100)}%`, background: usageColor(pct), borderRadius: 99 }} />
-                    </div>
-                    <div style={{ fontSize: 10.5, fontWeight: critica ? 800 : 600, color: critica ? C.red : C.muted, marginTop: 5, whiteSpace: "nowrap" }}>{Math.round(pct)}% usado · día {cycle.dayOfCycle}/{cycle.totalDays}</div>
-                    {critica && (
-                      <div style={{ fontSize: 10.5, fontWeight: 800, color: C.red, marginTop: 2, lineHeight: 1.3 }}>⚠️ Casi sin línea</div>
-                    )}
-                    {/* Deuda en dólares (F18): no es un cupo aparte — ya está contada
-                        arriba dentro del disponible. Se muestra porque se paga aparte
-                        y en dólares. */}
-                    {uso.tieneUsd && (
-                      <div style={{ marginTop: 7, paddingTop: 6, borderTop: "1px solid #EDE9E0" }}>
-                        <div style={{ fontSize: 9.5, fontWeight: 700, color: C.muted, letterSpacing: 0.6, textTransform: "uppercase" }}>Debes en dólares</div>
-                        <div style={{ fontFamily: FONT_TITLE, fontSize: tamDolares, fontWeight: 900, color: C.black, letterSpacing: -0.3, whiteSpace: "nowrap" }}>{fmtWith(uso.balanceUSD, "USD")}</div>
-                        <div style={{ fontSize: 9.5, color: C.muted, marginTop: 3, lineHeight: 1.35 }}>
-                          {uso.faltaTasa ? "sin tipo de cambio" : "≈" + fmt(uso.usdEnSoles) + " de tu línea"}
-                        </div>
+                  <div key={card.id} onClick={() => setSubScreen("card-" + card.id)}
+                    style={{ position: "relative", flex: "0 0 306px", height: 192, borderRadius: 22, padding: "16px 18px", scrollSnapAlign: "start", overflow: "hidden", display: "flex", flexDirection: "column", justifyContent: "space-between", cursor: "pointer", background: e.bg, color: e.fg, boxShadow: critica ? "0 0 0 3px " + C.red : "none" }}>
+                    {/* adornos planos, solo para que parezca tarjeta */}
+                    <div style={{ position: "absolute", width: 190, height: 190, borderRadius: "50%", background: e.fg, opacity: 0.07, right: -60, top: -70, pointerEvents: "none" }} />
+                    <div style={{ position: "absolute", width: 130, height: 130, borderRadius: "50%", background: e.fg, opacity: 0.07, right: 40, bottom: -80, pointerEvents: "none" }} />
+                    <div style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 15, fontWeight: 800, lineHeight: 1.15, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{card.name}</div>
+                        {card.ultimos4 ? <div style={{ fontSize: 12.5, fontWeight: 700, opacity: 0.7, letterSpacing: 1, marginTop: 3 }}>•••• {card.ultimos4}</div> : null}
                       </div>
-                    )}
+                      {venc ? <span style={{ background: e.chip, borderRadius: 12, padding: "4px 10px", fontSize: 11, fontWeight: 800, whiteSpace: "nowrap" }}>Vence {venc.fecha.toLocaleDateString("es-PE", { day: "numeric", month: "short" }).replace(".", "")}</span> : null}
+                    </div>
+                    <div style={{ position: "relative" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+                        <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.3, textTransform: "uppercase", opacity: 0.7 }}>{critica ? "Te queda" : "Disponible"}</span>
+                        {uso.tieneUsd ? <span style={{ fontSize: 11, fontWeight: 800, opacity: 0.85, whiteSpace: "nowrap" }}>debes {fmtWith(uso.balanceUSD, "USD")}</span> : null}
+                      </div>
+                      <div style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: tamanoQueCabe(dispTxt, 268, 30, 18), letterSpacing: -1, lineHeight: 1.1, whiteSpace: "nowrap" }}>{dispTxt}</div>
+                      <div style={{ height: 6, borderRadius: 3, background: e.fg, opacity: 0.2, marginTop: 8 }} />
+                      <div style={{ height: 6, borderRadius: 3, background: e.barra, marginTop: -6, width: Math.min(Math.max(Math.round(pct), pct > 0 ? 2 : 0), 100) + "%", position: "relative" }} />
+                    </div>
+                    <div style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, fontSize: 11.5, fontWeight: 700 }}>
+                      <span style={{ whiteSpace: "nowrap" }}>{critica ? "⚠️ Casi sin línea · " : ""}{Math.round(pct)}% usado · día {cycle.dayOfCycle}/{cycle.totalDays}</span>
+                      <span style={{ background: e.boton, color: e.botonTxt, borderRadius: 14, padding: "7px 12px", fontSize: 12, fontWeight: 800, whiteSpace: "nowrap" }}>Detalles ›</span>
+                    </div>
                   </div>
                 );
               })}
             </div>
+            {creditCards.length > 1 && (
+              <div style={{ display: "flex", justifyContent: "center", gap: 6, marginTop: 12 }}>
+                {creditCards.map((c, i) => <i key={c.id} style={{ display: "block", height: 7, borderRadius: 4, width: i === tarjetaActiva ? 20 : 7, background: i === tarjetaActiva ? C.chocolate : "rgba(43,10,15,0.25)", transition: "all 0.2s" }} />)}
+              </div>
+            )}
           </div>
         )}
         {/* Recent expenses */}

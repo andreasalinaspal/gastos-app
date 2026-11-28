@@ -165,6 +165,10 @@ export function matchPaymentMethod(cardHint, paymentMethods) {
   // 1) Últimos 4 dígitos.
   const hintDigits = digitGroups(cardHint);
   if (hintDigits.length > 0) {
+    // F98: los últimos 4 que ella guardó en la tarjeta mandan sobre cualquier otra pista.
+    for (const m of methods) {
+      if (m.ultimos4 && hintDigits.includes(String(m.ultimos4))) return m.id;
+    }
     for (const m of methods) {
       const mDigits = digitGroups(m.name);
       if (mDigits.some(d => hintDigits.includes(d))) return m.id;

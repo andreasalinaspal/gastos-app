@@ -17,7 +17,7 @@ const hintStyle = { fontSize: 12, color: C.muted, lineHeight: 1.45, marginBottom
 // 6 colores de la paleta para identificar tarjetas.
 const CARD_COLORS = [C.purple, C.purpleLight, C.orange, C.green, C.greenLight, C.black];
 
-const emptyCardForm = { id: null, name: "", cutoffDay: "", paymentDay: "", creditLine: "", openingBalance: "", usdOn: false, usdOpeningBalance: "", usdRate: "", cycleBudget: "", tcea: "", enProceso: "", minimoPEN: "", minimoUSD: "", pagoMesPEN: "", pagoMesUSD: "", venceEl: "", color: CARD_COLORS[0] };
+const emptyCardForm = { id: null, name: "", cutoffDay: "", paymentDay: "", creditLine: "", openingBalance: "", usdOn: false, usdOpeningBalance: "", usdRate: "", cycleBudget: "", tcea: "", enProceso: "", minimoPEN: "", minimoUSD: "", pagoMesPEN: "", pagoMesUSD: "", venceEl: "", ultimos4: "", color: CARD_COLORS[0] };
 
 export function MediosPagoScreen({ subScreen, setSubScreen, fmt, showToast, setConfirm }) {
   const data = useStore(s => s.data);
@@ -76,6 +76,7 @@ export function MediosPagoScreen({ subScreen, setSubScreen, fmt, showToast, setC
       pagoMesPEN: card.pagoMesPEN ? String(card.pagoMesPEN) : "",
       pagoMesUSD: card.pagoMesUSD ? String(card.pagoMesUSD) : "",
       venceEl: card.venceEl ? String(card.venceEl).slice(0, 10) : "",
+      ultimos4: card.ultimos4 ? String(card.ultimos4) : "",
       color: card.color || CARD_COLORS[0],
     });
   };
@@ -111,6 +112,8 @@ export function MediosPagoScreen({ subScreen, setSubScreen, fmt, showToast, setC
       pagoMesPEN: Number(cardForm.pagoMesPEN) || 0,
       pagoMesUSD: Number(cardForm.pagoMesUSD) || 0,
       venceEl: cardForm.venceEl || null,
+      // F98: los últimos 4 se muestran en la tarjeta y sirven para reconocerla en los avisos del banco.
+      ultimos4: String(cardForm.ultimos4 || "").replace(/\D/g, "").slice(-4) || null,
     };
     const openingBalance = cardForm.openingBalance === "" ? 0 : Number(cardForm.openingBalance);
     if (!Number.isFinite(openingBalance) || openingBalance < 0) { setFormError("El saldo actual no puede ser negativo"); return; }
@@ -282,6 +285,9 @@ export function MediosPagoScreen({ subScreen, setSubScreen, fmt, showToast, setC
                 ? <>Cierra el <strong style={{ color: C.black }}>{cardForm.cutoffDay}</strong> y lo pagas el <strong style={{ color: C.black }}>{cardForm.paymentDay}</strong> del mes siguiente.</>
                 : "El corte es cuando el banco cierra tu cuenta del mes; el pago, la fecha límite para pagarla."}
             </div>
+            <div style={labelStyle}>Últimos 4 dígitos (opcional)</div>
+            <input type="text" inputMode="numeric" maxLength={4} placeholder="Ej: 6957" value={cardForm.ultimos4} onChange={e => setCardForm(f => ({ ...f, ultimos4: e.target.value.replace(/\D/g, "").slice(0, 4) }))} style={{ ...inputStyle, color: C.black, marginBottom: 6 }} />
+            <div style={hintStyle}>Salen en tu tarjeta del Inicio, y Qori los usa para saber de cuál es cada aviso del banco.</div>
             <div style={labelStyle}>Línea de crédito (S/)</div>
             <input type="number" inputMode="decimal" placeholder="Ej: 6000" value={cardForm.creditLine} onChange={e => setCardForm(f => ({ ...f, creditLine: e.target.value }))} style={{ ...inputStyle, color: C.black, marginBottom: 6 }} />
             <div style={hintStyle}>El máximo que el banco te deja gastar con esta tarjeta, tal como te lo dice: una sola línea en soles. Si compras en dólares, sale de esta misma línea.</div>

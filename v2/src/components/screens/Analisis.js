@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { C, FONT_TITLE } from "../../theme";
 import { DAYS, MONTHS_SHORT } from "../../lib/dates";
+import { tamanoQueCabe } from "../../lib/format";
 import { PmChip } from "../shared/PaymentMethodPicker";
 import { mesesConDatos, resumenDeMes, resumenDeVarios, categoriasDeConsumo, comparaConMesAnterior, mejorMes } from "../../lib/analisis";
 
@@ -65,13 +66,13 @@ export default function Analisis({ data, offset, fmt }) {
     setTip({ i, left, ax: centro - left });
   };
 
-  const tarjeta = (bg, fg) => ({ background: bg, color: fg, borderRadius: 16, padding: "12px 14px" });
+  const tarjeta = (bg, fg) => ({ background: bg, color: fg, borderRadius: 16, padding: "12px 14px", minWidth: 0, overflow: "hidden" });
   const chica = { display: "block", fontSize: 10, fontWeight: 800, letterSpacing: 1.2, textTransform: "uppercase", opacity: 0.75 };
   const grande = { fontFamily: FONT_TITLE, fontSize: 20, fontWeight: 800, display: "block", marginTop: 3, whiteSpace: "nowrap" };
   const bT = tip ? barras[tip.i] : null;
 
   return (
-    <div style={{ padding: "0 20px" }} onClick={() => setTip(null)}>
+    <div style={{ padding: "0 20px", minWidth: 0, overflowX: "hidden" }} onClick={() => setTip(null)}>
       <div style={{ ...etiqueta, marginTop: 6 }}>Ingresos vs gastos</div>
       <div style={{ background: "rgba(255,255,255,0.32)", borderRadius: 20, padding: 16 }}>
         <div ref={cw} style={{ position: "relative" }}>
@@ -105,15 +106,15 @@ export default function Analisis({ data, offset, fmt }) {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
-        <div style={tarjeta(C.lime, C.chocolate)}><small style={chica}>Ingresó</small><b style={grande}>{fmt(ingresos)}</b></div>
-        <div style={tarjeta("#FBF3E8", C.chocolate)}><small style={chica}>Gastó</small><b style={grande}>{fmt(gastos)}</b></div>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 10, marginTop: 10 }}>
+        <div style={tarjeta(C.lime, C.chocolate)}><small style={chica}>Ingresó</small><b style={{ ...grande, fontSize: tamanoQueCabe(fmt(ingresos), 130, 20, 11) }}>{fmt(ingresos)}</b></div>
+        <div style={tarjeta("#FBF3E8", C.chocolate)}><small style={chica}>Gastó</small><b style={{ ...grande, fontSize: tamanoQueCabe(fmt(gastos), 130, 20, 11) }}>{fmt(gastos)}</b></div>
         <div style={{ ...tarjeta(C.chocolate, "#FBF3E8"), gridColumn: "1 / 3", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div>
+          <div style={{ minWidth: 0 }}>
             <small style={chica}>Ahorraste</small>
             <div style={{ fontSize: 11.5, opacity: 0.8, marginTop: 2 }}>{ahorro >= 0 ? (hist ? "en " + offsets.length + (offsets.length === 1 ? " mes te quedaron " : " meses te quedaron ") : "te quedaron ") + fmt(ahorro) : "gastaste " + fmt(-ahorro) + " más de lo que entró"}</div>
           </div>
-          <b style={{ fontFamily: FONT_TITLE, fontSize: 24, fontWeight: 800, color: ahorro >= 0 ? C.lime : "#FFA17A" }}>{pct === null ? "—" : pct + "%"}</b>
+          <b style={{ fontFamily: FONT_TITLE, fontSize: 24, fontWeight: 800, color: ahorro >= 0 ? C.lime : "#FFA17A", flex: "none", marginLeft: 10 }}>{pct === null ? "—" : pct + "%"}</b>
         </div>
       </div>
 

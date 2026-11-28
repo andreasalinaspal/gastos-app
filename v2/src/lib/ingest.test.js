@@ -356,3 +356,21 @@ describe("parseMoney — separador al final", () => {
     expect(parseMoney("US$ 4.86")).toBe(4.86);
   });
 });
+
+import { matchPaymentMethod as matchPM } from "./ingest";
+describe("los últimos 4 guardados en la tarjeta (F98)", () => {
+  const medios = [
+    { id: "bbva1", type: "credito", name: "BBVA Visa Free", ultimos4: "1849" },
+    { id: "bbva2", type: "credito", name: "BBVA Otra", ultimos4: "5555" },
+  ];
+  it("reconoce la tarjeta exacta aunque el banco sea el mismo", () => {
+    expect(matchPM("BBVA ••1849", medios)).toBe("bbva1");
+    expect(matchPM("BBVA ••5555", medios)).toBe("bbva2");
+  });
+  it("sin últimos 4 sigue reconociendo por el nombre, como antes", () => {
+    expect(matchPM("BBVA", [{ id: "x", type: "credito", name: "BBVA Visa" }])).toBe("x");
+  });
+  it("una tarjeta archivada no se reconoce", () => {
+    expect(matchPM("BBVA ••1849", [{ ...medios[0], archived: true }])).toBeNull();
+  });
+});
