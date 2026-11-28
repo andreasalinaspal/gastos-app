@@ -78,8 +78,16 @@ export default function Login({
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <input type="email" autoComplete="email" placeholder="Correo electrónico" value={authEmail} onChange={e => { setAuthEmail(e.target.value); setAuthError(""); }} style={campo} />
           <div style={{ position: "relative" }}>
-            <input type={verClave ? "text" : "password"} autoComplete={authTab === "login" ? "current-password" : "new-password"} placeholder="Contraseña" value={authPass} onChange={e => { setAuthPass(e.target.value); setAuthError(""); }} onKeyDown={e => e.key === "Enter" && (authTab === "login" ? signIn() : signUp())} style={{ ...campo, paddingRight: 64 }} />
-            <button type="button" onClick={() => setVerClave(v => !v)} aria-label={verClave ? "Ocultar contraseña" : "Mostrar contraseña"} style={{ position: "absolute", right: 6, top: 6, height: 40, padding: "0 12px", border: "none", background: "transparent", color: C.chocolate, fontFamily: "inherit", fontSize: 13, fontWeight: 800, cursor: "pointer" }}>{verClave ? "Ocultar" : "Ver"}</button>
+            <input type={verClave ? "text" : "password"} autoComplete={authTab === "login" ? "current-password" : "new-password"} placeholder="Contraseña" value={authPass} onChange={e => { setAuthPass(e.target.value); setAuthError(""); }} onKeyDown={e => e.key === "Enter" && (authTab === "login" ? signIn() : signUp())} style={{ ...campo, paddingRight: 54 }} />
+            <button type="button" onClick={() => setVerClave(v => !v)} aria-label={verClave ? "Ocultar contraseña" : "Mostrar contraseña"} style={{ position: "absolute", right: 6, top: 6, width: 40, height: 40, border: "none", background: "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              {verClave ? (
+                /* ojo abierto: se está viendo la contraseña */
+                <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.7 9.2 1.5 12c1.2 2.8 5 7 10.5 7s9.3-4.2 10.5-7C21.3 9.2 17.5 5 12 5z" fill="#2B0A0F" /><circle cx="12" cy="12" r="3.6" fill="#FBF3E8" /><circle cx="12" cy="12" r="1.7" fill="#2B0A0F" /></svg>
+              ) : (
+                /* ojo cerrado: la contraseña está oculta */
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B0A0F" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10c2.2 3.4 5.2 5 9 5s6.8-1.6 9-5" /><path d="M6.2 14.2L4.4 16.6M12 15.8V18.6M17.8 14.2l1.8 2.4" /></svg>
+              )}
+            </button>
           </div>
           {authTab === "register" && <input type="tel" placeholder="Celular (opcional)" value={authPhone} onChange={e => setAuthPhone(e.target.value)} style={campo} />}
           {authError && (
