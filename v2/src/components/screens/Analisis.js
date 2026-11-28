@@ -170,7 +170,12 @@ export default function Analisis({ data, offset, fmt }) {
       </div>
 
       {cats.length > 0 ? (
-        <div style={{ background: "rgba(255,255,255,0.32)", borderRadius: 20, padding: 16, marginTop: 12 }}>
+        <div style={{ position: "relative", background: "rgba(255,255,255,0.32)", borderRadius: 20, padding: 16, marginTop: 12 }}>
+          {selDona !== null && cats[selDona] && (
+            <button onClick={(e) => { e.stopPropagation(); setDetalle(cats[selDona]); }} style={{ position: "absolute", top: 12, right: 12, border: 0, borderRadius: 14, padding: "7px 12px", background: C.lime, color: C.chocolate, fontFamily: "inherit", fontSize: 12.5, fontWeight: 800, cursor: "pointer" }}>
+              Ver gastos ›
+            </button>
+          )}
           <div style={{ position: "relative", width: 224, height: 224, margin: "4px auto 0" }}>
             <svg viewBox="0 0 100 100" style={{ width: "100%", height: "100%", transform: "rotate(-90deg)" }}>
               {(() => { let acc = 0; return cats.map((c, i) => {
@@ -181,16 +186,10 @@ export default function Analisis({ data, offset, fmt }) {
             {(() => {
               const sc = selDona !== null ? cats[selDona] : null;
               return (
-                <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none", padding: "0 44px", textAlign: "center" }}>
+                <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none", padding: "0 44px", textAlign: "center", fontFamily: "inherit" }}>
                   <small style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 1.3, textTransform: "uppercase", color: C.muted }}>{sc ? sc.emoji + " " + sc.name : "Total"}</small>
                   <b style={{ fontFamily: FONT_TITLE, fontSize: (sc ? sc.amount : totalCats) >= 100000 ? 18 : 22, letterSpacing: -0.5, marginTop: 2 }}>{fmt(sc ? sc.amount : totalCats)}</b>
-                  {sc ? (
-                    <button onClick={(e) => { e.stopPropagation(); setDetalle(sc); }} style={{ pointerEvents: "auto", marginTop: 6, border: 0, borderRadius: 12, padding: "5px 11px", background: C.lime, color: C.chocolate, fontSize: 11.5, fontWeight: 800, cursor: "pointer" }}>
-                      {Math.round(sc.amount / totalCats * 100)}% · Ver gastos ›
-                    </button>
-                  ) : (
-                    <span style={{ fontSize: 11.5, color: C.muted, fontWeight: 600, marginTop: 2 }}>{cats.length} {cats.length === 1 ? "categoría" : "categorías"}</span>
-                  )}
+                  <span style={{ fontSize: 11.5, color: C.muted, fontWeight: 600, marginTop: 2 }}>{sc ? Math.round(sc.amount / totalCats * 100) + "% del total" : cats.length + (cats.length === 1 ? " categoría" : " categorías")}</span>
                 </div>
               );
             })()}
