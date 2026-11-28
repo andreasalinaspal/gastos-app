@@ -3,6 +3,7 @@ import { C, FONT_BODY, FONT_TITLE, inputStyle } from "../../theme";
 import { sharedStyle } from "../shared/globalStyles";
 import { hasSignificantData } from "../../lib/sync";
 import { downloadBackup, readLocalBlob } from "../../lib/export";
+import { Segmentado } from "../shared/Segmentado";
 
 const fmtFecha = (iso) => {
   if (!iso) return "desconocida";
@@ -29,6 +30,7 @@ export default function Login({
   // poder llegar a ellos aunque la nube no responda.
   const [localBlob, setLocalBlob] = useState(null);
   const [showRescate, setShowRescate] = useState(false);
+  const [verClave, setVerClave] = useState(false); // mostrar/ocultar la contraseña
   useEffect(() => {
     const b = readLocalBlob();
     if (hasSignificantData(b)) setLocalBlob(b);
@@ -37,7 +39,7 @@ export default function Login({
   if (showRescate && localBlob) {
     const nGastos = localBlob.expenses?.length || 0;
     return (
-      <div style={{ fontFamily: FONT_BODY, position: "fixed", inset: 0, background: C.beige, display: "flex", flexDirection: "column", overflowY: "auto", padding: "56px 28px 40px" }}>
+      <div style={{ fontFamily: FONT_BODY, position: "fixed", inset: 0, background: C.lavender, display: "flex", flexDirection: "column", overflowY: "auto", padding: "56px 28px 40px" }}>
         <style>{sharedStyle}</style>
         <button onClick={() => setShowRescate(false)} style={{ alignSelf: "flex-start", background: "none", border: "none", color: C.muted, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginBottom: 20, padding: 0 }}>‹ Volver</button>
         <div style={{ fontSize: 28, fontWeight: 900, color: C.black, fontFamily: FONT_TITLE, marginBottom: 10 }}>Tus datos están aquí</div>
@@ -46,7 +48,7 @@ export default function Login({
         </div>
         <div style={{ background: "#fff", borderRadius: 16, padding: 20, marginBottom: 22, border: "1px solid #E8E4DA" }}>
           <div style={{ fontSize: 13, color: C.muted, marginBottom: 4 }}>Gastos registrados</div>
-          <div style={{ fontSize: 30, fontWeight: 900, color: C.purple, fontFamily: FONT_TITLE, marginBottom: 12 }}>{nGastos}</div>
+          <div style={{ fontSize: 30, fontWeight: 900, color: C.chocolate, fontFamily: FONT_TITLE, marginBottom: 12 }}>{nGastos}</div>
           <div style={{ fontSize: 13, color: C.muted }}>Último cambio</div>
           <div style={{ fontSize: 14, fontWeight: 600, color: C.black }}>{fmtFecha(ultimoCambio(localBlob))}</div>
         </div>
@@ -63,32 +65,34 @@ export default function Login({
     );
   }
 
+  const campo = { ...inputStyle, color: C.chocolate, background: "#FBF3E8", border: "2px solid transparent", borderRadius: 14, height: 52, padding: "0 16px", fontSize: 15.5 };
   return (
-    <div style={{ fontFamily: FONT_BODY, position: "fixed", inset: 0, background: C.beige, display: "flex", flexDirection: "column", overflowY: "auto" }}>
+    <div style={{ fontFamily: FONT_BODY, position: "fixed", inset: 0, background: C.lavender, display: "flex", flexDirection: "column", overflowY: "auto" }}>
       <style>{sharedStyle}</style>
-      <div style={{ padding: "72px 32px 24px", textAlign: "center" }}>
-        <div style={{ fontSize: 54, fontWeight: 900, color: C.purple, letterSpacing: -2, marginBottom: 6, fontFamily: FONT_TITLE }}>Qori<span style={{ color: C.orange }}>.</span></div>
-        <div style={{ fontSize: 15, color: C.muted }}>Controla tus gastos, sin complicaciones.</div>
+      <div style={{ padding: "76px 32px 28px", textAlign: "center" }}>
+        <div style={{ fontSize: 64, fontWeight: 900, color: C.chocolate, letterSpacing: -2.5, marginBottom: 8, fontFamily: FONT_TITLE, fontStyle: "italic", lineHeight: 1 }}>Qori<span style={{ color: "#fff" }}>.</span></div>
+        <div style={{ fontSize: 15, color: "rgba(43,10,15,0.75)", fontWeight: 600 }}>Controla tus gastos, sin complicaciones.</div>
       </div>
-      <div style={{ padding: "0 28px", flex: 1 }}>
-        <div style={{ display: "flex", background: "#E8E4DA", borderRadius: 12, padding: 4, marginBottom: 24 }}>
-          {["login","register"].map(t => (
-            <button key={t} onClick={() => { setAuthTab(t); setAuthError(""); }} style={{ flex: 1, padding: "10px 0", borderRadius: 9, background: authTab === t ? "#fff" : "transparent", border: "none", fontSize: 14, fontWeight: 700, color: authTab === t ? C.black : C.muted, cursor: "pointer", fontFamily: "inherit", transition: "all 0.2s" }}>{t === "login" ? "Iniciar sesión" : "Registrarme"}</button>
-          ))}
-        </div>
+      <div style={{ padding: "0 24px", flex: 1, width: "100%", maxWidth: 430, margin: "0 auto" }}>
+        <Segmentado opciones={[{ id: "login", label: "Iniciar sesión" }, { id: "register", label: "Registrarme" }]} valor={authTab} onChange={(t) => { setAuthTab(t); setAuthError(""); }} style={{ marginBottom: 22 }} />
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <input type="email" placeholder="Correo electrónico" value={authEmail} onChange={e => { setAuthEmail(e.target.value); setAuthError(""); }} style={{ ...inputStyle, color: C.black }} />
-          <input type="password" placeholder="Contraseña" value={authPass} onChange={e => { setAuthPass(e.target.value); setAuthError(""); }} onKeyDown={e => e.key === "Enter" && (authTab === "login" ? signIn() : signUp())} style={{ ...inputStyle, color: C.black }} />
-          {authTab === "register" && <input type="tel" placeholder="Celular (opcional)" value={authPhone} onChange={e => setAuthPhone(e.target.value)} style={{ ...inputStyle, color: C.black }} />}
-          {authError && <div style={{ fontSize: 13, fontWeight: 600, textAlign: "center", color: authError.startsWith("✓") ? C.green : C.orange }}>{authError}</div>}
-          <button onClick={authTab === "login" ? signIn : signUp} disabled={authLoading} style={{ width: "100%", padding: 16, borderRadius: 14, background: C.lime, color: C.chocolate, border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", opacity: authLoading ? 0.7 : 1, marginTop: 4 }}>
+          <input type="email" autoComplete="email" placeholder="Correo electrónico" value={authEmail} onChange={e => { setAuthEmail(e.target.value); setAuthError(""); }} style={campo} />
+          <div style={{ position: "relative" }}>
+            <input type={verClave ? "text" : "password"} autoComplete={authTab === "login" ? "current-password" : "new-password"} placeholder="Contraseña" value={authPass} onChange={e => { setAuthPass(e.target.value); setAuthError(""); }} onKeyDown={e => e.key === "Enter" && (authTab === "login" ? signIn() : signUp())} style={{ ...campo, paddingRight: 64 }} />
+            <button type="button" onClick={() => setVerClave(v => !v)} aria-label={verClave ? "Ocultar contraseña" : "Mostrar contraseña"} style={{ position: "absolute", right: 6, top: 6, height: 40, padding: "0 12px", border: "none", background: "transparent", color: C.chocolate, fontFamily: "inherit", fontSize: 13, fontWeight: 800, cursor: "pointer" }}>{verClave ? "Ocultar" : "Ver"}</button>
+          </div>
+          {authTab === "register" && <input type="tel" placeholder="Celular (opcional)" value={authPhone} onChange={e => setAuthPhone(e.target.value)} style={campo} />}
+          {authError && (
+            <div style={{ fontSize: 13, fontWeight: 700, textAlign: "center", color: C.chocolate, background: authError.startsWith("✓") ? "rgba(212,222,46,0.7)" : "rgba(255,255,255,0.55)", borderRadius: 12, padding: "10px 14px" }}>{authError}</div>
+          )}
+          <button onClick={authTab === "login" ? signIn : signUp} disabled={authLoading} style={{ width: "100%", height: 54, borderRadius: 16, background: C.lime, color: C.chocolate, border: "none", fontSize: 16.5, fontWeight: 800, cursor: "pointer", fontFamily: "inherit", marginTop: 4 }}>
             {authLoading ? "Cargando..." : authTab === "login" ? "Entrar" : "Crear cuenta"}
           </button>
-          <button onClick={enterDemo} style={{ padding: "12px 0", background: "transparent", border: "none", color: C.purple, fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+          <button onClick={enterDemo} style={{ padding: "12px 0", background: "transparent", border: "none", color: C.chocolate, fontSize: 14, fontWeight: 800, textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>
             Probar con datos de ejemplo →
           </button>
           {localBlob && (
-            <button onClick={() => setShowRescate(true)} style={{ padding: "2px 0 10px", background: "transparent", border: "none", color: C.muted, fontSize: 13, fontWeight: 600, textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>
+            <button onClick={() => setShowRescate(true)} style={{ padding: "2px 0 10px", background: "transparent", border: "none", color: "rgba(43,10,15,0.7)", fontSize: 13, fontWeight: 700, textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>
               Tengo datos guardados en este dispositivo
             </button>
           )}

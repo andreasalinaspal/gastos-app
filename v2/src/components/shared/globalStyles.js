@@ -6,7 +6,7 @@ export const sharedStyle = `
     @keyframes spin { to{transform:rotate(360deg)} }
     @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
     @keyframes ripple { 0%{opacity:0.6;transform:scale(0.85)} 100%{opacity:0;transform:scale(1.15)} }
-    input:focus { border-color: #6C5CE7 !important; outline: none; }
+    input:focus { border-color: #2B0A0F !important; outline: none; }
     input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
     input[type="number"] { -moz-appearance: textfield; }
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; margin: 0; }
