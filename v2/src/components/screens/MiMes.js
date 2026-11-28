@@ -3,6 +3,7 @@ import { C, FONT_TITLE, cardStyle, inputStyle } from "../../theme";
 import { TrashIcon } from "../shared/icons";
 import { MONTHS_SHORT, DAYS, getMonthShort } from "../../lib/dates";
 import { useStore } from "../../state/store";
+import { Segmentado } from "../shared/Segmentado";
 import { curOf } from "../../lib/cycles";
 import { fechaEfectiva, esRecibido, curOfIngreso, tasaDeIngreso, montoEnSoles } from "../../lib/ingresos";
 import { sumUSD } from "../../state/selectors";
@@ -57,18 +58,10 @@ export default function MiMes({
           </div>
           <div style={{ borderBottom: "3px solid " + C.chocolate, marginTop: 6, width: 70, marginBottom: 16 }} />
         </div>
-        <div style={{ display: "flex", gap: 0, padding: "0 24px", marginBottom: 20, overflowX: "auto" }}>
-          {mtabs.map(t => (
-            <button key={t.label} onClick={() => { setMonthTab(t.val); setMiMesSubTab("balance"); }} style={{ padding: "8px 14px", fontSize: 13, fontWeight: monthTab === t.val ? 700 : 500, color: monthTab === t.val ? C.chocolate : C.muted, background: "none", border: "none", borderBottom: monthTab === t.val ? "2.5px solid " + C.chocolate : "2.5px solid transparent", cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>{t.label}</button>
-          ))}
-        </div>
+        <Segmentado opciones={mtabs.map(t => ({ id: t.val, label: t.label }))} valor={monthTab} onChange={(v) => { setMonthTab(v); setMiMesSubTab("balance"); }} style={{ margin: "0 20px 14px" }} />
         {/* Sub-tabs */}
         {monthTab !== "hist" && (
-          <div style={{ display: "flex", background: "#E8E4DA", borderRadius: 12, padding: 4, margin: "0 16px 16px" }}>
-            {[{id:"balance",label:"Balance"},{id:"presupuesto",label:"Presupuesto"}].map(t => (
-              <button key={t.id} onClick={() => setMiMesSubTab(t.id)} style={{ flex: 1, padding: "9px 0", borderRadius: 9, border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: miMesSubTab === t.id ? 700 : 500, color: miMesSubTab === t.id ? C.black : C.muted, background: miMesSubTab === t.id ? "#fff" : "transparent", boxShadow: miMesSubTab === t.id ? "0 1px 4px rgba(0,0,0,0.08)" : "none", transition: "all 0.2s" }}>{t.label}</button>
-            ))}
-          </div>
+          <Segmentado opciones={[{ id: "balance", label: "Balance" }, { id: "presupuesto", label: "Presupuesto" }]} valor={miMesSubTab} onChange={setMiMesSubTab} style={{ margin: "0 20px 16px" }} />
         )}
         {monthTab === "hist" ? (
           <div style={{ padding: "0 24px" }}>

@@ -13,6 +13,7 @@ import { InboxBanner } from "../shared/InboxSheet";
 import { agendaDePagos, parseFecha } from "../../lib/abonos";
 import { renovacionesCercanas } from "../../lib/suscripciones";
 import { useState } from "react";
+import { Segmentado } from "../shared/Segmentado";
 
 export default function Home({
   fmt, curMonth, todayTotal, todayTotalUSD, recentExp, budgetAlerts,
@@ -75,12 +76,7 @@ export default function Home({
           </button>
         </div>
         {/* F89: Hoy / Este mes */}
-        <div style={{ display: "flex", background: "rgba(255,255,255,0.4)", borderRadius: 14, padding: 4, margin: "14px 20px 0" }}>
-          {[["hoy", "Hoy"], ["mes", "Este mes"]].map(([v, l]) => (
-            <button key={v} onClick={() => elegirPeriodo(v)}
-              style={{ flex: 1, border: "none", padding: "9px 0", borderRadius: 11, fontFamily: "inherit", fontSize: 14, fontWeight: 800, cursor: "pointer", background: periodo === v ? C.chocolate : "transparent", color: periodo === v ? C.lime : C.chocolate }}>{l}</button>
-          ))}
-        </div>
+        <Segmentado opciones={[{ id: "hoy", label: "Hoy" }, { id: "mes", label: "Este mes" }]} valor={periodo} onChange={elegirPeriodo} style={{ margin: "14px 20px 0" }} />
         {/* Total del período elegido */}
         <div style={{ textAlign: "center", padding: "20px 0 8px" }}>
           <div style={{ fontSize: 11, color: "rgba(43,10,15,0.72)", fontWeight: 700, letterSpacing: 1.5, marginBottom: 4 }}>{verMes ? "ESTE MES GASTASTE" : "HOY GASTASTE"}</div>
