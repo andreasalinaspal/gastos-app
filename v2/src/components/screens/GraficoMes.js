@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { C } from "../../theme";
+import { MONTHS_SHORT } from "../../lib/dates";
 
 // F110: el gráfico del Inicio para "Este mes": una línea con el gasto día a día.
 // Toca o desliza el dedo y un marcador va a ese día, con una burbuja que dice
@@ -58,7 +59,7 @@ export default function GraficoMes({ items, hoy, fmt }) {
         onPointerDown={(e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} desde(e); }}
         onPointerMove={(e) => { if (e.buttons || e.pointerType === "mouse") desde(e); }}>
         <div style={{ position: "absolute", top: 0, left: izquierda, width: ANCHO, zIndex: 5, background: C.chocolate, color: "#FBF3E8", borderRadius: 12, padding: "7px 10px", fontSize: 11.5, lineHeight: 1.45, boxShadow: "0 6px 18px rgba(43,10,15,0.3)", pointerEvents: "none" }}>
-          <b style={{ display: "block", fontSize: 12, color: C.lime }}>Día {s + 1}</b>
+          <b style={{ display: "block", fontSize: 12, color: C.lime }}>{s + 1} {MONTHS_SHORT[hoy.getMonth()].toLowerCase()}</b>
           {dia[s] > 0 ? "Gastaste " + fmt(dia[s]) : "No gastaste"}
           {top3Dia(s).map(([nombre, c]) => (
             <div key={nombre} style={{ display: "flex", justifyContent: "space-between", gap: 8, opacity: 0.9, fontSize: 11 }}>

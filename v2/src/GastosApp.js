@@ -149,8 +149,12 @@ export default function App() {
   const [showBudgetFeatureModal, setShowBudgetFeatureModal] = useState(() => {
     try { return !localStorage.getItem('qori-budget-feature-seen-v2'); } catch(e) { return false; }
   });
+  // El aviso "Corregimos algo importante" (saldo del mes anterior) ya no se muestra.
+  // Se deja la marca de "visto" puesta porque el arrastre automático del saldo al
+  // iniciar un mes (más abajo) solo corre cuando esa marca existe.
   const [showCarryoverModal, setShowCarryoverModal] = useState(() => {
-    try { return !localStorage.getItem('qori-balance-carryover-seen-v1'); } catch(e) { return false; }
+    try { localStorage.setItem('qori-balance-carryover-seen-v1', '1'); } catch(e) {}
+    return false;
   });
   const [carryoverSlide, setCarryoverSlide] = useState(0);
 
