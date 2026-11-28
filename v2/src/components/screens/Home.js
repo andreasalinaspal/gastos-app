@@ -46,7 +46,7 @@ export default function Home({
         {/* Header */}
         <div style={{ padding: "52px 28px 0", display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
           <div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(43,10,15,0.55)", letterSpacing: 1.5, marginBottom: 6 }}>{getToday()}</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(43,10,15,0.72)", letterSpacing: 1.5, marginBottom: 6 }}>{getToday()}</div>
             <h1 style={{ fontSize: 36, fontWeight: 900, color: C.chocolate, margin: 0, fontStyle: "italic", letterSpacing: -1, fontFamily: FONT_TITLE }}>Hola, {data.userName || "👋"}.</h1>
           </div>
           <button onClick={() => setShowNotifPanel(true)} style={{ position: "relative", width: 40, height: 40, borderRadius: "50%", background: "rgba(255,255,255,0.15)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 6 }}>
@@ -58,7 +58,7 @@ export default function Home({
         </div>
         {/* Today total */}
         <div style={{ textAlign: "center", padding: "20px 0 8px" }}>
-          <div style={{ fontSize: 11, color: "rgba(43,10,15,0.55)", fontWeight: 700, letterSpacing: 1.5, marginBottom: 4 }}>HOY GASTASTE</div>
+          <div style={{ fontSize: 11, color: "rgba(43,10,15,0.72)", fontWeight: 700, letterSpacing: 1.5, marginBottom: 4 }}>HOY GASTASTE</div>
           <div style={{ fontSize: 48, fontWeight: 900, color: C.chocolate, letterSpacing: -2, fontFamily: FONT_TITLE }}>{fmt(todayTotal)}</div>
           {/* Los dólares no se suman a los soles: van como línea aparte (F10) */}
           {todayTotalUSD > 0 && (
@@ -86,7 +86,7 @@ export default function Home({
           </div>
         ) : (
           <div style={{ textAlign: "center", padding: "24px 28px 0" }}>
-            <div style={{ fontSize: 14, color: "rgba(43,10,15,0.5)", lineHeight: 1.6 }}>Toca <strong style={{ color: C.chocolate }}>+</strong> para registrar tu primer gasto</div>
+            <div style={{ fontSize: 14, color: "rgba(43,10,15,0.72)", lineHeight: 1.6 }}>Toca <strong style={{ color: C.chocolate }}>+</strong> para registrar tu primer gasto</div>
           </div>
         )}
         {/* Bandeja (F8): compras de Apple Pay esperando categoría. Solo aparece
@@ -232,7 +232,7 @@ export default function Home({
         <div style={{ padding: "20px 20px 0", flex: 1 }}>
           {recentExp.length > 0 && (
             <>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(43,10,15,0.45)", letterSpacing: 1.5, marginBottom: 10 }}>ÚLTIMOS MOVIMIENTOS</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(43,10,15,0.72)", letterSpacing: 1.5, marginBottom: 10 }}>ÚLTIMOS MOVIMIENTOS</div>
               {recentExp.map(mov => mov.tipo === "pago-tc" ? (() => {
                 const p = mov.p;
                 const tc = (data.paymentMethods || []).find(m => m.id === p.cardId);
@@ -241,7 +241,7 @@ export default function Home({
                     <div style={{ display: "flex", alignItems: "center" }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 15, fontWeight: 500, color: "rgba(43,10,15,0.9)" }}>Pago a {tc ? tc.name : "tu tarjeta"}</div>
-                        <div style={{ fontSize: 12, color: "rgba(43,10,15,0.45)", marginTop: 2 }}>
+                        <div style={{ fontSize: 12, color: "rgba(43,10,15,0.72)", marginTop: 2 }}>
                           💳 Pago de tarjeta · {mov.fecha.toLocaleDateString("es-PE", { day: "numeric", month: "short" })}
                         </div>
                       </div>
@@ -252,13 +252,13 @@ export default function Home({
                   </div>
                 );
               })() : (() => { const e = mov.e; return (
-                <div key={e.id} style={{ background: "rgba(255,255,255,0.1)", borderRadius: 14, padding: "12px 16px", marginBottom: 8 }}>
+                <div key={e.id} style={{ background: "rgba(255,255,255,0.32)", borderRadius: 14, padding: "12px 16px", marginBottom: 8 }}>
                   {editExpId === e.id ? (
                     <div>
                       <input type="text" value={editExpDesc} onChange={ev => setEditExpDesc(ev.target.value)} placeholder="Descripción" style={{ ...inputStyle, color: C.black, marginBottom: 8, fontSize: 14, padding: "8px 12px" }} />
                       <input type="number" value={editExpAmt} onChange={ev => setEditExpAmt(ev.target.value)} inputMode="decimal" placeholder="Monto" style={{ ...inputStyle, color: C.black, marginBottom: 8, fontSize: 14, padding: "8px 12px" }} />
                       <div style={{ marginBottom: 8 }}>
-                        <div style={{ fontSize: 12, fontWeight: 700, color: "rgba(43,10,15,0.5)", marginBottom: 4 }}>Fecha</div>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: "rgba(43,10,15,0.72)", marginBottom: 4 }}>Fecha</div>
                         <input type="date" value={editExpDate} onChange={ev => setEditExpDate(ev.target.value)} style={{ ...inputStyle, color: C.black, fontSize: 14, padding: "8px 12px" }} />
                       </div>
                       <div style={{ marginBottom: 10 }}>
@@ -271,7 +271,7 @@ export default function Home({
                         />
                       </div>
                       <div style={{ marginBottom: 10 }}>
-                        <div style={{ fontSize: 12, fontWeight: 700, color: "rgba(43,10,15,0.5)", marginBottom: 6 }}>Medio de pago</div>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: "rgba(43,10,15,0.72)", marginBottom: 6 }}>Medio de pago</div>
                         <PaymentMethodPicker dark value={editExpPm !== undefined ? editExpPm : (e.paymentMethodId ?? null)} onChange={setEditExpPm} />
                       </div>
                       <div style={{ display: "flex", gap: 8 }}>
@@ -283,13 +283,13 @@ export default function Home({
                     <div style={{ display: "flex", alignItems: "center" }}>
                       <div style={{ flex: 1, cursor: "pointer" }} onClick={() => { setEditExpId(e.id); setEditExpDesc(e.description); setEditExpAmt(String(e.amount)); setEditExpDate(new Date(e.date).toISOString().split("T")[0]); }}>
                         <div style={{ fontSize: 15, fontWeight: 500, color: "rgba(43,10,15,0.9)" }}>{e.description}</div>
-                        <div style={{ fontSize: 12, color: "rgba(43,10,15,0.45)", marginTop: 2, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                        <div style={{ fontSize: 12, color: "rgba(43,10,15,0.72)", marginTop: 2, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                           <span>{e.category ? `${e.category.emoji} ${e.category.name}${e.subcategory ? " · " + e.subcategory.name : ""} · ` : ""}{new Date(e.date).toLocaleDateString("es-PE", { day: "numeric", month: "short" })}</span>
                           <PmChip dark pm={(data.paymentMethods || []).find(m => m.id === e.paymentMethodId)} />
                         </div>
                       </div>
                       <span style={{ fontSize: 16, fontWeight: 600, color: "rgba(43,10,15,0.9)", marginRight: 10 }}>-{curOf(e) === "USD" ? fmtWith(e.amount, "USD") : fmt(e.amount)}</span>
-                      <button onClick={() => deleteExpense(e.id)} style={{ background: "rgba(255,255,255,0.15)", border: "none", borderRadius: 8, padding: 8, cursor: "pointer" }}><TrashIcon size={16} color="rgba(255,255,255,0.7)" /></button>
+                      <button onClick={() => deleteExpense(e.id)} style={{ background: "#2B0A0F", border: "none", borderRadius: 8, padding: 8, cursor: "pointer" }}><TrashIcon size={16} color="#FBF3E8" /></button>
                     </div>
                   )}
                 </div>
