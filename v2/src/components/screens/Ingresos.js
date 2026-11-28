@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { C, FONT_TITLE, cardStyle, inputStyle } from "../../theme";
 import { fmtWith } from "../../lib/format";
 import { PlusIcon, TrashIcon } from "../shared/icons";
@@ -73,6 +74,13 @@ export default function Ingresos({
   editExtraCategory, setEditExtraCategory, saveExtraEdit,
 }) {
   const data = useStore(s => s.data);
+  // F83: los extras de meses anteriores también se pueden ver y corregir (fecha,
+  // monto, categoría). Antes la lista solo mostraba el mes actual y los de abril a
+  // octubre, que quedaron con una fecha provisoria, no tenían por dónde editarse.
+  const [verMes, setVerMes] = useState(null);
+  const mesVisto = verMes || curMonth;
+  const mesesConExtras = [...new Set(data.incomeExtra.map(i => i.month).filter(m => m && m !== curMonth))]
+    .sort((a, b) => { const pa = parseEtiqueta(a), pb = parseEtiqueta(b); return pa && pb ? (pb.anio * 12 + pb.mes) - (pa.anio * 12 + pa.mes) : 0; });
     const delMes = [...data.incomeFixed, ...data.incomeExtra].filter(i => i.month === curMonth);
     const totalInc = Math.round(delMes.reduce((s, i) => s + montoEnSoles(i), 0) * 100) / 100;
     // F22: lo que ya entró vs. lo que falta. El número grande es lo recibido.
@@ -197,6 +205,19 @@ export default function Ingresos({
             <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, letterSpacing: 1.5, textTransform: "uppercase" }}>Ingresos extra</div>
             <button onClick={() => setShowAddExtra(!showAddExtra)} style={{ width: 34, height: 34, borderRadius: "50%", background: C.chocolate, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><PlusIcon size={18} color="#D4DE2E" /></button>
           </div>
+          {mesesConExtras.length > 0 && (
+            <div style={{ display: "flex", gap: 8, overflowX: "auto", marginBottom: 12, paddingBottom: 2 }}>
+              {[curMonth, ...mesesConExtras].map(m => {
+                const sel = m === mesVisto;
+                return (
+                  <button key={m} onClick={() => setVerMes(m === curMonth ? null : m)}
+                    style={{ flexShrink: 0, padding: "6px 13px", borderRadius: 20, border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 12.5, fontWeight: 700, background: sel ? C.chocolate : "rgba(255,255,255,0.45)", color: sel ? C.lime : C.chocolate, whiteSpace: "nowrap" }}>
+                    {m === curMonth ? "Este mes" : m}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {showAddExtra && (
             <div style={{ ...cardStyle, padding: 16, marginBottom: 12, animation: "slideUp 0.2s ease" }}>
               <input type="text" placeholder="Nombre (ej: Freelance)" value={newExtraName} onChange={e => setNewExtraName(e.target.value)} style={{ ...inputStyle, marginBottom: 10, color: C.black }} />
@@ -208,7 +229,7 @@ export default function Ingresos({
               <button onClick={addExtra} style={{ width: "100%", padding: 12, borderRadius: 12, background: C.green, color: "#fff", border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Agregar</button>
             </div>
           )}
-          {data.incomeExtra.filter(i => i.month === curMonth).map(i => (
+          {data.incomeExtra.filter(i => i.month === mesVisto).map(i => (
             <div key={i.id} style={{ ...cardStyle, padding: "14px 16px", marginBottom: 10 }}>
               {editExtraId === i.id ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -251,7 +272,7 @@ export default function Ingresos({
               )}
             </div>
           ))}
-          {data.incomeExtra.filter(i => i.month === curMonth).length === 0 && !showAddExtra && <div style={{ ...cardStyle, textAlign: "center", color: C.muted, fontSize: 13, padding: 20 }}>Sin ingresos extra</div>}
+          {data.incomeExtra.filter(i => i.month === mesVisto).length === 0 && !showAddExtra && <div style={{ ...cardStyle, textAlign: "center", color: C.muted, fontSize: 13, padding: 20 }}>Sin ingresos extra</div>}
         </div>
       </div>
     );
