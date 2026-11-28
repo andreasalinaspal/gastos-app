@@ -12,6 +12,7 @@ import { CategoryPicker } from "../shared/CategoryPicker";
 import { InboxBanner } from "../shared/InboxSheet";
 import { agendaDePagos, parseFecha } from "../../lib/abonos";
 import { renovacionesCercanas } from "../../lib/suscripciones";
+import { useState } from "react";
 
 export default function Home({
   fmt, curMonth, todayTotal, todayTotalUSD, recentExp, budgetAlerts,
@@ -25,9 +26,25 @@ export default function Home({
   const data = useStore(s => s.data);
   const setTab = useStore(s => s.setTab);
     const monthExps = data.expenses.filter(e => e.month === curMonth);
-    // F35: los pagos de tarjeta entran al gráfico como su propia categoría.
-    const topCats = buildCatMap([...monthExps, ...pagosComoGastos(data, curMonth)].filter(isPEN)).slice(0, 5);
+    // F89: el gráfico de arriba se puede ver de HOY o del MES. Los dos con el
+    // mismo criterio de caja que Mi Mes: lo comprado con tarjeta no cuenta hasta
+    // que se paga la tarjeta, y el pago entra como su propia categoría (F35).
+    const [periodo, setPeriodo] = useState(() => {
+      try { return localStorage.getItem("qori-home-periodo") === "mes" ? "mes" : "hoy"; } catch (e) { return "hoy"; }
+    });
+    const elegirPeriodo = (p) => { setPeriodo(p); try { localStorage.setItem("qori-home-periodo", p); } catch (e) {} };
+    const idsCredito = new Set((data.paymentMethods || []).filter(m => m && m.type === "credito").map(m => m.id));
+    const sinTarjeta = (e) => isPEN(e) && !idsCredito.has(e.paymentMethodId);
+    const hoyStr = new Date().toDateString();
+    const esHoy = (e) => e && e.date && new Date(e.date).toDateString() === hoyStr;
+    const itemsMes = [...monthExps.filter(sinTarjeta), ...pagosComoGastos(data, curMonth).filter(isPEN)];
+    const itemsHoy = [...data.expenses.filter(e => esHoy(e) && sinTarjeta(e)), ...pagosComoGastos(data).filter(e => esHoy(e) && isPEN(e))];
+    const verMes = periodo === "mes";
+    const topCats = buildCatMap(verMes ? itemsMes : itemsHoy).slice(0, 5);
+    const totalMes = itemsMes.reduce((t, e) => t + (Number(e.amount) || 0), 0);
     const monthUSD = sumUSD(monthExps); // los dólares no se suman a los soles
+    const totalGrande = verMes ? totalMes : todayTotal;
+    const usdGrande = verMes ? monthUSD : todayTotalUSD;
     const maxCat = topCats[0]?.amount || 1;
     const creditCards = (data.paymentMethods || []).filter(m => m.type === "credito" && !m.archived);
     // F59: el monto grande tiene que caber en la tarjeta (124px útiles). Un solo
@@ -57,13 +74,20 @@ export default function Home({
             )}
           </button>
         </div>
-        {/* Today total */}
+        {/* F89: Hoy / Este mes */}
+        <div style={{ display: "flex", background: "rgba(255,255,255,0.4)", borderRadius: 14, padding: 4, margin: "14px 20px 0" }}>
+          {[["hoy", "Hoy"], ["mes", "Este mes"]].map(([v, l]) => (
+            <button key={v} onClick={() => elegirPeriodo(v)}
+              style={{ flex: 1, border: "none", padding: "9px 0", borderRadius: 11, fontFamily: "inherit", fontSize: 14, fontWeight: 800, cursor: "pointer", background: periodo === v ? C.chocolate : "transparent", color: periodo === v ? C.lime : C.chocolate }}>{l}</button>
+          ))}
+        </div>
+        {/* Total del período elegido */}
         <div style={{ textAlign: "center", padding: "20px 0 8px" }}>
-          <div style={{ fontSize: 11, color: "rgba(43,10,15,0.72)", fontWeight: 700, letterSpacing: 1.5, marginBottom: 4 }}>HOY GASTASTE</div>
-          <div style={{ fontSize: 48, fontWeight: 900, color: C.chocolate, letterSpacing: -2, fontFamily: FONT_TITLE }}>{fmt(todayTotal)}</div>
+          <div style={{ fontSize: 11, color: "rgba(43,10,15,0.72)", fontWeight: 700, letterSpacing: 1.5, marginBottom: 4 }}>{verMes ? "ESTE MES GASTASTE" : "HOY GASTASTE"}</div>
+          <div style={{ fontSize: 48, fontWeight: 900, color: C.chocolate, letterSpacing: -2, fontFamily: FONT_TITLE }}>{fmt(totalGrande)}</div>
           {/* Los dólares no se suman a los soles: van como línea aparte (F10) */}
-          {todayTotalUSD > 0 && (
-            <div style={{ fontSize: 13, fontWeight: 600, color: "rgba(43,10,15,0.65)", marginTop: 2 }}>+ {fmtWith(todayTotalUSD, "USD")} en dólares</div>
+          {usdGrande > 0 && (
+            <div style={{ fontSize: 13, fontWeight: 600, color: "rgba(43,10,15,0.65)", marginTop: 2 }}>+ {fmtWith(usdGrande, "USD")} en dólares</div>
           )}
         </div>
         {/* Bar chart */}
