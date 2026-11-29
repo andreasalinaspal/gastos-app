@@ -131,7 +131,41 @@ export function patrimonio(data) {
 // inversión se sigue viendo solo por el total.
 const r4 = (n) => Math.round(n * 10000) / 10000;
 const r1 = (n) => Math.round(n * 10) / 10;
+// Cuánto esperar antes de juzgar un fondo: lo que sugiere su hoja resumen
+// (`fondo.horizonteAnios`) y, si no se sabe, 90 días.
 export const DIAS_PARA_JUZGAR = 90;
+export function horizonteEnDias(inv) {
+  const a = num(inv && inv.fondo && inv.fondo.horizonteAnios);
+  return a > 0 ? Math.round(a * 365) : DIAS_PARA_JUZGAR;
+}
+
+// Los datos del fondo que ella copia de la hoja resumen: riesgo, horizonte,
+// permanencia mínima, comisión de rescate anticipado y rentabilidad por año.
+//   inv.fondo = { riesgo, horizonteAnios, permanenciaDias, comisionRescate,
+//                 rentabilidades: [{ periodo, pct }], fuente }
+// Se escriben en una sola línea ("2022: -7.43, 2023: 13.98") y se leen de vuelta.
+export function parseRentabilidades(txt) {
+  const out = [];
+  String(txt || "").split(/[,;\n]+/).forEach(par => {
+    const m = /^\s*(.+?)\s*[:=\s]\s*([-−]?\d+(?:[.,]\d+)?)\s*%?\s*$/.exec(par);
+    if (m) out.push({ periodo: m[1].trim(), pct: Number(m[2].replace("−", "-").replace(",", ".")) });
+  });
+  return out;
+}
+export const formatRentabilidades = (arr) => (arr || []).map(r => r.periodo + ": " + r.pct).join(", ");
+
+// Cuándo se puede rescatar sin pagar la comisión de rescate anticipado: cada
+// suscripción tiene su plazo, así que manda la última. null si no se sabe el plazo.
+export function rescateSinComision(inv, hoy = new Date()) {
+  const dias = num(inv && inv.fondo && inv.fondo.permanenciaDias);
+  const aportes = [...((inv && inv.aportes) || [])].sort(porFecha);
+  if (!(dias > 0) || !aportes.length) return null;
+  const ult = new Date(aportes[aportes.length - 1].fecha);
+  const libre = new Date(Date.UTC(ult.getUTCFullYear(), ult.getUTCMonth(), ult.getUTCDate() + dias, 12));
+  const hoyDia = Date.UTC(new Date(hoy).getUTCFullYear(), new Date(hoy).getUTCMonth(), new Date(hoy).getUTCDate());
+  const faltan = Math.round((Date.UTC(libre.getUTCFullYear(), libre.getUTCMonth(), libre.getUTCDate()) - hoyDia) / 86400000);
+  return { desde: libre.toISOString(), faltan: Math.max(0, faltan), libre: faltan <= 0, comision: (inv.fondo && inv.fondo.comisionRescate) || null };
+}
 
 export function resumenCuotas(inv, hoy = new Date()) {
   const aportes = [...((inv && inv.aportes) || [])].filter(a => num(a.cuotas) > 0 && num(a.precioCuota) > 0).sort(porFecha);
@@ -142,7 +176,8 @@ export function resumenCuotas(inv, hoy = new Date()) {
   // Días de calendario (6 nov → 29 nov = 23), no horas / 24.
   const diaMs = (f) => Date.UTC(...new Date(f).toISOString().slice(0, 10).split("-").map((x, i) => i === 1 ? Number(x) - 1 : Number(x)));
   const dias = Math.max(0, Math.round((diaMs(hoy) - diaMs(aportes[0].fecha)) / 86400000));
-  const base = { cuotas, precioPromedio, dias, pocoTiempo: dias < DIAS_PARA_JUZGAR, desde: aportes[0].fecha, puntos, aportes };
+  const horizonteDias = horizonteEnDias(inv);
+  const base = { cuotas, precioPromedio, dias, horizonteDias, horizonteAnios: num(inv && inv.fondo && inv.fondo.horizonteAnios) || null, pocoTiempo: dias < horizonteDias, desde: aportes[0].fecha, puntos, aportes };
   if (!puntos.length) return { ...base, valorCuota: null, pct: null, faltaPct: null, maximo: null, mostrarMaximo: false, distMax: null, umbral: null, disparado: false, recuperada: false };
   const vc = num(puntos[puntos.length - 1].valorCuota);
   const maximo = Math.max(num(inv.maxCuota), ...puntos.map(p => num(p.valorCuota)));

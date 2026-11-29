@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { totalCuentas, resumenInversion, totalInversiones, repartoInversiones, deudaTarjetas, patrimonio, conValor, conAporte, resumenCuotas, conValorCuota } from "./patrimonio";
+import { totalCuentas, resumenInversion, totalInversiones, repartoInversiones, deudaTarjetas, patrimonio, conValor, conAporte, resumenCuotas, conValorCuota, horizonteEnDias, parseRentabilidades, formatRentabilidades, rescateSinComision } from "./patrimonio";
 
 const inv = (o = {}) => ({ id: "i1", name: "IF Acciones", tipo: "fondo", moneda: "PEN", aportes: [], valores: [], ...o });
 
@@ -153,5 +153,30 @@ describe("fondo por cuotas (F121)", () => {
     const r = resumenCuotas(i, hoy);
     expect(r.cuotas).toBe(4.7968);
     expect(i.valores[i.valores.length - 1].valorCuota).toBe(166.6667);
+  });
+});
+
+describe("datos del fondo (F123)", () => {
+  const f = { aportes: [{ id: "a", fecha: "2026-11-06T17:00:00.000Z", monto: 500, cuotas: 2.9968, precioCuota: 166.842 }], valores: [{ id: "v", fecha: "2026-11-27T17:00:00.000Z", valor: 485.8, valorCuota: 162.1061 }], fondo: { horizonteAnios: 5, permanenciaDias: 30, comisionRescate: "0.5% + IGV" } };
+  it("el horizonte sale del fondo y, sin él, son 90 días", () => {
+    expect(horizonteEnDias(f)).toBe(1825);
+    expect(horizonteEnDias({})).toBe(90);
+    expect(resumenCuotas(f, new Date("2026-11-29T12:00:00Z")).horizonteDias).toBe(1825);
+    expect(resumenCuotas(f, new Date("2026-11-29T12:00:00Z")).pocoTiempo).toBe(true);
+  });
+  it("lee y escribe la rentabilidad por año", () => {
+    const r = parseRentabilidades("2022: -7.43, 2023 13.98\n2025: 33.95%");
+    expect(r).toEqual([{ periodo: "2022", pct: -7.43 }, { periodo: "2023", pct: 13.98 }, { periodo: "2025", pct: 33.95 }]);
+    expect(formatRentabilidades(r)).toBe("2022: -7.43, 2023: 13.98, 2025: 33.95");
+    expect(parseRentabilidades("")).toEqual([]);
+    expect(parseRentabilidades("Últimos 12 meses: 31.02")[0]).toEqual({ periodo: "Últimos 12 meses", pct: 31.02 });
+  });
+  it("rescate sin comisión: 30 días desde la última suscripción", () => {
+    const r = rescateSinComision(f, new Date("2026-11-29T12:00:00Z"));
+    expect(r.desde.slice(0, 10)).toBe("2026-12-06");
+    expect(r.faltan).toBe(7);
+    expect(r.libre).toBe(false);
+    expect(rescateSinComision(f, new Date("2026-12-10T12:00:00Z")).libre).toBe(true);
+    expect(rescateSinComision({ aportes: f.aportes }, new Date())).toBeNull();
   });
 });

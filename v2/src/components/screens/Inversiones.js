@@ -2,7 +2,7 @@ import { useState } from "react";
 import { C, FONT_TITLE } from "../../theme";
 import { useStore } from "../../state/store";
 import { fmtWith, genId } from "../../lib/format";
-import { totalInversiones, repartoInversiones, resumenInversion, resumenCuotas, TIPOS_INVERSION, emojiInversion, labelInversion, conValor, conValorCuota, conAporte, DIAS_PARA_JUZGAR } from "../../lib/patrimonio";
+import { totalInversiones, repartoInversiones, resumenInversion, resumenCuotas, TIPOS_INVERSION, emojiInversion, labelInversion, conValor, conValorCuota, conAporte, rescateSinComision, parseRentabilidades, formatRentabilidades } from "../../lib/patrimonio";
 import { MONTHS_SHORT } from "../../lib/dates";
 import { PantallaCompleta, Hoja, Campo, Chips, BotonLima, BotonCrema, BotonTexto, inputPlata, fechaCorta, hoyISO, aNumero } from "../shared/PlataUI";
 
@@ -180,13 +180,25 @@ function HojaInversion({ inv, onClose, onGuardar, onBorrar }) {
   const [precio, setPrecio] = useState("");
   const [vcHoy, setVcHoy] = useState("");
   const [maxCuota, setMaxCuota] = useState(inv && inv.maxCuota ? String(inv.maxCuota) : "");
+  const fd = (inv && inv.fondo) || {};
+  const [riesgo, setRiesgo] = useState(fd.riesgo || "");
+  const [horizonte, setHorizonte] = useState(fd.horizonteAnios ? String(fd.horizonteAnios) : "");
+  const [permanencia, setPermanencia] = useState(fd.permanenciaDias ? String(fd.permanenciaDias) : "");
+  const [comisionRescate, setComisionRescate] = useState(fd.comisionRescate || "");
+  const [rentTxt, setRentTxt] = useState(formatRentabilidades(fd.rentabilidades));
+  // Lo que copió de la hoja resumen del fondo; si no puso nada, no se guarda nada.
+  const armaFondo = () => {
+    const h = aNumero(horizonte), pe = aNumero(permanencia), rents = parseRentabilidades(rentTxt);
+    if (!riesgo && !(h > 0) && !(pe > 0) && !comisionRescate.trim() && !rents.length) return undefined;
+    return { ...fd, riesgo: riesgo || undefined, horizonteAnios: h > 0 ? h : undefined, permanenciaDias: pe > 0 ? pe : undefined, comisionRescate: comisionRescate.trim() || undefined, rentabilidades: rents };
+  };
   const v = aNumero(valor), a = aNumero(aportado), nc = aNumero(cuotas), pc = aNumero(precio), vch = aNumero(vcHoy);
   const porCuotas = tipo === "fondo" && nc > 0 && pc > 0 && a > 0;
   const ok = name.trim().length > 0 && (inv || (v !== null && valor !== ""));
   const guarda = () => {
-    if (inv) { const mc = aNumero(maxCuota); return onGuardar({ ...inv, name: name.trim(), plataforma: plataforma.trim(), tipo, moneda, maxCuota: mc > 0 ? mc : undefined }); }
+    if (inv) { const mc = aNumero(maxCuota); return onGuardar({ ...inv, name: name.trim(), plataforma: plataforma.trim(), tipo, moneda, maxCuota: mc > 0 ? mc : undefined, fondo: tipo === "fondo" ? armaFondo() : inv.fondo }); }
     const f = new Date(desde + "T12:00:00").toISOString();
-    const base = { id: genId(), name: name.trim(), plataforma: plataforma.trim(), tipo, moneda, aportes: [], valores: [] };
+    const base = { id: genId(), name: name.trim(), plataforma: plataforma.trim(), tipo, moneda, aportes: [], valores: [], ...(tipo === "fondo" && armaFondo() ? { fondo: armaFondo() } : {}) };
     let nueva = conValor(base, v, hoyISO(), genId());
     if (a !== null && a > 0) {
       nueva = { ...nueva, aportes: [{ id: genId(), fecha: f, monto: a, ...(porCuotas ? { cuotas: nc, precioCuota: pc } : {}) }] };
@@ -223,6 +235,16 @@ function HojaInversion({ inv, onClose, onGuardar, onBorrar }) {
         </>
       )}
       {inv && resumenCuotas(inv) && <Campo etiqueta="Su valor cuota máximo, si lo conoces (opcional)"><input type="number" inputMode="decimal" step="0.0001" value={maxCuota} onChange={e => setMaxCuota(e.target.value)} placeholder="169.0777" style={inputPlata} /></Campo>}
+      {tipo === "fondo" && (
+        <>
+          <div style={{ fontSize: 12.5, color: C.muted, lineHeight: 1.45, margin: "4px 0 10px" }}>De la hoja resumen del fondo (opcional). Con esto Qori te explica si una baja es normal y cuándo puedes rescatar sin comisión.</div>
+          <Campo etiqueta="Riesgo"><Chips opciones={[{ id: "Bajo", label: "Bajo" }, { id: "Medio", label: "Medio" }, { id: "Alto", label: "Alto" }]} valor={riesgo} onChange={(v) => setRiesgo(riesgo === v ? "" : v)} /></Campo>
+          <Campo etiqueta="Horizonte sugerido (años)"><input type="number" inputMode="decimal" step="0.5" value={horizonte} onChange={e => setHorizonte(e.target.value)} placeholder="5" style={inputPlata} /></Campo>
+          <Campo etiqueta="Plazo mínimo sin comisión (días)"><input type="number" inputMode="numeric" value={permanencia} onChange={e => setPermanencia(e.target.value)} placeholder="30" style={inputPlata} /></Campo>
+          <Campo etiqueta="Comisión de rescate anticipado"><input value={comisionRescate} onChange={e => setComisionRescate(e.target.value)} placeholder="0.5% + IGV" style={inputPlata} /></Campo>
+          <Campo etiqueta="Rentabilidad por año"><input value={rentTxt} onChange={e => setRentTxt(e.target.value)} placeholder="2022: -7.43, 2023: 13.98" style={inputPlata} /></Campo>
+        </>
+      )}
       <BotonLima disabled={!ok} onClick={guarda}>Guardar</BotonLima>
       {inv && <BotonTexto onClick={() => onBorrar(inv.id)}>Eliminar esta inversión</BotonTexto>}
     </Hoja>
@@ -240,6 +262,7 @@ function DetalleFondo({ inv, rc, onClose, onCambia, onEditar }) {
   const [cuotas, setCuotas] = useState("");
   const [precio, setPrecio] = useState("");
   const [fecha, setFecha] = useState(hoyDia());
+  const [explica, setExplica] = useState(false);
   const f4 = (n) => Number(n).toFixed(4);
   const sim = m === "USD" ? "US$ " : "S/ ";
   const neg = rc.pct < 0;
@@ -294,6 +317,7 @@ function DetalleFondo({ inv, rc, onClose, onCambia, onEditar }) {
         {grafico}
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, fontWeight: 800, opacity: 0.7, marginTop: 2 }}><span>{fechaLarga(rc.puntos[0].fecha)}</span><span>{fechaLarga(rc.puntos[rc.puntos.length - 1].fecha)}</span></div>
       </div>
+      <CarruselFondo inv={inv} rc={rc} onAbrir={() => setExplica(true)} />
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 10 }}>
         {dato("Compraste a", sim + f4(rc.precioPromedio), rc.cuotas + " cuotas · " + fechaLarga(rc.desde))}
         {dato("Valor cuota hoy", f4(rc.valorCuota), (rc.pct > 0 ? "+" : "") + rc.pct + "% vs tu compra", neg)}
@@ -325,11 +349,13 @@ function DetalleFondo({ inv, rc, onClose, onCambia, onEditar }) {
       <div style={etiq}>Qué tan pronto es para juzgar</div>
       <div style={{ background: "rgba(255,255,255,0.32)", borderRadius: 18, padding: "14px 16px" }}>
         <div style={{ position: "relative", height: 10, borderRadius: 5, background: "rgba(43,10,15,0.15)" }}>
-          <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 5, background: C.lime, boxShadow: "inset 0 0 0 1px rgba(43,10,15,0.3)", width: Math.min(100, rc.dias / DIAS_PARA_JUZGAR * 100) + "%" }} />
+          <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 5, background: C.lime, boxShadow: "inset 0 0 0 1px rgba(43,10,15,0.3)", width: Math.max(2, Math.min(100, rc.dias / rc.horizonteDias * 100)) + "%" }} />
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, fontWeight: 800, color: C.muted, marginTop: 8 }}><span>{rc.dias} {rc.dias === 1 ? "día" : "días"}</span><span>{DIAS_PARA_JUZGAR} días</span></div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, fontWeight: 800, color: C.muted, marginTop: 8 }}><span>{rc.dias} {rc.dias === 1 ? "día" : "días"}</span><span>{rc.horizonteAnios ? rc.horizonteAnios + (rc.horizonteAnios === 1 ? " año sugerido" : " años sugeridos") : rc.horizonteDias + " días"}</span></div>
         <div style={{ fontSize: 12, lineHeight: 1.45, color: C.muted, marginTop: 8 }}>
-          {rc.pocoTiempo ? `Llevas ${rc.dias} ${rc.dias === 1 ? "día" : "días"}. Antes de los ${DIAS_PARA_JUZGAR} Qori no te muestra una rentabilidad por año: con tan poco tiempo daría un número que asusta o ilusiona sin decir nada.` : `Ya pasaron más de ${DIAS_PARA_JUZGAR} días: el resultado empieza a decir algo sobre cómo le va al fondo.`}
+          {rc.horizonteAnios
+            ? (rc.pocoTiempo ? `Llevas ${rc.dias} ${rc.dias === 1 ? "día" : "días"} de los ${rc.horizonteAnios} ${rc.horizonteAnios === 1 ? "año" : "años"} que se sugieren para este fondo. Todavía es muy pronto para juzgar su resultado.` : `Ya cumpliste el horizonte de ${rc.horizonteAnios} ${rc.horizonteAnios === 1 ? "año" : "años"} que se sugiere para este fondo.`)
+            : (rc.pocoTiempo ? `Llevas ${rc.dias} ${rc.dias === 1 ? "día" : "días"}. Antes de los ${rc.horizonteDias} Qori no te muestra una rentabilidad por año: con tan poco tiempo daría un número que asusta o ilusiona sin decir nada.` : `Ya pasaron más de ${rc.horizonteDias} días: el resultado empieza a decir algo sobre cómo le va al fondo.`)}
         </div>
       </div>
 
@@ -371,6 +397,7 @@ function DetalleFondo({ inv, rc, onClose, onCambia, onEditar }) {
       <div style={{ marginTop: 10 }}><BotonCrema onClick={() => setHoja("aporte")}>+ Registrar un aporte</BotonCrema></div>
       <BotonTexto onClick={onEditar}>Editar o eliminar</BotonTexto>
 
+      {explica && <ExplicaCaida inv={inv} rc={rc} onClose={() => setExplica(false)} />}
       {hoja === "valor" && (
         <Hoja titulo="Actualizar valor cuota" sub="Copia el valor cuota que ves en la app del banco. Qori calcula el total con tus cuotas." onClose={cierra}>
           <Campo etiqueta="Valor cuota"><input type="number" inputMode="decimal" step="0.0001" value={vc} onChange={e => setVc(e.target.value)} placeholder={f4(rc.valorCuota)} style={inputPlata} /></Campo>
@@ -393,6 +420,96 @@ function DetalleFondo({ inv, rc, onClose, onCambia, onEditar }) {
           <BotonLima disabled={!okAporte} onClick={guardaAporte}>Guardar</BotonLima>
         </Hoja>
       )}
+    </PantallaCompleta>
+  );
+}
+
+// F123: avisos del fondo en un carrusel (no empujan la pantalla hacia abajo).
+// El de "¿Es normal esta caída?" es solo un adelanto: al tocarlo se abre la explicación.
+function CarruselFondo({ inv, rc, onAbrir }) {
+  const [activa, setActiva] = useState(0);
+  const fd = inv.fondo || {};
+  const hayRents = (fd.rentabilidades || []).length > 0;
+  const resc = rescateSinComision(inv);
+  const tarjetas = [];
+  if (hayRents || fd.riesgo || fd.horizonteAnios) {
+    tarjetas.push({
+      id: "caida", bg: C.lime, fg: C.chocolate, onClick: onAbrir,
+      titulo: rc.pct < 0 ? "¿Es normal esta caída?" : "Cómo le ha ido al fondo",
+      texto: [fd.riesgo ? "Riesgo " + String(fd.riesgo).toLowerCase() : null, fd.horizonteAnios ? "se sugiere mantenerlo " + fd.horizonteAnios + (fd.horizonteAnios === 1 ? " año" : " años") : null].filter(Boolean).join(" · ") || "Mira su historia año a año",
+      pie: "Toca para ver la explicación ›",
+    });
+  }
+  if (resc) {
+    tarjetas.push({
+      id: "rescate", bg: "#FBF3E8", fg: C.chocolate,
+      titulo: resc.libre ? "Ya puedes rescatar sin comisión" : "Rescate sin comisión desde el " + fechaLarga(resc.desde),
+      texto: resc.libre ? "Pasaron los " + fd.permanenciaDias + " días de tu última compra." : "Antes del plazo" + (resc.comision ? ", el rescate cuesta " + resc.comision : " hay comisión de rescate") + ".",
+      pie: resc.libre ? "" : "Faltan " + resc.faltan + (resc.faltan === 1 ? " día" : " días"),
+    });
+  }
+  if (!tarjetas.length) return null;
+  return (
+    <div style={{ marginBottom: 12 }}>
+      <div onScroll={(e) => { const el = e.currentTarget; const i = Math.round(el.scrollLeft / (el.clientWidth * 0.82 + 10)); if (i !== activa) setActiva(Math.min(i, tarjetas.length - 1)); }}
+        style={{ display: "flex", gap: 10, overflowX: "auto", margin: "0 -16px", padding: "0 16px", scrollPaddingLeft: 16, scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}>
+        {tarjetas.map(t => (
+          <div key={t.id} onClick={t.onClick} style={{ flex: tarjetas.length === 1 ? "0 0 100%" : "0 0 82%", scrollSnapAlign: "start", boxSizing: "border-box", borderRadius: 18, padding: "13px 16px", background: t.bg, color: t.fg, cursor: t.onClick ? "pointer" : "default", minHeight: 96, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+            <div>
+              <div style={{ fontFamily: FONT_TITLE, fontSize: 15, fontWeight: 800, lineHeight: 1.25 }}>{t.titulo}</div>
+              <div style={{ fontSize: 12.5, lineHeight: 1.4, marginTop: 4, opacity: 0.85 }}>{t.texto}</div>
+            </div>
+            {t.pie ? <div style={{ fontSize: 12, fontWeight: 800, marginTop: 6 }}>{t.pie}</div> : null}
+          </div>
+        ))}
+      </div>
+      {tarjetas.length > 1 && (
+        <div style={{ display: "flex", justifyContent: "center", gap: 6, marginTop: 8 }}>
+          {tarjetas.map((t, i) => <i key={t.id} style={{ display: "block", height: 7, width: i === activa ? 20 : 7, borderRadius: 4, background: i === activa ? C.chocolate : "rgba(43,10,15,0.25)", transition: "all .2s" }} />)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// La explicación completa, en otra pantalla.
+function ExplicaCaida({ inv, rc, onClose }) {
+  const fd = inv.fondo || {};
+  const rents = fd.rentabilidades || [];
+  const maxAbs = Math.max(1, ...rents.map(r => Math.abs(r.pct)));
+  const neg = rc.pct < 0;
+  const años = fd.horizonteAnios;
+  return (
+    <PantallaCompleta titulo={neg ? "¿Es normal esta caída?" : "Cómo le ha ido al fondo"} onClose={onClose}>
+      <div style={{ background: "rgba(255,255,255,0.32)", borderRadius: 18, padding: "16px", marginBottom: 12, fontSize: 14, lineHeight: 1.5, color: C.chocolate }}>
+        {inv.name} es {inv.tipo === "fondo" ? "un fondo mutuo" : "una inversión (" + labelInversion(inv.tipo).toLowerCase() + ")"}{fd.riesgo ? " de riesgo " + String(fd.riesgo).toLowerCase() : ""}.
+        {años ? ` Se sugiere mantenerlo ${años} ${años === 1 ? "año" : "años"} para buscar mejores resultados.` : ""}
+        {neg ? " Una baja de unas semanas es parte de cómo se mueve." : ""}
+      </div>
+
+      <div style={{ background: C.chocolate, borderRadius: 18, padding: "14px 18px", color: "#FBF3E8", marginBottom: 12 }}>
+        <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 1.2, textTransform: "uppercase", opacity: 0.75 }}>Tu inversión</div>
+        <div style={{ fontFamily: FONT_TITLE, fontSize: 26, fontWeight: 800, color: neg ? "#FF9A7A" : C.lime, marginTop: 2 }}>{neg ? "▼ " : "▲ "}{rc.pct > 0 ? "+" : ""}{rc.pct}%</div>
+        <div style={{ fontSize: 12.5, opacity: 0.85 }}>en {rc.dias} {rc.dias === 1 ? "día" : "días"}{años ? ", de " + años + (años === 1 ? " año" : " años") + " sugeridos" : ""}</div>
+      </div>
+
+      {rents.length > 0 && (
+        <>
+          <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: 1.5, textTransform: "uppercase", color: C.muted, margin: "16px 4px 10px" }}>Así le ha ido año a año</div>
+          <div style={{ background: "rgba(255,255,255,0.32)", borderRadius: 18, padding: "10px 16px" }}>
+            {rents.map(r => (
+              <div key={r.periodo} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0" }}>
+                <div style={{ width: 64, fontSize: 12.5, fontWeight: 800, color: C.chocolate, flex: "none" }}>{r.periodo}</div>
+                <div style={{ flex: 1, height: 10, borderRadius: 5, background: "rgba(43,10,15,0.1)", overflow: "hidden" }}>
+                  <div style={{ height: "100%", width: Math.max(3, Math.abs(r.pct) / maxAbs * 100) + "%", borderRadius: 5, background: r.pct < 0 ? ROJO : C.chocolate }} />
+                </div>
+                <div style={{ width: 74, textAlign: "right", fontFamily: FONT_TITLE, fontSize: 12.5, fontWeight: 800, color: r.pct < 0 ? ROJO : C.chocolate, flex: "none" }}>{r.pct > 0 ? "+" : ""}{r.pct}%</div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+      <div style={{ fontSize: 11.5, lineHeight: 1.45, color: C.muted, margin: "12px 6px 0" }}>Lo que rindió en el pasado no asegura lo que rendirá. Los datos los copiaste de la hoja resumen del fondo.</div>
     </PantallaCompleta>
   );
 }
