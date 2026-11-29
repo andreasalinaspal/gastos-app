@@ -9,6 +9,7 @@ import { MesSelector } from "../shared/MesSelector";
 import Analisis from "./Analisis";
 import Patrimonio from "./Patrimonio";
 import Busqueda from "./Busqueda";
+import DetalleGasto from "../shared/DetalleGasto";
 import { mesesConDatos } from "../../lib/analisis";
 import { curOf } from "../../lib/cycles";
 import { fechaEfectiva, esRecibido, curOfIngreso, tasaDeIngreso, montoEnSoles } from "../../lib/ingresos";
@@ -28,6 +29,7 @@ export default function MiMes({
   // Los registros se leen de lo más nuevo a lo más viejo, que es lo que se
   // quiere ver primero; el orden inverso queda a un toque.
   const [ordenRegistros, setOrdenRegistros] = useState("nuevo");
+  const [detalleGasto, setDetalleGasto] = useState(null); // F126: el modalcito con el detalle de un gasto
   const [buscando, setBuscando] = useState(false); // F97: la búsqueda en todo el historial
     // F22: el mes que viene solo aparece si ya hay algo ahí. Pasa cuando anota
     // un pago que le hacen el mes siguiente: tiene que poder verlo antes de que
@@ -65,6 +67,7 @@ export default function MiMes({
     });
     return (
       <div style={{ flex: 1, background: C.lavender, minHeight: "100vh", paddingBottom: 80 }}>
+        {detalleGasto && <DetalleGasto gasto={detalleGasto} data={data} fmt={fmt} onClose={() => setDetalleGasto(null)} onEditar={() => { const e = detalleGasto; setDetalleGasto(null); setEditExpId(e.id); setEditExpDesc(e.description); setEditExpAmt(String(e.amount)); setEditExpDate(new Date(e.date).toISOString().split("T")[0]); }} onEliminar={() => { const id = detalleGasto.id; setDetalleGasto(null); deleteExpense(id); }} />}
         {buscando && <Busqueda data={data} fmt={fmt} onClose={() => setBuscando(false)} />}
         <div style={{ padding: "32px 24px 12px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -281,7 +284,7 @@ export default function MiMes({
                   ) : (
                     <div style={{ display: "flex", alignItems: "center" }}>
                       <div style={{ width: 40, height: 40, borderRadius: "50%", background: "rgba(212,222,46,0.6)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 800, color: C.chocolate, marginRight: 14, flexShrink: 0 }}>{dt.getDate()}</div>
-                      <div style={{ flex: 1, cursor: "pointer" }} onClick={() => { setEditExpId(e.id); setEditExpDesc(e.description); setEditExpAmt(String(e.amount)); setEditExpDate(new Date(e.date).toISOString().split("T")[0]); }}>
+                      <div style={{ flex: 1, cursor: "pointer" }} onClick={() => setDetalleGasto(e)}>
                         <div style={{ fontSize: 15, fontWeight: 500, color: C.black }}>{e.description}</div>
                         <div style={{ fontSize: 12, color: C.muted, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: 2 }}>
                           <span>{DAYS[dt.getDay()].toLowerCase().slice(0,3)}, {dt.getDate()} {MONTHS_SHORT[dt.getMonth()].toLowerCase()}.</span>

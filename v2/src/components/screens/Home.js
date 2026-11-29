@@ -19,6 +19,7 @@ import GraficoMes from "./GraficoMes";
 import { resumenDeMes } from "../../lib/analisis";
 import { estadoMeta, normalizaMeta } from "../../lib/meta";
 import { useState } from "react";
+import DetalleGasto from "../shared/DetalleGasto";
 import { Segmentado } from "../shared/Segmentado";
 
 // Un color plano por tarjeta, en orden. Sin degradados.
@@ -46,6 +47,7 @@ export default function Home({
     // mismo criterio de caja que Mi Mes: lo comprado con tarjeta no cuenta hasta
     // que se paga la tarjeta, y el pago entra como su propia categoría (F35).
     const [tarjetaActiva, setTarjetaActiva] = useState(0);
+    const [detalleGasto, setDetalleGasto] = useState(null); // F126: modalcito con el detalle de un gasto
     const [periodo, setPeriodo] = useState(() => {
       try { return localStorage.getItem("qori-home-periodo") === "mes" ? "mes" : "hoy"; } catch (e) { return "hoy"; }
     });
@@ -67,6 +69,7 @@ export default function Home({
 
     return (
       <div style={{ flex: 1, background: "#B9A8F5", minHeight: "100vh", display: "flex", flexDirection: "column", paddingBottom: 88 }}>
+        {detalleGasto && <DetalleGasto gasto={detalleGasto} data={data} fmt={fmt} onClose={() => setDetalleGasto(null)} onEditar={() => { const e = detalleGasto; setDetalleGasto(null); setEditExpId(e.id); setEditExpDesc(e.description); setEditExpAmt(String(e.amount)); setEditExpDate(new Date(e.date).toISOString().split("T")[0]); }} onEliminar={() => { const id = detalleGasto.id; setDetalleGasto(null); deleteExpense(id); }} />}
         {/* Header */}
         <div style={{ padding: "52px 28px 0", display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
           <div>
@@ -426,7 +429,7 @@ export default function Home({
                     </div>
                   ) : (
                     <div style={{ display: "flex", alignItems: "center" }}>
-                      <div style={{ flex: 1, cursor: "pointer" }} onClick={() => { setEditExpId(e.id); setEditExpDesc(e.description); setEditExpAmt(String(e.amount)); setEditExpDate(new Date(e.date).toISOString().split("T")[0]); }}>
+                      <div style={{ flex: 1, cursor: "pointer" }} onClick={() => setDetalleGasto(e)}>
                         <div style={{ fontSize: 15, fontWeight: 500, color: "rgba(43,10,15,0.9)" }}>{e.description}</div>
                         <div style={{ fontSize: 12, color: "rgba(43,10,15,0.72)", marginTop: 2, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                           <span>{e.category ? `${e.category.emoji} ${e.category.name}${e.subcategory ? " · " + e.subcategory.name : ""} · ` : ""}{new Date(e.date).toLocaleDateString("es-PE", { day: "numeric", month: "short" })}</span>
