@@ -8,7 +8,7 @@ import { DEFAULT_CATS_GASTOS, DEFAULT_CATS_INGRESOS, CAT_PAGO_TC, initData } fro
 import { parseAmount, extractDescription } from "./lib/voice";
 import { hasSignificantData, saveLocalBackup, loadLocalBackup, clearLocalData } from "./lib/sync";
 import { saveLocalSession, loadLocalSession, clearLocalSession, stashRescueCopy, saveLastSyncAt, loadLastSyncAt, CLOUD_RESCUE_KEY } from "./lib/localSession";
-import { decideSync } from "./lib/reconcile";
+import { decideSync, mergeData } from "./lib/reconcile";
 import { fetchPendingInbox, flushInboxMarks, markInboxRowOrQueue, markAllPendingInbox } from "./lib/inbox";
 import { InboxSheet } from "./components/shared/InboxSheet";
 import { downloadBackup } from "./lib/export";
@@ -264,7 +264,8 @@ export default function App() {
         return;
       }
 
-      // Gana lo local: NO pisamos la data, subimos lo nuestro a la nube.
+      // Gana lo local, o se juntaron los dos (F125): subimos el resultado a la nube.
+      if (rescueLocal) stashRescueCopy('union', rescueLocal);
       if (rescueCloud) {
         // La nube queda pisada por lo local: guardamos su copia en una llave
         // aparte para no tapar el rescate de datos locales.
@@ -389,6 +390,21 @@ export default function App() {
     };
   }, [authPhase, cloudStatus, retryCloud]);
 
+  // F125: al volver a la app (por ejemplo del celular después de usar la compu),
+  // se trae lo que cambió en la nube y se junta con lo local.
+  useEffect(() => {
+    if (authPhase !== "app" || !authUser) return;
+    const alVolver = () => {
+      if (document.visibilityState !== "visible") return;
+      try { if (localStorage.getItem('qori-demo')) return; } catch (e) {}
+      const ult = loadLastSyncAt() ? new Date(loadLastSyncAt()).getTime() : 0;
+      if (Date.now() - ult < 20000) return;
+      retryCloud();
+    };
+    document.addEventListener('visibilitychange', alVolver);
+    return () => document.removeEventListener('visibilitychange', alVolver);
+  }, [authPhase, authUser, retryCloud]);
+
   // Nada de "Conectando..." eterno: si la nube no contesta, lo decimos.
   useEffect(() => {
     if (authPhase !== "app") return;
@@ -399,6 +415,33 @@ export default function App() {
     return () => clearTimeout(t);
   }, [authPhase, cloudStatus]);
 
+  // F125: antes de subir, mira si OTRO dispositivo cambió la nube desde la última
+  // vez; si sí, junta los dos (gastos de ambos lados) en vez de pisar lo del otro.
+  const sincronizar = async (userId, local) => {
+    try {
+      const { data: meta } = await supabase.from('app_data')
+        .select('updated_at').eq('user_id', userId).order('updated_at', { ascending: false }).limit(1);
+      const nubeAt = meta?.[0]?.updated_at ? new Date(meta[0].updated_at).getTime() : 0;
+      const ultimo = loadLastSyncAt() ? new Date(loadLastSyncAt()).getTime() : 0;
+      if (nubeAt > ultimo + 2000) {
+        const { data: rows } = await supabase.from('app_data')
+          .select('data').eq('user_id', userId).order('updated_at', { ascending: false }).limit(1);
+        const cloud = rows?.[0]?.data;
+        if (cloud) {
+          const m = mergeData(local, cloud);
+          if (m.fuente === 'union') {
+            stashRescueCopy('union', cloud, CLOUD_RESCUE_KEY);
+            const migrado = migrateData(m.data);
+            skipNextSync.current = true;
+            setData(migrado, { stamp: false });
+            return forceUploadToSupabase(userId, migrado);
+          }
+        }
+      }
+    } catch (e) { /* sin red: se sube lo local y listo */ }
+    return forceUploadToSupabase(userId, local);
+  };
+
   // Sync data to Supabase on every change (debounced)
   const syncTimer = useRef(null);
   useEffect(() => {
@@ -408,7 +451,7 @@ export default function App() {
     if (!hasSignificantData(data)) return;
     clearTimeout(syncTimer.current);
     syncTimer.current = setTimeout(() => {
-      forceUploadToSupabase(authUser.id, data);
+      sincronizar(authUser.id, data);
     }, 1500);
     return () => clearTimeout(syncTimer.current);
   }, [data, authUser]);

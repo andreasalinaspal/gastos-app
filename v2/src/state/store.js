@@ -4,6 +4,7 @@ import { genId } from "../lib/format";
 import { migrateData } from "../lib/migrate";
 import { loadLocalSession } from "../lib/localSession";
 import { hasSignificantData } from "../lib/sync";
+import { anotaBorrados } from "../lib/reconcile";
 
 // Replica la inicialización original del useState de `data` en GastosApp:
 // lee localStorage 'gastos-data', repara categories faltantes, fallback initData().
@@ -55,7 +56,11 @@ const setDataWith = (set) => (updaterOrValue, opts) =>
     const next = typeof updaterOrValue === 'function' ? updaterOrValue(state.data) : updaterOrValue;
     if (opts && opts.stamp === false) return { data: next };
     if (!next || typeof next !== 'object') return { data: next };
-    return { data: { ...next, updatedAt: new Date().toISOString() } };
+    // F125: lo que ella borra se anota en `borrados`, para que al juntar los datos
+    // del celular y la compu un gasto borrado no resucite desde el otro lado.
+    const ahora = new Date().toISOString();
+    const borrados = anotaBorrados(state.data, next, ahora);
+    return { data: { ...next, ...(borrados ? { borrados } : {}), updatedAt: ahora } };
   });
 
 const loadOcultar = () => { try { return typeof window !== 'undefined' && localStorage.getItem('qori-ocultar') === '1'; } catch (e) { return false; } };

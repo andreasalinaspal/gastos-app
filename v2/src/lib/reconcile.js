@@ -52,13 +52,77 @@ export function reconcileData(local, cloud) {
   return { winner: local, loser: cloud, reason: 'empate-mas-contenido' };
 }
 
+// F125: UNIR en vez de elegir un ganador.
+//
+// Antes, si el celular y la computadora tenían cambios distintos, el bloque más
+// nuevo pisaba al otro entero y los gastos que solo estaban en el perdedor se
+// perdían (quedaban escondidos en una copia de rescate). Ahora las listas de
+// cosas con `id` (gastos, pagos de tarjeta, ingresos, cuentas...) se juntan sin
+// duplicar. Lo demás (ajustes, tarjetas, metas) lo manda el bloque más nuevo.
+//
+// Lo borrado no resucita: cada borrado queda anotado en `borrados` ({ id: fecha })
+// y un item anotado ahí no se vuelve a traer del otro lado.
+export const COLECCIONES_UNIBLES = ["expenses", "cardPayments", "incomeExtra", "cardStatements", "deudas", "suscripciones", "canceladas", "cuentas", "inversiones"];
+const DIAS_BORRADOS = 120;
+
+export function unirBorrados(a, b, ahora = Date.now()) {
+  const out = {};
+  [a, b].forEach(m => {
+    Object.entries(m || {}).forEach(([id, f]) => {
+      const t = new Date(f).getTime();
+      if (!Number.isFinite(t)) return;
+      if (ahora - t > DIAS_BORRADOS * 86400000) return; // los viejos se olvidan
+      if (!out[id] || new Date(out[id]).getTime() < t) out[id] = f;
+    });
+  });
+  return out;
+}
+
+// → { data, fuente: 'local' | 'nube' | 'union', anadidos }
+//   `data` es el MISMO objeto de uno de los dos cuando no hay nada que unir.
+export function mergeData(local, cloud) {
+  const cloudOk = hasSignificantData(cloud);
+  const localOk = hasSignificantData(local);
+  if (!cloudOk) return { data: local, fuente: "local", anadidos: 0, ...reconcileData(local, cloud) };
+  if (!localOk) return { data: cloud, fuente: "nube", anadidos: 0, ...reconcileData(local, cloud) };
+
+  const rec = reconcileData(local, cloud);
+  const { winner, loser } = rec;
+  const borrados = unirBorrados(winner.borrados, loser.borrados);
+  let anadidos = 0, quitados = 0;
+  const out = { ...winner };
+
+  COLECCIONES_UNIBLES.forEach(key => {
+    const w = Array.isArray(winner[key]) ? winner[key] : null;
+    const l = Array.isArray(loser[key]) ? loser[key] : null;
+    if (!w && !l) return;
+    const base = (w || []).filter(x => !(x && x.id && borrados[x.id]));
+    quitados += (w || []).length - base.length;
+    const ids = new Set(base.map(x => x && x.id).filter(Boolean));
+    const nuevos = (l || []).filter(x => x && x.id && !ids.has(x.id) && !borrados[x.id]);
+    if (nuevos.length || base.length !== (w || []).length) {
+      out[key] = [...base, ...nuevos];
+      anadidos += nuevos.length;
+    }
+  });
+  const hayBorrados = Object.keys(borrados).length > 0;
+  if (hayBorrados) out.borrados = borrados;
+
+  if (anadidos === 0 && quitados === 0 && !(hayBorrados && JSON.stringify(borrados) !== JSON.stringify(winner.borrados || {}))) {
+    return { data: winner, fuente: winner === local ? "local" : "nube", anadidos: 0, ...rec };
+  }
+  return { data: out, fuente: "union", anadidos, ...rec };
+}
+
 // Traduce la reconciliación a la acción que debe ejecutar el orquestador.
 // action: 'bajar' (adoptar la nube) | 'subir' (mandar lo local) | 'nada'.
 // `rescueLocal` / `rescueCloud` son los blobs que hay que stashear ANTES de
 // pisar nada; si vienen no-null, guardarlos no es opcional.
 export function decideSync(local, cloud) {
-  const { winner, loser, reason } = reconcileData(local, cloud);
-  if (winner === cloud && cloud) {
+  const m = mergeData(local, cloud);
+  const { winner, loser, reason } = m;
+  // Gana la nube sin nada que sumarle: se adopta tal cual.
+  if (m.data === cloud && cloud) {
     return {
       action: 'bajar',
       data: cloud,
@@ -67,15 +131,37 @@ export function decideSync(local, cloud) {
       rescueCloud: null,
     };
   }
-  if (!hasSignificantData(winner)) {
-    return { action: 'nada', data: winner, reason, rescueLocal: null, rescueCloud: null };
+  if (!hasSignificantData(m.data)) {
+    return { action: 'nada', data: m.data, reason, rescueLocal: null, rescueCloud: null };
   }
+  // Gana lo local, o se unieron los dos: se sube el resultado. El perdedor se
+  // guarda de todos modos como copia de rescate (por si acaso).
+  const union = m.fuente === 'union';
   return {
     action: 'subir',
-    data: winner,
-    reason,
-    rescueLocal: null,
-    // Sólo cuando realmente vamos a pisar una nube con contenido.
-    rescueCloud: reason !== 'sin-nube' && hasSignificantData(loser) ? loser : null,
+    data: m.data,
+    reason: union ? 'union' : reason,
+    // En una unión se guardan las dos copias tal como estaban antes de juntarlas.
+    rescueLocal: union && hasSignificantData(local) ? local : null,
+    rescueCloud: union ? (hasSignificantData(cloud) ? cloud : null)
+      : (reason !== 'sin-nube' && hasSignificantData(loser) ? loser : null),
+    anadidos: m.anadidos,
   };
+}
+
+// Compara dos versiones de los datos y devuelve el mapa `borrados` con los items
+// que estaban antes y ya no están. null si no hay cambios en lo borrado.
+export function anotaBorrados(antes, despues, ahora) {
+  if (!antes || !despues) return null;
+  const previos = antes.borrados || {};
+  const out = { ...(despues.borrados || previos) };
+  let cambio = !despues.borrados && Object.keys(previos).length > 0;
+  COLECCIONES_UNIBLES.forEach(key => {
+    if (!Array.isArray(antes[key]) || !Array.isArray(despues[key])) return;
+    const siguen = new Set(despues[key].map(x => x && x.id).filter(Boolean));
+    antes[key].forEach(x => {
+      if (x && x.id && !siguen.has(x.id) && !out[x.id]) { out[x.id] = ahora; cambio = true; }
+    });
+  });
+  return cambio ? unirBorrados(out, null, new Date(ahora).getTime()) : null;
 }

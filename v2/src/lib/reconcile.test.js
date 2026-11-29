@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { reconcileData, countContent, decideSync } from "./reconcile";
+import { reconcileData, countContent, decideSync, mergeData, unirBorrados, anotaBorrados } from "./reconcile";
 
 const blob = (over = {}) => ({
   expenses: [{ id: "e1", amount: 10, description: "Menú", date: "2026-06-01T12:00:00.000Z", month: "Junio 2026" }],
@@ -177,5 +177,80 @@ describe("decideSync", () => {
       const perdedor = d.data === l ? c : l;
       expect(d.rescueLocal || d.rescueCloud).toBe(perdedor);
     }
+  });
+});
+
+describe("mergeData (F125): juntar en vez de pisar", () => {
+  const g = (id, extra = {}) => ({ id, amount: 10, description: id, date: "2026-11-29T12:00:00.000Z", month: "Noviembre 2026", ...extra });
+  it("el celular agregó un gasto, la compu cambió otra cosa más tarde: quedan los dos gastos", () => {
+    const celular = blob({ expenses: [g("a"), g("hoy-celular")], updatedAt: "2026-11-29T15:00:00.000Z" });
+    const compu = blob({ expenses: [g("a")], updatedAt: "2026-11-29T17:21:00.000Z", cuentas: [{ id: "c1", saldo: 5 }] });
+    const m = mergeData(celular, compu);
+    expect(m.fuente).toBe("union");
+    expect(m.data.expenses.map(e => e.id).sort()).toEqual(["a", "hoy-celular"]);
+    expect(m.data.cuentas).toEqual([{ id: "c1", saldo: 5 }]); // lo demás lo manda el más nuevo
+    expect(m.anadidos).toBe(1);
+  });
+  it("sin nada que unir devuelve el mismo objeto del ganador", () => {
+    const local = blob({ updatedAt: "2026-11-29T15:00:00.000Z" });
+    const cloud = blob({ updatedAt: "2026-11-29T10:00:00.000Z" });
+    const m = mergeData(local, cloud);
+    expect(m.data).toBe(local);
+    expect(m.fuente).toBe("local");
+  });
+  it("no duplica lo que está en los dos lados", () => {
+    const l = blob({ expenses: [g("a"), g("b")], updatedAt: "2026-11-29T15:00:00.000Z" });
+    const c = blob({ expenses: [g("b"), g("a")], updatedAt: "2026-11-29T16:00:00.000Z" });
+    const m = mergeData(l, c);
+    expect(m.data).toBe(c);
+    expect(m.data.expenses).toHaveLength(2);
+  });
+  it("un gasto borrado en un lado no resucita desde el otro", () => {
+    const celular = blob({ expenses: [g("a"), g("borrado")], updatedAt: "2026-11-29T15:00:00.000Z" });
+    const compu = blob({ expenses: [g("a")], borrados: { borrado: "2026-11-29T16:00:00.000Z" }, updatedAt: "2026-11-29T17:00:00.000Z" });
+    const m = mergeData(celular, compu);
+    expect(m.data.expenses.map(e => e.id)).toEqual(["a"]);
+  });
+  it("el borrado también vale si el ganador todavía lo tiene", () => {
+    const celular = blob({ expenses: [g("a")], borrados: { zzz: "2026-11-29T16:00:00.000Z" }, updatedAt: "2026-11-29T15:00:00.000Z" });
+    const compu = blob({ expenses: [g("a"), g("zzz")], updatedAt: "2026-11-29T17:00:00.000Z" });
+    expect(mergeData(celular, compu).data.expenses.map(e => e.id)).toEqual(["a"]);
+  });
+  it("une pagos de tarjeta e ingresos extra igual que los gastos", () => {
+    const l = blob({ cardPayments: [{ id: "p1" }], incomeExtra: [{ id: "i1" }], updatedAt: "2026-11-29T15:00:00.000Z" });
+    const c = blob({ cardPayments: [{ id: "p2" }], incomeExtra: [], updatedAt: "2026-11-29T17:00:00.000Z" });
+    const m = mergeData(l, c);
+    expect(m.data.cardPayments.map(p => p.id).sort()).toEqual(["p1", "p2"]);
+    expect(m.data.incomeExtra.map(i => i.id)).toEqual(["i1"]);
+  });
+  it("decideSync sube la unión y guarda el perdedor como rescate", () => {
+    const celular = blob({ expenses: [g("a"), g("hoy")], updatedAt: "2026-11-29T15:00:00.000Z" });
+    const compu = blob({ expenses: [g("a")], updatedAt: "2026-11-29T17:00:00.000Z" });
+    const d = decideSync(celular, compu);
+    expect(d.action).toBe("subir");
+    expect(d.reason).toBe("union");
+    expect(d.data.expenses).toHaveLength(2);
+    expect(d.rescueCloud).toBe(compu);
+    expect(d.rescueLocal).toBe(celular);
+  });
+  it("unirBorrados se queda con el más reciente y olvida lo viejo", () => {
+    const ahora = new Date("2026-11-29T12:00:00Z").getTime();
+    const r = unirBorrados({ a: "2026-11-01T00:00:00Z", viejo: "2025-01-01T00:00:00Z" }, { a: "2026-11-20T00:00:00Z" }, ahora);
+    expect(r).toEqual({ a: "2026-11-20T00:00:00Z" });
+  });
+});
+
+describe("anotaBorrados (F125)", () => {
+  it("anota los items que ya no están", () => {
+    const antes = { expenses: [{ id: "a" }, { id: "b" }], cardPayments: [{ id: "p" }] };
+    const despues = { expenses: [{ id: "a" }], cardPayments: [] };
+    expect(anotaBorrados(antes, despues, "2026-11-29T12:00:00.000Z")).toEqual({ b: "2026-11-29T12:00:00.000Z", p: "2026-11-29T12:00:00.000Z" });
+  });
+  it("si no se borró nada, null (no ensucia los datos)", () => {
+    expect(anotaBorrados({ expenses: [{ id: "a" }] }, { expenses: [{ id: "a" }, { id: "c" }] }, "2026-11-29T12:00:00.000Z")).toBeNull();
+  });
+  it("conserva los borrados anteriores", () => {
+    const r = anotaBorrados({ expenses: [{ id: "a" }], borrados: { z: "2026-11-28T00:00:00.000Z" } }, { expenses: [], borrados: { z: "2026-11-28T00:00:00.000Z" } }, "2026-11-29T12:00:00.000Z");
+    expect(Object.keys(r).sort()).toEqual(["a", "z"]);
   });
 });
