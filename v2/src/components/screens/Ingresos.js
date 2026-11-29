@@ -8,6 +8,7 @@ import { parseEtiqueta } from "../../lib/mesNuevo";
 import { toDateInput, diasEnMes, fechaDelDiaEnMes } from "../../lib/dates";
 import { TraerFijosButton } from "../shared/MesNuevoSheet";
 import { MonedaIngreso } from "../shared/MonedaIngreso";
+import { OjoSaldos } from "../shared/OjoSaldos";
 import { EditarIngresoSheet } from "../shared/EditarIngresoSheet";
 
 // El selector se acota al mes de esa fila: un ingreso de septiembre entra en
@@ -92,7 +93,10 @@ export default function Ingresos({
     return (
       <div style={{ flex: 1, background: C.lavender, minHeight: "100vh", paddingBottom: 80 }}>
         <div style={{ padding: "32px 24px 0" }}>
-          <h1 style={{ fontSize: 34, fontWeight: 900, color: C.black, margin: 0, fontStyle: "italic", fontFamily: FONT_TITLE }}>Ingresos</h1>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <h1 style={{ fontSize: 34, fontWeight: 900, color: C.black, margin: 0, fontStyle: "italic", fontFamily: FONT_TITLE }}>Ingresos</h1>
+            <OjoSaldos fondo="#FBF3E8" />
+          </div>
           <div style={{ borderBottom: "3px solid " + C.chocolate, marginTop: 6, width: 80, marginBottom: 4 }} />
           <div style={{ fontSize: 12, color: C.muted, fontWeight: 500, marginBottom: 4 }}>{totalPendiente > 0 ? "Ya te entró" : "Total mensual"}</div>
           <div style={{ fontSize: 40, fontWeight: 900, color: C.chocolate, fontFamily: FONT_TITLE }}>{fmt(totalRecibido)}</div>

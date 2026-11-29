@@ -58,7 +58,16 @@ const setDataWith = (set) => (updaterOrValue, opts) =>
     return { data: { ...next, updatedAt: new Date().toISOString() } };
   });
 
+const loadOcultar = () => { try { return typeof window !== 'undefined' && localStorage.getItem('qori-ocultar') === '1'; } catch (e) { return false; } };
+
 export const useStore = create((set) => ({
+  // Privacidad: ocultar montos grandes (se recuerda entre sesiones)
+  ocultarSaldos: loadOcultar(),
+  toggleOcultarSaldos: () => set((state) => {
+    const next = !state.ocultarSaldos;
+    try { localStorage.setItem('qori-ocultar', next ? '1' : '0'); } catch (e) {}
+    return { ocultarSaldos: next };
+  }),
   // Datos (blob completo de la app)
   data: loadInitialData(),
   setData: setDataWith(set),

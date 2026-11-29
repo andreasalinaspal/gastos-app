@@ -59,3 +59,23 @@ describe("tamanoQueCabe", () => {
     expect(tamanoQueCabe("S/10", -5, 19)).toBe(19);
   });
 });
+
+import { fmtWith as _fmtWith, setOcultarMontos, esMontoOculto, MASCARA } from "./format";
+describe("ocultar saldos", () => {
+  it("esMontoOculto: solo los montos grandes, por moneda", () => {
+    expect(esMontoOculto(18, "PEN")).toBe(false);
+    expect(esMontoOculto(999.99, "PEN")).toBe(false);
+    expect(esMontoOculto(1000, "PEN")).toBe(true);
+    expect(esMontoOculto(-7321, "PEN")).toBe(true);
+    expect(esMontoOculto(299, "USD")).toBe(false);
+    expect(esMontoOculto(300, "USD")).toBe(true);
+  });
+  it("encendido oculta los grandes y deja los chicos; apagado muestra todo", () => {
+    setOcultarMontos(true);
+    expect(_fmtWith(7321, "PEN")).toBe("S/ " + MASCARA);
+    expect(_fmtWith(500, "USD")).toBe("US$ " + MASCARA);
+    expect(_fmtWith(18.2, "PEN")).toBe("S/18.2");
+    setOcultarMontos(false);
+    expect(_fmtWith(7321, "PEN")).toBe("S/7,321");
+  });
+});

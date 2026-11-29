@@ -1,3 +1,4 @@
+import { OjoSaldos } from "../shared/OjoSaldos";
 import { C, FONT_TITLE, inputStyle, usageColor, alTope } from "../../theme";
 import { TrashIcon } from "../shared/icons";
 import { getToday } from "../../lib/dates";
@@ -72,12 +73,15 @@ export default function Home({
             <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(43,10,15,0.72)", letterSpacing: 1.5, marginBottom: 6 }}>{getToday()}</div>
             <h1 style={{ fontSize: 36, fontWeight: 900, color: C.chocolate, margin: 0, fontStyle: "italic", letterSpacing: -1, fontFamily: FONT_TITLE }}>Hola, {data.userName || "👋"}.</h1>
           </div>
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <OjoSaldos />
           <button onClick={() => setShowNotifPanel(true)} style={{ position: "relative", width: 40, height: 40, borderRadius: "50%", background: "rgba(255,255,255,0.15)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 6 }}>
             <svg width={21} height={21} viewBox="0 0 24 24" fill="#2B0A0F"><path d="M12 2a6 6 0 0 0-6 6c0 6-2.5 7.5-2.5 8.5 0 .8.7 1.5 1.5 1.5h14c.8 0 1.5-.7 1.5-1.5 0-1-2.5-2.5-2.5-8.5a6 6 0 0 0-6-6z"/><path d="M9.7 19.6a2.4 2.4 0 0 0 4.6 0z"/></svg>
             {budgetAlerts.length > 0 && (
               <div style={{ position: "absolute", top: 4, right: 4, width: 14, height: 14, borderRadius: "50%", background: C.orange, border: "2px solid #B9A8F5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 8, fontWeight: 900, color: C.chocolate }}>{budgetAlerts.length}</div>
             )}
           </button>
+          </div>
         </div>
         {/* F89: Hoy / Este mes */}
         <Segmentado opciones={[{ id: "hoy", label: "Hoy" }, { id: "mes", label: "Este mes" }]} valor={periodo} onChange={elegirPeriodo} style={{ margin: "14px 20px 0" }} />

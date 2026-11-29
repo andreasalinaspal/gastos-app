@@ -1,3 +1,4 @@
+import { OjoSaldos } from "../shared/OjoSaldos";
 import { useState } from "react";
 import { C, FONT_TITLE, cardStyle, inputStyle } from "../../theme";
 import { TrashIcon, SearchFill } from "../shared/icons";
@@ -67,7 +68,10 @@ export default function MiMes({
         <div style={{ padding: "32px 24px 12px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <h1 style={{ fontSize: 34, fontWeight: 900, color: C.black, margin: 0, fontStyle: "italic", fontFamily: FONT_TITLE }}>Balance</h1>
-            <button onClick={() => setBuscando(true)} aria-label="Buscar gastos" style={{ width: 40, height: 40, borderRadius: "50%", border: "none", background: "#FBF3E8", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><SearchFill size={20} color="#2B0A0F" /></button>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <OjoSaldos fondo="#FBF3E8" />
+                          <button onClick={() => setBuscando(true)} aria-label="Buscar gastos" style={{ width: 40, height: 40, borderRadius: "50%", border: "none", background: "#FBF3E8", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><SearchFill size={20} color="#2B0A0F" /></button>
+            </div>
           </div>
           <div style={{ borderBottom: "3px solid " + C.chocolate, marginTop: 6, width: 70, marginBottom: 16 }} />
         </div>

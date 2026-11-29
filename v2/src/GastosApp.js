@@ -3,7 +3,7 @@ import { supabase } from "./supabase";
 import { C, FONT_TITLE, FONT_BODY } from "./theme";
 import { HomeFill, ChartFill, WalletFill, GearFill, PlusIcon } from "./components/shared/icons";
 import { MONTHS, getCurrentMonthLabel, getMonthLabel, monthLabelOf, toDateInput, parseDateInput, scanDateToInput, normalizaDiaDelMes } from "./lib/dates";
-import { genId, fmtWith } from "./lib/format";
+import { genId, fmtWith, setOcultarMontos } from "./lib/format";
 import { DEFAULT_CATS_GASTOS, DEFAULT_CATS_INGRESOS, CAT_PAGO_TC, initData } from "./constants";
 import { parseAmount, extractDescription } from "./lib/voice";
 import { hasSignificantData, saveLocalBackup, loadLocalBackup, clearLocalData } from "./lib/sync";
@@ -158,7 +158,10 @@ export default function App() {
   });
   const [carryoverSlide, setCarryoverSlide] = useState(0);
 
-  const fmt = useCallback((n) => fmtWith(n, data.currency), [data.currency]);
+  // Se fija ANTES de que los hijos pinten, y `fmt` cambia de identidad al alternar.
+  const ocultarSaldos = useStore(s => s.ocultarSaldos);
+  setOcultarMontos(ocultarSaldos);
+  const fmt = useCallback((n) => fmtWith(n, data.currency), [data.currency, ocultarSaldos]);
   const showToast = useCallback((m) => { setToast(m); setTimeout(() => setToast(null), 2000); }, []);
 
   useEffect(() => {

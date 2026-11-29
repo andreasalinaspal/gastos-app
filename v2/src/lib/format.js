@@ -1,5 +1,21 @@
 export function genId() { return Date.now().toString(36) + Math.random().toString(36).substr(2); }
-export function fmtWith(n, currency) { const sym = currency === "USD" ? "US$" : "S/"; return sym + Number(n).toLocaleString("es-PE"); }
+// Privacidad: con "ocultar saldos" encendido, los montos GRANDES (saldos, ingresos,
+// disponibles) se muestran como "S/ ••••". Los gastos chicos del día a día (un
+// café, un pasaje) siguen visibles: el objetivo es poder abrir la app delante de
+// otra persona sin enseñar cuánta plata hay, no volverla inútil.
+export const UMBRAL_OCULTO = { PEN: 1000, USD: 300 };
+export const MASCARA = "••••";
+let ocultarMontos = false;
+export function setOcultarMontos(v) { ocultarMontos = !!v; }
+export function esMontoOculto(n, currency) {
+  const umbral = currency === "USD" ? UMBRAL_OCULTO.USD : UMBRAL_OCULTO.PEN;
+  return Math.abs(Number(n)) >= umbral;
+}
+export function fmtWith(n, currency) {
+  const sym = currency === "USD" ? "US$" : "S/";
+  if (ocultarMontos && esMontoOculto(n, currency)) return sym + " " + MASCARA;
+  return sym + Number(n).toLocaleString("es-PE");
+}
 
 // F59: el tamaño de letra con el que un monto cabe en un ancho dado.
 //
