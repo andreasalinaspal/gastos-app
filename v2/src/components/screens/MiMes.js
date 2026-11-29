@@ -7,6 +7,7 @@ import { useStore } from "../../state/store";
 import { Segmentado } from "../shared/Segmentado";
 import { MesSelector } from "../shared/MesSelector";
 import Analisis from "./Analisis";
+import Patrimonio from "./Patrimonio";
 import Busqueda from "./Busqueda";
 import { mesesConDatos } from "../../lib/analisis";
 import { curOf } from "../../lib/cycles";
@@ -75,10 +76,13 @@ export default function MiMes({
           </div>
           <div style={{ borderBottom: "3px solid " + C.chocolate, marginTop: 6, width: 70, marginBottom: 16 }} />
         </div>
-        <MesSelector opciones={mtabs.map(t => ({ val: t.val, label: t.label, hint: t.hint }))} valor={monthTab} onChange={setMonthTab} style={{ margin: "0 20px 14px" }} />
+        {/* El patrimonio no es de un mes: lo que tienes hoy, así que no lleva selector de mes. */}
+        {miMesSubTab !== "patrimonio" && <MesSelector opciones={mtabs.map(t => ({ val: t.val, label: t.label, hint: t.hint }))} valor={monthTab} onChange={setMonthTab} style={{ margin: "0 20px 14px" }} />}
         {/* Sub-tabs */}
-        <Segmentado opciones={[{ id: "balance", label: "Resumen" }, { id: "analisis", label: "Análisis" }, { id: "presupuesto", label: "Presupuesto" }]} valor={miMesSubTab} onChange={setMiMesSubTab} style={{ margin: "0 20px 16px" }} />
-        {miMesSubTab === "analisis" ? (
+        <Segmentado opciones={[{ id: "balance", label: "Resumen" }, { id: "analisis", label: "Análisis" }, { id: "patrimonio", label: "Patrimonio" }]} valor={miMesSubTab} onChange={setMiMesSubTab} style={{ margin: "0 20px 16px" }} />
+        {miMesSubTab === "patrimonio" ? (
+          <Patrimonio />
+        ) : miMesSubTab === "analisis" ? (
           <Analisis data={data} offset={monthTab} fmt={fmt} />
         ) : monthTab === "hist" ? (
           <div style={{ padding: "0 24px" }}>
@@ -304,84 +308,6 @@ export default function MiMes({
             </div>
             </>
             )}
-            {miMesSubTab === "presupuesto" && (() => {
-              const budgetCats = (data.categories?.gastos || []).filter(cat => data.budgets?.[cat.id] > 0);
-              const totalBudget = budgetCats.reduce((s, cat) => s + (data.budgets[cat.id] || 0), 0);
-              const totalSpent = budgetCats.reduce((s, cat) => s + (catSpend[cat.id] || 0), 0);
-              const alertCount = budgetAlerts.length;
-              const usdMes = sumUSD(d.exps); // los dólares no cuentan contra los presupuestos en soles
-              return (
-                <div>
-                  {/* Overall summary */}
-                  <div style={{ background: C.chocolate, borderRadius: 16, padding: "16px 18px", margin: "0 16px 14px", display: "flex", alignItems: "center", gap: 14 }}>
-                    <div style={{ fontSize: 34 }}>🎯</div>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: 11, color: "rgba(251,243,232,0.6)", fontWeight: 700, letterSpacing: 1, textTransform: "uppercase" }}>Total presupuestado</div>
-                      <div style={{ fontFamily: FONT_TITLE, fontSize: 22, fontWeight: 900, color: "#FBF3E8" }}>{fmt(totalSpent)} <span style={{ fontSize: 15, fontWeight: 600, opacity: 0.6 }}>/ {fmt(totalBudget)}</span></div>
-                      <div style={{ fontSize: 12, color: "rgba(251,243,232,0.6)", marginTop: 2 }}>{alertCount > 0 ? `${alertCount} categoría${alertCount > 1 ? "s" : ""} necesita${alertCount > 1 ? "n" : ""} atención` : "Todo dentro del presupuesto ✅"}</div>
-                      {usdMes > 0 && (
-                        <div style={{ fontSize: 12, color: "rgba(251,243,232,0.75)", marginTop: 3 }}>+ {fmtWith(usdMes, "USD")} en dólares, fuera de estos límites</div>
-                      )}
-                    </div>
-                  </div>
-
-                  {budgetCats.length === 0 ? (
-                    <div style={{ ...cardStyle, margin: "0 16px", padding: 24, textAlign: "center", color: C.muted, fontSize: 14 }}>
-                      <div style={{ fontSize: 36, marginBottom: 10 }}>💰</div>
-                      Define límites en Config → Presupuesto para ver el seguimiento aquí.
-                    </div>
-                  ) : (
-                    [...budgetCats]
-                      .map(cat => ({ cat, limit: data.budgets[cat.id], spent: catSpend[cat.id] || 0 }))
-                      .map(({ cat, limit, spent }) => {
-                        const pct = Math.round((spent / limit) * 100);
-                        const isDanger = pct >= 100;
-                        const isWarn = pct >= 80 && pct < 100;
-                        const barClass = isDanger ? "#E8561E" : isWarn ? "#F59E0B" : C.green;
-                        const pctColor = isDanger ? C.orange : isWarn ? "#D97706" : C.greenLight;
-                        const chipBg = isDanger ? "#FEE2E2" : isWarn ? "#FEF3C7" : "#E8F5EE";
-                        const chipColor = isDanger ? "#991B1B" : isWarn ? "#92400E" : C.green;
-                        const chipLabel = isDanger ? "🚨 Te pasaste" : isWarn ? "⚠️ Casi al límite" : "✅ Vas bien";
-                        const remText = isDanger ? `Excediste ${fmt(spent - limit)}` : `Te quedan ${fmt(limit - spent)}`;
-                        const remColor = isDanger ? C.orange : isWarn ? "#D97706" : C.greenLight;
-                        return (
-                          <div key={cat.id} style={{ ...cardStyle, padding: "14px 16px", margin: "0 16px 10px" }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                              <div style={{ fontSize: 22 }}>{cat.emoji}</div>
-                              <div style={{ flex: 1 }}>
-                                <div style={{ fontSize: 14, fontWeight: 500, color: C.black }}>{cat.name}</div>
-                                <div style={{ fontSize: 12, color: C.muted, marginTop: 1 }}><strong style={{ color: isDanger ? C.orange : C.black }}>{fmt(spent)}</strong> de {fmt(limit)}</div>
-                              </div>
-                              <div style={{ fontFamily: FONT_TITLE, fontSize: 18, fontWeight: 900, color: pctColor }}>{pct}%</div>
-                            </div>
-                            <div style={{ height: 8, background: "#F0EDE4", borderRadius: 99, overflow: "hidden" }}>
-                              <div style={{ height: "100%", width: `${Math.min(pct, 100)}%`, background: barClass, borderRadius: 99 }} />
-                            </div>
-                            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 7, fontSize: 11 }}>
-                              <span style={{ background: chipBg, color: chipColor, borderRadius: 20, padding: "3px 9px", fontWeight: 600 }}>{chipLabel}</span>
-                              <span style={{ color: remColor, fontWeight: isDanger ? 700 : 600 }}>{remText}</span>
-                            </div>
-                          </div>
-                        );
-                      })
-                  )}
-
-                  {/* Categories without budget */}
-                  {(data.categories?.gastos || []).filter(cat => !(data.budgets?.[cat.id] > 0) && (catSpend[cat.id] || 0) > 0).length > 0 && (
-                    <div style={{ padding: "4px 20px 8px" }}>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 8 }}>Sin límite definido</div>
-                      {(data.categories?.gastos || []).filter(cat => !(data.budgets?.[cat.id] > 0) && (catSpend[cat.id] || 0) > 0).map(cat => (
-                        <div key={cat.id} style={{ ...cardStyle, padding: "12px 16px", margin: "0 0 8px", opacity: 0.6, display: "flex", alignItems: "center", gap: 10 }}>
-                          <div style={{ fontSize: 20 }}>{cat.emoji}</div>
-                          <div style={{ flex: 1, fontSize: 14, fontWeight: 500, color: C.black }}>{cat.name}</div>
-                          <div style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>{fmt(catSpend[cat.id])}</div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
           </>
         )}
       </div>

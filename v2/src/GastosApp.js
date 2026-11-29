@@ -145,7 +145,7 @@ export default function App() {
   const [nameSetupValue, setNameSetupValue] = useState("");
   const [selectedCatDetail, setSelectedCatDetail] = useState(null); // {name,emoji,expenses[]}
   const [showNotifPanel, setShowNotifPanel] = useState(false);
-  const [miMesSubTab, setMiMesSubTab] = useState("balance"); // "balance" | "presupuesto"
+  const [miMesSubTab, setMiMesSubTab] = useState("balance"); // "balance" | "analisis" | "patrimonio"
   const [showBudgetFeatureModal, setShowBudgetFeatureModal] = useState(() => {
     try { return !localStorage.getItem('qori-budget-feature-seen-v2'); } catch(e) { return false; }
   });

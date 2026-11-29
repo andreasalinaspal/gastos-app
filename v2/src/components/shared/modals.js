@@ -444,7 +444,7 @@ export function BudgetFeatureModal({ setShowBudgetFeatureModal, setSubScreen }) 
               {[
                 { icon: "🎯", bg: C.purpleSoft, title: "Límites por categoría", desc: "Comida S/300 · Transporte S/200 · lo que tú quieras." },
                 { icon: "🔔", bg: "#FEE8E0", title: "Alertas antes de pasarte", desc: "Te notificamos cuando llegás al 80% y cuando superás el límite." },
-                { icon: "📊", bg: "#E8F5EE", title: "Seguimiento en tiempo real", desc: "Barras de progreso en Balance para ver de un vistazo cómo vas." },
+                { icon: "📊", bg: "#E8F5EE", title: "Seguimiento en tiempo real", desc: "Barras de progreso en Balance › Análisis para ver de un vistazo cómo vas." },
               ].map(f => (
                 <div key={f.title} style={{ display: "flex", alignItems: "center", gap: 14, background: C.lavender, borderRadius: 14, padding: "12px 14px" }}>
                   <div style={{ width: 42, height: 42, borderRadius: 12, background: f.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>{f.icon}</div>

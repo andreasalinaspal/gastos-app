@@ -2,7 +2,7 @@ import { C } from "../../theme";
 
 // El selector de pestañas de la app: una pastilla translúcida con la opción
 // activa en marrón y lima. Lo usan Inicio (Hoy / Este mes) y Mi Mes (los meses
-// y Balance / Presupuesto), para que sean el mismo componente y no dos parecidos.
+// y Balance: Resumen, Análisis, Patrimonio), para que sean el mismo componente y no dos parecidos.
 // Si las opciones no caben, la pastilla se desliza de lado.
 export function Segmentado({ opciones, valor, onChange, style }) {
   return (
