@@ -37,6 +37,7 @@ import Login from "./components/auth/Login";
 import Pin from "./components/auth/Pin";
 import { sharedStyle } from "./components/shared/globalStyles";
 import { Toast, ScanResultsSheet, ConfirmModal, CatDetailSheet, AddExpenseModal, ScanOptionsModal, ManualModal, RecordingOverlay, NameSetupScreen, CatPickerModal, NotifPanel, CarryoverModal, BudgetFeatureModal } from "./components/shared/modals";
+import { alertasDeFondos } from "./lib/patrimonio";
 import { catSpend as catSpendSel, budgetAlerts as budgetAlertsSel, getMonthData as getMonthDataSel, isPEN, sumUSD } from "./state/selectors";
 import { hasLine, getCycleFor } from "./lib/cycles";
 import { getDefaultPaymentMethodId } from "./components/shared/PaymentMethodPicker";
@@ -607,6 +608,8 @@ export default function App() {
 
   // Budget alerts: categories at >=80% of their limit
   const budgetAlerts = useMemo(() => budgetAlertsSel(data, catSpend), [data.budgets, data.categories, catSpend]);
+  // F124: fondos que cayeron más del límite que ella eligió (van en la campana).
+  const fondoAlerts = useMemo(() => alertasDeFondos(data.inversiones), [data.inversiones]);
 
   const getMonthData = (offset) => getMonthDataSel(data, offset);
 
@@ -1136,7 +1139,7 @@ export default function App() {
       {confirm && <ConfirmModal confirm={confirm} setConfirm={setConfirm} />}
       {tab === "home" && (
         <Home
-          fmt={fmt} curMonth={curMonth} todayTotal={todayTotal} todayTotalUSD={todayTotalUSD} recentExp={recentExp} budgetAlerts={budgetAlerts}
+          fmt={fmt} curMonth={curMonth} todayTotal={todayTotal} todayTotalUSD={todayTotalUSD} recentExp={recentExp} budgetAlerts={budgetAlerts} fondoAlerts={fondoAlerts}
           inboxItems={inboxItems} setShowInbox={setShowInbox}
           editExpId={editExpId} setEditExpId={setEditExpId} editExpDesc={editExpDesc} setEditExpDesc={setEditExpDesc}
           editExpAmt={editExpAmt} setEditExpAmt={setEditExpAmt} editExpDate={editExpDate} setEditExpDate={setEditExpDate}
@@ -1261,7 +1264,7 @@ export default function App() {
         <CatPickerModal setShowCatPicker={setShowCatPicker} pendingExpAmt={pendingExpAmt} pendingExpDesc={pendingExpDesc} pendingExpCat={pendingExpCat} setPendingExpCat={setPendingExpCat} pendingExpPm={pendingExpPm} setPendingExpPm={setPendingExpPm} pendingExpDate={pendingExpDate} setPendingExpDate={setPendingExpDate} pendingExpSub={pendingExpSub} setPendingExpSub={setPendingExpSub} pendingExpCur={pendingExpCur} setPendingExpCur={setPendingExpCur} registerExpense={registerExpense} />
       )}
       {showNotifPanel && (
-        <NotifPanel setShowNotifPanel={setShowNotifPanel} budgetAlerts={budgetAlerts} />
+        <NotifPanel setShowNotifPanel={setShowNotifPanel} budgetAlerts={budgetAlerts} fondoAlerts={fondoAlerts} />
       )}
       <nav style={{ position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 430, background: "rgba(43,10,15,0.97)", borderTop: "none", display: "flex", justifyContent: "space-around", alignItems: "center", padding: "0 8px 14px", zIndex: 100, backdropFilter: "blur(12px)", height: 80 }}>
         {[TABS[0], TABS[1]].map(t => { const active = tab === t.id; const color = active ? C.lime : "rgba(251,243,232,0.55)"; return (

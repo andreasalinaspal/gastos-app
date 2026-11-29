@@ -390,6 +390,12 @@ function DetalleFondo({ inv, rc, onClose, onCambia, onEditar }) {
             <span style={{ position: "absolute", top: 3, left: avisoOn ? 21 : 3, width: 22, height: 22, borderRadius: "50%", background: avisoOn ? C.lime : "#fff" }} />
           </button>
         </div>
+        {avisoOn && (
+          <div style={{ marginTop: 12 }}>
+            <Chips opciones={[5, 10, 15, 20].map(n => ({ id: n, label: n + "%" }))} valor={Number(inv.avisoCaidaPct)} onChange={(n) => onCambia({ ...inv, avisoCaidaPct: n })} />
+            <div style={{ fontSize: 11.5, color: C.muted, fontWeight: 600, marginTop: 8, lineHeight: 1.4 }}>El aviso sale en las notificaciones del Inicio (la campana), la próxima vez que actualices el valor cuota.</div>
+          </div>
+        )}
         {rc.disparado && <div style={{ fontSize: 12.5, fontWeight: 800, color: ROJO, marginTop: 10 }}>⚠️ El valor cuota ya cayó más de {inv.avisoCaidaPct}% desde tu compra.</div>}
       </div>
 

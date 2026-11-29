@@ -228,3 +228,17 @@ export function conAporte(inv, monto, fecha, ids, cuotasInfo = null) {
   const r = resumenInversion(inv);
   return conValor(conNuevo, r.actual + num(monto), fecha, ids.valor);
 }
+
+// F124: los fondos cuyo valor cuota ya cayó por debajo del límite que ella puso.
+// Salen en las notificaciones del Inicio (la campana). Qori no se conecta al
+// banco: se entera de la caída cuando ella actualiza el valor cuota.
+export function alertasDeFondos(inversiones, hoy = new Date()) {
+  const out = [];
+  (inversiones || []).forEach(inv => {
+    const rc = resumenCuotas(inv, hoy);
+    if (rc && rc.disparado) {
+      out.push({ inv, rc, umbralPct: num(inv.avisoCaidaPct), caidaPct: r2(Math.abs(rc.pct)) });
+    }
+  });
+  return out;
+}

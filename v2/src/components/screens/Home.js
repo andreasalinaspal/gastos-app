@@ -30,7 +30,7 @@ const ESTILOS_TARJETA = [
 ];
 
 export default function Home({
-  fmt, curMonth, todayTotal, todayTotalUSD, recentExp, budgetAlerts,
+  fmt, curMonth, todayTotal, todayTotalUSD, recentExp, budgetAlerts, fondoAlerts = [],
   inboxItems, setShowInbox,
   editExpId, setEditExpId, editExpDesc, setEditExpDesc, editExpAmt, setEditExpAmt,
   editExpDate, setEditExpDate, editExpCat, setEditExpCat, editExpSub, setEditExpSub, editExpPm, setEditExpPm,
@@ -77,8 +77,8 @@ export default function Home({
             <OjoSaldos />
           <button onClick={() => setShowNotifPanel(true)} style={{ position: "relative", width: 40, height: 40, borderRadius: "50%", background: "rgba(255,255,255,0.15)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 6 }}>
             <svg width={21} height={21} viewBox="0 0 24 24" fill="#2B0A0F"><path d="M12 2a6 6 0 0 0-6 6c0 6-2.5 7.5-2.5 8.5 0 .8.7 1.5 1.5 1.5h14c.8 0 1.5-.7 1.5-1.5 0-1-2.5-2.5-2.5-8.5a6 6 0 0 0-6-6z"/><path d="M9.7 19.6a2.4 2.4 0 0 0 4.6 0z"/></svg>
-            {budgetAlerts.length > 0 && (
-              <div style={{ position: "absolute", top: 4, right: 4, width: 14, height: 14, borderRadius: "50%", background: C.orange, border: "2px solid #B9A8F5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 8, fontWeight: 900, color: C.chocolate }}>{budgetAlerts.length}</div>
+            {budgetAlerts.length + fondoAlerts.length > 0 && (
+              <div style={{ position: "absolute", top: 4, right: 4, width: 14, height: 14, borderRadius: "50%", background: C.orange, border: "2px solid #B9A8F5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 8, fontWeight: 900, color: C.chocolate }}>{budgetAlerts.length + fondoAlerts.length}</div>
             )}
           </button>
           </div>

@@ -265,17 +265,30 @@ export function CatPickerModal({ setShowCatPicker, pendingExpAmt, pendingExpDesc
   );
 }
 
-export function NotifPanel({ setShowNotifPanel, budgetAlerts }) {
+export function NotifPanel({ setShowNotifPanel, budgetAlerts, fondoAlerts = [] }) {
+  const hayAlgo = budgetAlerts.length + fondoAlerts.length > 0;
   return (
         <div onClick={() => setShowNotifPanel(false)} style={{ position: "fixed", inset: 0, zIndex: 400, background: "rgba(60,45,180,0.5)", backdropFilter: "blur(4px)" }}>
           <div onClick={e => e.stopPropagation()} style={{ position: "absolute", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 430, background: "#fff", borderRadius: "24px 24px 0 0", boxShadow: "0 -8px 40px rgba(0,0,0,0.18)", animation: "slideUp 0.3s ease", paddingBottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }}>
             <div style={{ width: 40, height: 4, background: "#D4D0C8", borderRadius: 2, margin: "12px auto 0" }} />
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px 12px", borderBottom: "1px solid #F0EDE4" }}>
               <div style={{ fontFamily: FONT_TITLE, fontSize: 20, fontWeight: 900, color: C.black }}>Notificaciones</div>
-              {budgetAlerts.length > 0 && <button onClick={() => setShowNotifPanel(false)} style={{ fontSize: 12, fontWeight: 600, color: C.muted, background: "none", border: "none", cursor: "pointer", fontFamily: "inherit" }}>Cerrar</button>}
+              {hayAlgo && <button onClick={() => setShowNotifPanel(false)} style={{ fontSize: 12, fontWeight: 600, color: C.muted, background: "none", border: "none", cursor: "pointer", fontFamily: "inherit" }}>Cerrar</button>}
             </div>
             <div style={{ padding: "12px 16px 8px", display: "flex", flexDirection: "column", gap: 10 }}>
-              {budgetAlerts.length === 0 ? (
+              {fondoAlerts.map(({ inv, rc, umbralPct, caidaPct }) => (
+                <div key={inv.id} style={{ background: C.lime, borderRadius: 14, padding: "13px 14px", display: "flex", alignItems: "flex-start", gap: 12, color: C.chocolate }}>
+                  <span style={{ fontSize: 22, flexShrink: 0, marginTop: 1 }}>📉</span>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 14, fontWeight: 800 }}>{inv.name} cayó {caidaPct}% desde tu compra</div>
+                    <div style={{ fontSize: 12, marginTop: 3, lineHeight: 1.4, opacity: 0.85 }}>
+                      El valor cuota está en {rc.valorCuota.toFixed(4)} y compraste a {rc.precioPromedio.toFixed(4)}. Tu aviso era de {umbralPct}%.
+                      {rc.horizonteAnios ? ` Es un fondo para mantener ${rc.horizonteAnios} ${rc.horizonteAnios === 1 ? "año" : "años"}: míralo en Balance › Patrimonio.` : " Míralo en Balance › Patrimonio."}
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {budgetAlerts.length === 0 && fondoAlerts.length === 0 ? (
                 <>
                   <div style={{ background: "#F0FAF4", border: "1.5px solid rgba(27,107,58,0.25)", borderRadius: 14, padding: "13px 14px", display: "flex", alignItems: "flex-start", gap: 12 }}>
                     <span style={{ fontSize: 22 }}>✅</span>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { totalCuentas, resumenInversion, totalInversiones, repartoInversiones, deudaTarjetas, patrimonio, conValor, conAporte, resumenCuotas, conValorCuota, horizonteEnDias, parseRentabilidades, formatRentabilidades, rescateSinComision } from "./patrimonio";
+import { totalCuentas, resumenInversion, totalInversiones, repartoInversiones, deudaTarjetas, patrimonio, conValor, conAporte, resumenCuotas, conValorCuota, horizonteEnDias, parseRentabilidades, formatRentabilidades, rescateSinComision, alertasDeFondos } from "./patrimonio";
 
 const inv = (o = {}) => ({ id: "i1", name: "IF Acciones", tipo: "fondo", moneda: "PEN", aportes: [], valores: [], ...o });
 
@@ -178,5 +178,20 @@ describe("datos del fondo (F123)", () => {
     expect(r.libre).toBe(false);
     expect(rescateSinComision(f, new Date("2026-12-10T12:00:00Z")).libre).toBe(true);
     expect(rescateSinComision({ aportes: f.aportes }, new Date())).toBeNull();
+  });
+});
+
+describe("alertasDeFondos (F124)", () => {
+  const f = (aviso) => ({ id: "f", name: "IF Acciones", tipo: "fondo", moneda: "PEN", avisoCaidaPct: aviso,
+    aportes: [{ id: "a", fecha: "2026-11-06", monto: 500, cuotas: 3, precioCuota: 100 }],
+    valores: [{ id: "v", fecha: "2026-11-27", valor: 270, valorCuota: 90 }] });
+  it("avisa solo si cayó más que el límite elegido", () => {
+    expect(alertasDeFondos([f(10)])).toHaveLength(1);
+    expect(alertasDeFondos([f(10)])[0].caidaPct).toBe(10);
+    expect(alertasDeFondos([f(15)])).toHaveLength(0);
+  });
+  it("sin aviso activado, nada", () => {
+    expect(alertasDeFondos([f(null)])).toHaveLength(0);
+    expect(alertasDeFondos(undefined)).toEqual([]);
   });
 });
