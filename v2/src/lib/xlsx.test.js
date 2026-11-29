@@ -51,8 +51,8 @@ describe("construyeXlsx", () => {
   });
   it("números como números y fechas como serial", () => {
     const s2 = get("xl/worksheets/sheet2.xml");
-    expect(s2).toContain('<c r="C2" s="2"><v>-60</v></c>');
-    expect(s2).toContain('<c r="A2" s="3"><v>46355</v></c>');
+    expect(s2).toMatch(/<c r="C2" s="\d+"><v>-60<\/v><\/c>/);
+    expect(s2).toMatch(/<c r="A2" s="\d+"><v>46355<\/v><\/c>/);
   });
   it("encabezado fijo con filtro en la hoja de movimientos", () => {
     const s2 = get("xl/worksheets/sheet2.xml");
@@ -64,5 +64,35 @@ describe("construyeXlsx", () => {
     l.filter(x => x.nombre.endsWith(".xml") || x.nombre.endsWith(".rels")).forEach(x => {
       expect(x.contenido.startsWith("<?xml")).toBe(true);
     });
+  });
+});
+
+describe("línea gráfica en el xlsx", () => {
+  const hojas = [{ nombre: "A", encabezado: true, filaEncabezado: 1, bandas: true, combinar: ["A1:C1"], altos: { 0: 34 },
+    filas: [[{ t: "Título", e: "titulo" }, { e: "titulo" }, { e: "titulo" }], ["Fecha", "Tipo", { t: "Monto", e: "cabeceraNum" }], ["a", "b", 1], ["c", "d", 2], ["e", "f", 3]] }];
+  const l = leeZip(construyeXlsx(hojas));
+  const get = (n) => l.find(x => x.nombre === n).contenido;
+  it("los estilos traen los colores de Qori", () => {
+    const st = get("xl/styles.xml");
+    ["FF2B0A0F", "FFD4DE2E", "FFB9A8F5", "FFFBF3E8"].forEach(c => expect(st).toContain(c));
+  });
+  it("la fila de encabezado puede no ser la primera: se fija y se filtra desde ahí", () => {
+    const s = get("xl/worksheets/sheet1.xml");
+    expect(s).toContain('ySplit="2"');
+    expect(s).toContain('<autoFilter ref="A2:C5"/>');
+  });
+  it("celdas combinadas, alto de fila y color de pestaña", () => {
+    const s = get("xl/worksheets/sheet1.xml");
+    expect(s).toContain('<mergeCell ref="A1:C1"/>');
+    expect(s).toContain('ht="34" customHeight="1"');
+    expect(s).toContain("tabColor");
+  });
+  it("las filas se alternan en crema", () => {
+    const s = get("xl/worksheets/sheet1.xml");
+    const sA = s.match(/<c r="A3" s="(\d+)"/)[1], sB = s.match(/<c r="A4" s="(\d+)"/)[1];
+    expect(sA).not.toBe(sB);
+  });
+  it("una celda vacía con estilo mantiene la banda de color", () => {
+    expect(get("xl/worksheets/sheet1.xml")).toMatch(/<c r="B1" s="\d+"\/>/);
   });
 });

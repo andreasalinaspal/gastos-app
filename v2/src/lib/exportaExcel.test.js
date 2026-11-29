@@ -41,8 +41,8 @@ describe("hojasDeMes y hojasDeAnio", () => {
   it("el mes trae Resumen y Movimientos con encabezado", () => {
     const r = hojasDeMes(base(), 0);
     expect(r.hojas.map(h => h.nombre)).toEqual(["Resumen", "Movimientos"]);
-    expect(r.hojas[1].filas[0][0]).toBe("Fecha");
-    expect(r.hojas[1].filas).toHaveLength(7);
+    expect(r.hojas[1].filas[1][0]).toBe("Fecha"); // la fila 1 es el título
+    expect(r.hojas[1].filas).toHaveLength(8);
     expect(r.nombre).toMatch(/^qori-/);
   });
   it("el balance del resumen es lo que dice Balance: ingresos − gastos de caja", () => {

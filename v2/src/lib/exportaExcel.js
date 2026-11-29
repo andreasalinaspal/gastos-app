@@ -59,12 +59,42 @@ export function movimientosDelMes(data, offset) {
 
 const aCelda = (f) => [f.fecha ? { fecha: f.fecha } : "", f.tipo, f.desc, f.cat, f.sub, f.pm, f.moneda, f.monto, f.cuenta];
 
-function filasMovimientos(movs) {
-  return [ENCABEZADO, ...movs.map(aCelda)];
+// ── Piezas de la línea gráfica de Qori ───────────────────────────────────────
+const banda = (txt, n, e = "titulo") => [{ t: txt, e }, ...Array(n - 1).fill({ e })];
+const generado = () => new Date().toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" });
+const NOTA = "Las compras con tarjeta cuentan como gasto el día que pagas la tarjeta, igual que en Balance. Soles y dólares nunca se suman. Estado de cuenta generado por Qori con lo que registraste.";
+
+// Fila de dos columnas: etiqueta y monto. `fuerte` = la fila del total (en lima).
+const par = (etiqueta, monto, fuerte = false) => fuerte
+  ? [{ t: etiqueta, e: "totalTxt" }, { n: r2(monto), e: "totalNum" }, { e: "totalTxt" }]
+  : [etiqueta, r2(monto), ""];
+
+// La tabla de categorías de uno o varios meses (3 columnas).
+function tablaCategorias(data, offsets) {
+  const cats = categoriasDeConsumo(data, offsets);
+  const total = cats.reduce((s, c) => s + c.amount, 0);
+  return [
+    banda("En qué gastas (soles, por fecha de compra)", 3, "seccion"),
+    [{ t: "Categoría", e: "cabecera" }, { t: "Monto", e: "cabeceraNum" }, { t: "% del total", e: "cabeceraNum" }],
+    ...cats.map((c, i) => {
+      const alt = i % 2 === 1;
+      return [{ t: c.name, e: alt ? "textoAlt" : "texto" }, { n: r2(c.amount), e: alt ? "numAlt" : "num" }, { t: total > 0 ? Math.round(c.amount / total * 1000) / 10 + "%" : "", e: alt ? "pctAlt" : "pct" }];
+    }),
+    [{ t: "Total", e: "totalTxt" }, { n: r2(total), e: "totalNum" }, { e: "totalTxt" }],
+  ];
 }
 
-const negrita = (t) => ({ t, negrita: true });
-const nb = (n) => ({ n: r2(n), negrita: true });
+function filasMovimientos(titulo, movs) {
+  return [
+    banda(titulo, ENCABEZADO.length),
+    ENCABEZADO.map(t => (t === "Monto" ? { t, e: "cabeceraNum" } : t)),
+    ...movs.map(aCelda),
+  ];
+}
+const hojaMovimientos = (titulo, movs) => ({
+  nombre: "Movimientos", filas: filasMovimientos(titulo, movs), anchos: ANCHOS,
+  encabezado: true, filaEncabezado: 1, bandas: true, combinar: ["A1:" + String.fromCharCode(64 + ENCABEZADO.length) + "1"], altos: { 0: 34, 1: 22 },
+});
 
 // Una fila del resumen por mes.
 function resumenDeUnMes(data, offset) {
@@ -76,42 +106,37 @@ function resumenDeUnMes(data, offset) {
   };
 }
 
-function filasCategorias(data, offsets) {
-  const cats = categoriasDeConsumo(data, offsets);
-  const total = cats.reduce((s, c) => s + c.amount, 0);
-  return [
-    ["En qué gastas (soles, por fecha de compra)", "", ""].map((x, i) => i === 0 ? negrita(x) : x),
-    ["Categoría", "Monto", "% del total"].map(negrita),
-    ...cats.map(c => [c.name, r2(c.amount), total > 0 ? Math.round(c.amount / total * 1000) / 10 + "%" : ""]),
-    [negrita("Total"), nb(total), ""],
-  ];
-}
-
 // ── Un mes ───────────────────────────────────────────────────────────────────
 export function hojasDeMes(data, offset) {
   const label = getMonthLabel(offset);
   const s = resumenDeUnMes(data, offset);
-  const resumen = [
-    [negrita("Resumen de " + label), ""],
-    ["Ingresos recibidos (S/)", r2(s.ingresos)],
-    ["Ingresos que todavía no entran (S/)", r2(s.porEntrar)],
-    ["Gastos del mes: lo que salió de tu bolsillo (S/)", r2(s.gastos)],
-    ["   de los cuales, pagos de tarjeta (S/)", r2(s.pagosTC)],
-    [negrita("Balance del mes (S/)"), nb(s.balance)],
-    ["Compras con tarjeta del mes: se cuentan al pagar (S/)", r2(s.conTarjeta)],
-    ["", ""],
-    ["En dólares (aparte, nunca se suman a los soles)", ""],
-    ["Gastos en dólares (US$)", r2(s.gastoUSD)],
-    ["Pagos de tarjeta en dólares (US$)", r2(s.pagosUSD)],
-    ["Ingresos recibidos en dólares (US$)", r2(s.ingresosUSD)],
-    ["", ""],
-    ...filasCategorias(data, [offset]),
+  const filas = [
+    banda("Qori · Estado de cuenta", 3),
+    banda(label + " · generado el " + generado(), 3, "subtitulo"),
+    ["", "", ""],
+    banda("Tu mes en soles", 3, "seccion"),
+    par("Ingresos recibidos (S/)", s.ingresos),
+    par("Ingresos que todavía no entran (S/)", s.porEntrar),
+    par("Gastos del mes: lo que salió de tu bolsillo (S/)", s.gastos),
+    par("   de los cuales, pagos de tarjeta (S/)", s.pagosTC),
+    par("Balance del mes (S/)", s.balance, true),
+    par("Compras con tarjeta del mes: se cuentan al pagar (S/)", s.conTarjeta),
+    ["", "", ""],
+    banda("En dólares (aparte, nunca se suman a los soles)", 3, "seccion"),
+    par("Gastos en dólares (US$)", s.gastoUSD),
+    par("Pagos de tarjeta en dólares (US$)", s.pagosUSD),
+    par("Ingresos recibidos en dólares (US$)", s.ingresosUSD),
+    ["", "", ""],
+    ...tablaCategorias(data, [offset]),
+    ["", "", ""],
+    [{ t: NOTA, e: "nota" }, "", ""],
   ];
+  const iNota = filas.length;
   return {
     nombre: "qori-" + label.toLowerCase().replace(/\s+/g, "-"),
     hojas: [
-      { nombre: "Resumen", filas: resumen, anchos: [58, 16, 14] },
-      { nombre: "Movimientos", filas: filasMovimientos(movimientosDelMes(data, offset)), anchos: ANCHOS, encabezado: true },
+      { nombre: "Resumen", filas, anchos: [56, 16, 14], combinar: ["A1:C1", "A2:C2", "A" + iNota + ":C" + iNota], altos: { 0: 34, 1: 20, [iNota - 1]: 48 } },
+      hojaMovimientos("Movimientos · " + label, movimientosDelMes(data, offset)),
     ],
   };
 }
@@ -131,19 +156,30 @@ export function hojasDeAnio(data, anio, hoy = new Date()) {
   const offsets = mesesDelAnio(data, anio, hoy);
   const meses = offsets.map(o => ({ o, label: getMonthLabel(o), ...resumenDeUnMes(data, o) }));
   const suma = (k) => r2(meses.reduce((t, m) => t + num(m[k]), 0));
-  const porMes = [
-    ["Mes", "Ingresos recibidos (S/)", "Gastos (S/)", "Pagos de tarjeta (S/)", "Balance (S/)", "Compras con tarjeta (S/)", "Gastos US$", "Ingresos US$"].map(negrita),
-    ...meses.map(m => [m.label, r2(m.ingresos), r2(m.gastos), r2(m.pagosTC), r2(m.balance), r2(m.conTarjeta), r2(m.gastoUSD), r2(m.ingresosUSD)]),
-    [negrita("Total " + anio), nb(suma("ingresos")), nb(suma("gastos")), nb(suma("pagosTC")), nb(suma("balance")), nb(suma("conTarjeta")), nb(suma("gastoUSD")), nb(suma("ingresosUSD"))],
-    ["", "", "", "", "", "", "", ""],
-    ...filasCategorias(data, offsets),
+  const COLS = 8;
+  const cab = ["Mes", "Ingresos recibidos (S/)", "Gastos (S/)", "Pagos de tarjeta (S/)", "Balance (S/)", "Compras con tarjeta (S/)", "Gastos US$", "Ingresos US$"];
+  const filas = [
+    banda("Qori · Estado de cuenta", COLS),
+    banda("Año " + anio + " · generado el " + generado(), COLS, "subtitulo"),
+    Array(COLS).fill(""),
+    banda("Mes a mes", COLS, "seccion"),
+    cab.map((t, i) => ({ t, e: i === 0 ? "cabecera" : "cabeceraNum" })),
+    ...meses.map((m, i) => {
+      const alt = i % 2 === 1, tx = alt ? "textoAlt" : "texto", nm = alt ? "numAlt" : "num";
+      return [{ t: m.label, e: tx }, ...[m.ingresos, m.gastos, m.pagosTC, m.balance, m.conTarjeta, m.gastoUSD, m.ingresosUSD].map(v => ({ n: r2(v), e: nm }))];
+    }),
+    [{ t: "Total " + anio, e: "totalTxt" }, ...["ingresos", "gastos", "pagosTC", "balance", "conTarjeta", "gastoUSD", "ingresosUSD"].map(k => ({ n: suma(k), e: "totalNum" }))],
+    Array(COLS).fill(""),
+    ...tablaCategorias(data, offsets).map(f => [...f, ...Array(COLS - 3).fill("")]),
+    Array(COLS).fill(""),
+    [{ t: NOTA, e: "nota" }, ...Array(COLS - 1).fill("")],
   ];
-  const movs = offsets.flatMap(o => movimientosDelMes(data, o));
+  const iNota = filas.length;
   return {
     nombre: "qori-" + anio,
     hojas: [
-      { nombre: "Por mes", filas: porMes, anchos: [20, 22, 14, 20, 14, 24, 12, 14] },
-      { nombre: "Movimientos", filas: filasMovimientos(movs), anchos: ANCHOS, encabezado: true },
+      { nombre: "Por mes", filas, anchos: [34, 22, 14, 20, 14, 24, 12, 14], combinar: ["A1:H1", "A2:H2", "A" + iNota + ":H" + iNota], altos: { 0: 34, 1: 20, 4: 30, [iNota - 1]: 34 } },
+      hojaMovimientos("Movimientos · " + anio, offsets.flatMap(o => movimientosDelMes(data, o))),
     ],
   };
 }
