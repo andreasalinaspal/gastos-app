@@ -10,6 +10,7 @@ import Analisis from "./Analisis";
 import Patrimonio from "./Patrimonio";
 import Busqueda from "./Busqueda";
 import DetalleGasto from "../shared/DetalleGasto";
+import ExportaExcel from "./ExportaExcel";
 import { mesesConDatos } from "../../lib/analisis";
 import { curOf } from "../../lib/cycles";
 import { fechaEfectiva, esRecibido, curOfIngreso, tasaDeIngreso, montoEnSoles } from "../../lib/ingresos";
@@ -23,13 +24,14 @@ export default function MiMes({
   monthTab, setMonthTab, miMesSubTab, setMiMesSubTab,
   editExpId, setEditExpId, editExpDesc, setEditExpDesc, editExpAmt, setEditExpAmt,
   editExpDate, setEditExpDate, editExpCat, setEditExpCat, editExpSub, setEditExpSub, editExpPm, setEditExpPm,
-  saveExpenseEdit, deleteExpense,
+  saveExpenseEdit, deleteExpense, showToast,
 }) {
   const data = useStore(s => s.data);
   // Los registros se leen de lo más nuevo a lo más viejo, que es lo que se
   // quiere ver primero; el orden inverso queda a un toque.
   const [ordenRegistros, setOrdenRegistros] = useState("nuevo");
   const [detalleGasto, setDetalleGasto] = useState(null); // F126: el modalcito con el detalle de un gasto
+  const [exportando, setExportando] = useState(false); // F127: la hoja de Exportar a Excel
   const [buscando, setBuscando] = useState(false); // F97: la búsqueda en todo el historial
     // F22: el mes que viene solo aparece si ya hay algo ahí. Pasa cuando anota
     // un pago que le hacen el mes siguiente: tiene que poder verlo antes de que
@@ -68,12 +70,14 @@ export default function MiMes({
     return (
       <div style={{ flex: 1, background: C.lavender, minHeight: "100vh", paddingBottom: 80 }}>
         {detalleGasto && <DetalleGasto gasto={detalleGasto} data={data} fmt={fmt} onClose={() => setDetalleGasto(null)} onEditar={() => { const e = detalleGasto; setDetalleGasto(null); setEditExpId(e.id); setEditExpDesc(e.description); setEditExpAmt(String(e.amount)); setEditExpDate(new Date(e.date).toISOString().split("T")[0]); }} onEliminar={() => { const id = detalleGasto.id; setDetalleGasto(null); deleteExpense(id); }} />}
+        {exportando && <ExportaExcel offset={monthTab} onClose={() => setExportando(false)} showToast={showToast} />}
         {buscando && <Busqueda data={data} fmt={fmt} onClose={() => setBuscando(false)} />}
         <div style={{ padding: "32px 24px 12px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <h1 style={{ fontSize: 34, fontWeight: 900, color: C.black, margin: 0, fontStyle: "italic", fontFamily: FONT_TITLE }}>Balance</h1>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <OjoSaldos fondo="#FBF3E8" />
+                          <button onClick={() => setExportando(true)} aria-label="Exportar a Excel" style={{ width: 40, height: 40, borderRadius: "50%", border: "none", background: "#FBF3E8", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B0A0F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg></button>
                           <button onClick={() => setBuscando(true)} aria-label="Buscar gastos" style={{ width: 40, height: 40, borderRadius: "50%", border: "none", background: "#FBF3E8", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><SearchFill size={20} color="#2B0A0F" /></button>
             </div>
           </div>

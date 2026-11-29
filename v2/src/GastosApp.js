@@ -1194,7 +1194,7 @@ export default function App() {
         />
       )}
       {tab === "month" && (
-        <MiMes
+        <MiMes showToast={showToast}
           fmt={fmt} getMonthData={getMonthData} catSpend={catSpend} budgetAlerts={budgetAlerts}
           monthTab={monthTab} setMonthTab={setMonthTab} miMesSubTab={miMesSubTab} setMiMesSubTab={setMiMesSubTab}
           editExpId={editExpId} setEditExpId={setEditExpId} editExpDesc={editExpDesc} setEditExpDesc={setEditExpDesc}
