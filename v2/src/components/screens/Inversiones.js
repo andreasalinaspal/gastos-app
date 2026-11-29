@@ -2,7 +2,7 @@ import { useState } from "react";
 import { C, FONT_TITLE } from "../../theme";
 import { useStore } from "../../state/store";
 import { fmtWith, genId } from "../../lib/format";
-import { totalInversiones, repartoInversiones, resumenInversion, TIPOS_INVERSION, emojiInversion, labelInversion, conValor, conAporte } from "../../lib/patrimonio";
+import { totalInversiones, repartoInversiones, resumenInversion, resumenCuotas, TIPOS_INVERSION, emojiInversion, labelInversion, conValor, conValorCuota, conAporte, DIAS_PARA_JUZGAR } from "../../lib/patrimonio";
 import { MONTHS_SHORT } from "../../lib/dates";
 import { PantallaCompleta, Hoja, Campo, Chips, BotonLima, BotonCrema, BotonTexto, inputPlata, fechaCorta, hoyISO, aNumero } from "../shared/PlataUI";
 
@@ -60,7 +60,7 @@ export default function Inversiones({ onClose }) {
             <div key={inv.id} onClick={() => setVerId(inv.id)} style={{ display: "flex", alignItems: "center", gap: 12, background: "rgba(255,255,255,0.32)", borderRadius: 16, padding: "13px 14px", marginBottom: 8, cursor: "pointer" }}>
               <div style={{ width: 42, height: 42, borderRadius: 13, background: C.lime, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 19, flex: "none" }}>{emojiInversion(inv.tipo)}</div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 14.5, fontWeight: 800, color: C.chocolate }}>{inv.name}</div>
+                <div style={{ fontSize: 14.5, fontWeight: 800, color: C.chocolate }}>{inv.name}{(resumenCuotas(inv) || {}).disparado ? " ⚠️" : ""}</div>
                 <div style={{ fontSize: 11.5, color: C.muted, fontWeight: 700 }}>{[labelInversion(inv.tipo), inv.plataforma].filter(Boolean).join(" · ")}</div>
                 {r.ganancia !== null
                   ? <div style={{ fontSize: 11.5, fontWeight: 800, color: r.ganancia < 0 ? ROJO : C.chocolate, marginTop: 2 }}>{r.ganancia < 0 ? "▼" : r.ganancia > 0 ? "▲" : ""} {fmtWith(Math.abs(r.ganancia), m)} · {r.pct > 0 ? "+" : ""}{r.pct}%</div>
@@ -92,6 +92,8 @@ export default function Inversiones({ onClose }) {
 }
 
 function DetalleInversion({ inv, onClose, onCambia, onEditar }) {
+  const rc = resumenCuotas(inv);
+  if (rc && rc.valorCuota !== null) return <DetalleFondo inv={inv} rc={rc} onClose={onClose} onCambia={onCambia} onEditar={onEditar} />;
   const m = inv.moneda === "USD" ? "USD" : "PEN";
   const r = resumenInversion(inv);
   const [hoja, setHoja] = useState(null); // "valor" | "aporte"
@@ -174,16 +176,27 @@ function HojaInversion({ inv, onClose, onGuardar, onBorrar }) {
   const [valor, setValor] = useState("");
   const [aportado, setAportado] = useState("");
   const [desde, setDesde] = useState(hoyDia());
-  const v = aNumero(valor), a = aNumero(aportado);
+  const [cuotas, setCuotas] = useState("");
+  const [precio, setPrecio] = useState("");
+  const [vcHoy, setVcHoy] = useState("");
+  const [maxCuota, setMaxCuota] = useState(inv && inv.maxCuota ? String(inv.maxCuota) : "");
+  const v = aNumero(valor), a = aNumero(aportado), nc = aNumero(cuotas), pc = aNumero(precio), vch = aNumero(vcHoy);
+  const porCuotas = tipo === "fondo" && nc > 0 && pc > 0 && a > 0;
   const ok = name.trim().length > 0 && (inv || (v !== null && valor !== ""));
   const guarda = () => {
-    if (inv) return onGuardar({ ...inv, name: name.trim(), plataforma: plataforma.trim(), tipo, moneda });
+    if (inv) { const mc = aNumero(maxCuota); return onGuardar({ ...inv, name: name.trim(), plataforma: plataforma.trim(), tipo, moneda, maxCuota: mc > 0 ? mc : undefined }); }
     const f = new Date(desde + "T12:00:00").toISOString();
     const base = { id: genId(), name: name.trim(), plataforma: plataforma.trim(), tipo, moneda, aportes: [], valores: [] };
     let nueva = conValor(base, v, hoyISO(), genId());
     if (a !== null && a > 0) {
-      nueva = { ...nueva, aportes: [{ id: genId(), fecha: f, monto: a }] };
-      if (desde !== hoyDia()) nueva = conValor(nueva, a, f, genId()); // el valor del primer día = lo que aportó
+      nueva = { ...nueva, aportes: [{ id: genId(), fecha: f, monto: a, ...(porCuotas ? { cuotas: nc, precioCuota: pc } : {}) }] };
+      if (desde !== hoyDia()) nueva = conValor(nueva, a, f, genId(), porCuotas ? { valorCuota: pc } : {}); // el valor del primer día = lo que aportó
+    }
+    if (porCuotas) {
+      // El valor de hoy lleva su valor cuota: el que escribió o, si no, el que sale del total.
+      const vcActual = vch > 0 ? vch : v / nc;
+      nueva = conValor(nueva, v, hoyISO(), genId(), { valorCuota: Math.round(vcActual * 10000) / 10000 });
+      const mc = aNumero(maxCuota); if (mc > 0) nueva = { ...nueva, maxCuota: mc };
     }
     onGuardar(nueva);
   };
@@ -198,10 +211,186 @@ function HojaInversion({ inv, onClose, onGuardar, onBorrar }) {
           <Campo etiqueta="Valor actual"><input type="number" inputMode="decimal" step="0.01" value={valor} onChange={e => setValor(e.target.value)} placeholder="0.00" style={inputPlata} /></Campo>
           <Campo etiqueta="Cuánto aportaste (opcional)"><input type="number" inputMode="decimal" step="0.01" value={aportado} onChange={e => setAportado(e.target.value)} placeholder="0.00" style={inputPlata} /></Campo>
           {a !== null && a > 0 && <Campo etiqueta="Desde cuándo"><input type="date" value={desde} max={hoyDia()} onChange={e => setDesde(e.target.value || hoyDia())} style={inputPlata} /></Campo>}
+          {tipo === "fondo" && a > 0 && (
+            <>
+              <div style={{ fontSize: 12.5, color: C.muted, lineHeight: 1.45, margin: "2px 0 10px" }}>¿Quieres seguirlo por cuotas? Copia de tu banco las cuotas y el precio al que las compraste. Si no, déjalos vacíos.</div>
+              <Campo etiqueta="Cuotas compradas (opcional)"><input type="number" inputMode="decimal" step="0.0001" value={cuotas} onChange={e => setCuotas(e.target.value)} placeholder="2.9968" style={inputPlata} /></Campo>
+              <Campo etiqueta="Precio de la cuota al comprar (opcional)"><input type="number" inputMode="decimal" step="0.0001" value={precio} onChange={e => setPrecio(e.target.value)} placeholder="166.8420" style={inputPlata} /></Campo>
+              {porCuotas && <Campo etiqueta="Valor cuota hoy (opcional)"><input type="number" inputMode="decimal" step="0.0001" value={vcHoy} onChange={e => setVcHoy(e.target.value)} placeholder="157.9829" style={inputPlata} /></Campo>}
+              {porCuotas && <Campo etiqueta="Su valor cuota máximo (opcional)"><input type="number" inputMode="decimal" step="0.0001" value={maxCuota} onChange={e => setMaxCuota(e.target.value)} placeholder="169.0777" style={inputPlata} /></Campo>}
+            </>
+          )}
         </>
       )}
+      {inv && resumenCuotas(inv) && <Campo etiqueta="Su valor cuota máximo (opcional)"><input type="number" inputMode="decimal" step="0.0001" value={maxCuota} onChange={e => setMaxCuota(e.target.value)} placeholder="169.0777" style={inputPlata} /></Campo>}
       <BotonLima disabled={!ok} onClick={guarda}>Guardar</BotonLima>
       {inv && <BotonTexto onClick={() => onBorrar(inv.id)}>Eliminar esta inversión</BotonTexto>}
     </Hoja>
+  );
+}
+
+// F121: el detalle de un fondo seguido por cuotas. Ver el diseño aprobado en
+// seguimiento-fondo-preview.html.
+function DetalleFondo({ inv, rc, onClose, onCambia, onEditar }) {
+  const m = inv.moneda === "USD" ? "USD" : "PEN";
+  const r = resumenInversion(inv);
+  const [hoja, setHoja] = useState(null); // "valor" | "aporte"
+  const [vc, setVc] = useState("");
+  const [monto, setMonto] = useState("");
+  const [cuotas, setCuotas] = useState("");
+  const [precio, setPrecio] = useState("");
+  const [fecha, setFecha] = useState(hoyDia());
+  const f4 = (n) => Number(n).toFixed(4);
+  const sim = m === "USD" ? "US$ " : "S/ ";
+  const neg = rc.pct < 0;
+  const n4 = (x) => aNumero(x);
+  const vcN = n4(vc);
+  const cierra = () => { setHoja(null); setVc(""); setMonto(""); setCuotas(""); setPrecio(""); setFecha(hoyDia()); };
+  const iso = () => (fecha === hoyDia() ? hoyISO() : new Date(fecha + "T12:00:00").toISOString());
+  const guardaValor = () => { onCambia(conValorCuota(inv, vcN, iso(), genId())); cierra(); };
+  const guardaAporte = () => { onCambia(conAporte(inv, n4(monto), iso(), { aporte: genId(), valor: genId() }, { cuotas: n4(cuotas), precioCuota: n4(precio) })); cierra(); };
+  const okAporte = n4(monto) > 0 && n4(cuotas) > 0 && n4(precio) > 0;
+
+  // Gráfico del valor cuota: puntos reales, con la línea de tu compra y la del máximo.
+  const grafico = (() => {
+    const pts = rc.puntos;
+    const w = 300, h = 120, p = 14;
+    const todos = [...pts.map(x => Number(x.valorCuota)), rc.precioPromedio, rc.maximo];
+    const mn = Math.min(...todos) - 4, mx = Math.max(...todos) + 3;
+    const y = (v) => h - p - (v - mn) / (mx - mn) * (h - 2 * p);
+    const t0 = new Date(pts[0].fecha).getTime(), t1 = new Date(pts[pts.length - 1].fecha).getTime();
+    const x = (f) => pts.length < 2 || t1 === t0 ? w / 2 : p + 24 + (new Date(f).getTime() - t0) / (t1 - t0) * (w - 2 * p - 36);
+    const ult = pts[pts.length - 1];
+    return (
+      <svg viewBox={`0 0 ${w} ${h}`} style={{ width: "100%", marginTop: 12, display: "block" }}>
+        <line x1={p} x2={w - p} y1={y(rc.maximo)} y2={y(rc.maximo)} stroke="#FBF3E8" strokeOpacity=".35" strokeDasharray="3 4" />
+        <text x={w - p} y={y(rc.maximo) - 4} textAnchor="end" fontSize="8.5" fontWeight="700" fill="#FBF3E8" fillOpacity=".7">máximo {rc.maximo.toFixed(2)}</text>
+        <line x1={p} x2={w - p} y1={y(rc.precioPromedio)} y2={y(rc.precioPromedio)} stroke="#D4DE2E" strokeOpacity=".45" strokeDasharray="3 4" />
+        <text x={p} y={y(rc.precioPromedio) - 4} fontSize="8.5" fontWeight="700" fill="#D4DE2E" fillOpacity=".85">tu compra {rc.precioPromedio.toFixed(2)}</text>
+        {pts.length > 1 && <polyline fill="none" stroke="#D4DE2E" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" points={pts.map(q => x(q.fecha) + "," + y(Number(q.valorCuota))).join(" ")} />}
+        {pts.map((q, i) => <circle key={q.id} cx={x(q.fecha)} cy={y(Number(q.valorCuota))} r={i === pts.length - 1 ? 5.5 : 4} fill={i === pts.length - 1 ? "#D4DE2E" : "#2B0A0F"} stroke="#D4DE2E" strokeWidth="2" />)}
+        <text x={Math.min(x(ult.fecha), w - p)} y={y(Number(ult.valorCuota)) + 16} textAnchor="end" fontSize="9.5" fontWeight="800" fill="#FBF3E8">{f4(ult.valorCuota)}</text>
+      </svg>
+    );
+  })();
+
+  const dato = (t, v, sub, rojo) => (
+    <div style={{ background: "rgba(255,255,255,0.32)", borderRadius: 16, padding: "12px 14px", minWidth: 0 }}>
+      <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 1, textTransform: "uppercase", color: C.muted }}>{t}</div>
+      <div style={{ fontFamily: FONT_TITLE, fontSize: 17, fontWeight: 800, marginTop: 3, color: C.chocolate, whiteSpace: "nowrap" }}>{v}</div>
+      <div style={{ fontSize: 11, fontWeight: 700, color: rojo ? ROJO : C.muted }}>{sub}</div>
+    </div>
+  );
+  const etiq = { fontSize: 12, fontWeight: 800, letterSpacing: 1.5, textTransform: "uppercase", color: C.muted, margin: "20px 4px 10px" };
+  const hist = [...rc.puntos].reverse();
+  const avisoOn = Number(inv.avisoCaidaPct) > 0;
+  return (
+    <PantallaCompleta titulo={inv.name} onClose={onClose}>
+      <div style={{ background: C.chocolate, borderRadius: 22, padding: "16px 18px", color: "#FBF3E8", marginBottom: 12 }}>
+        <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 1.3, textTransform: "uppercase", opacity: 0.7 }}>Valor actual de tu inversión</div>
+        <div style={{ fontFamily: FONT_TITLE, fontSize: 34, fontWeight: 800, letterSpacing: -1, color: C.lime, margin: "2px 0 6px" }}>{fmtWith(r.actual, m)}</div>
+        <span style={{ display: "inline-block", borderRadius: 12, padding: "5px 11px", fontSize: 12.5, fontWeight: 800, background: neg ? "rgba(255,154,122,0.18)" : "rgba(212,222,46,0.2)", color: neg ? "#FF9A7A" : C.lime }}>{neg ? "▼ " : "▲ "}{rc.pct > 0 ? "+" : ""}{rc.pct}% desde que compraste</span>
+        {r.aportado > 0 && <div style={{ fontSize: 12, opacity: 0.8, marginTop: 8, lineHeight: 1.4 }}>Pusiste {fmtWith(r.aportado, m)} y hoy vale {fmtWith(r.actual, m)}: {r.ganancia < 0 ? "vas " : "ganas "}<b>{r.ganancia < 0 ? "−" : "+"}{fmtWith(Math.abs(r.ganancia), m)}</b>.</div>}
+        {grafico}
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, fontWeight: 800, opacity: 0.7, marginTop: 2 }}><span>{fechaLarga(rc.puntos[0].fecha)}</span><span>{fechaLarga(rc.puntos[rc.puntos.length - 1].fecha)}</span></div>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 10 }}>
+        {dato("Compraste a", sim + f4(rc.precioPromedio), rc.cuotas + " cuotas · " + fechaLarga(rc.desde))}
+        {dato("Valor cuota hoy", f4(rc.valorCuota), (rc.pct > 0 ? "+" : "") + rc.pct + "% vs tu compra", neg)}
+        {dato("Su máximo", f4(rc.maximo), rc.distMax < 0 ? "hoy está " + rc.distMax + "% abajo" : "¡en su máximo!", rc.distMax < 0)}
+        {dato("Tus cuotas", String(rc.cuotas), "no cambian si no aportas")}
+      </div>
+
+      <div style={etiq}>Para quedar en cero</div>
+      <div style={{ background: "rgba(255,255,255,0.32)", borderRadius: 18, padding: "14px 16px" }}>
+        {rc.recuperada ? (
+          <>
+            <b style={{ fontFamily: FONT_TITLE, fontSize: 15, color: C.chocolate }}>Ya recuperaste tu compra ✓</b>
+            <div style={{ fontSize: 12.5, lineHeight: 1.45, color: C.muted, margin: "4px 0 0" }}>El valor cuota está por encima del precio al que compraste.</div>
+          </>
+        ) : (
+          <>
+            <b style={{ fontFamily: FONT_TITLE, fontSize: 15, color: C.chocolate }}>El valor cuota tiene que subir +{rc.faltaPct}%</b>
+            <div style={{ fontSize: 12.5, lineHeight: 1.45, color: C.muted, margin: "4px 0 12px" }}>De {f4(rc.valorCuota)} a {f4(rc.precioPromedio)}, el precio al que compraste. Un fondo de acciones puede tardar semanas o meses en hacerlo.</div>
+            <div style={{ position: "relative", height: 10, borderRadius: 5, background: "rgba(43,10,15,0.15)" }}>
+              <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 5, background: C.chocolate, width: Math.max(2, Math.min(100, rc.valorCuota / rc.precioPromedio * 100)) + "%" }} />
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, fontWeight: 800, color: C.muted, marginTop: 8 }}><span>Hoy {rc.valorCuota.toFixed(2)}</span><span>Tu compra {rc.precioPromedio.toFixed(2)}</span></div>
+          </>
+        )}
+      </div>
+
+      <div style={etiq}>Qué tan pronto es para juzgar</div>
+      <div style={{ background: "rgba(255,255,255,0.32)", borderRadius: 18, padding: "14px 16px" }}>
+        <div style={{ position: "relative", height: 10, borderRadius: 5, background: "rgba(43,10,15,0.15)" }}>
+          <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 5, background: C.lime, boxShadow: "inset 0 0 0 1px rgba(43,10,15,0.3)", width: Math.min(100, rc.dias / DIAS_PARA_JUZGAR * 100) + "%" }} />
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, fontWeight: 800, color: C.muted, marginTop: 8 }}><span>{rc.dias} {rc.dias === 1 ? "día" : "días"}</span><span>{DIAS_PARA_JUZGAR} días</span></div>
+        <div style={{ fontSize: 12, lineHeight: 1.45, color: C.muted, marginTop: 8 }}>
+          {rc.pocoTiempo ? `Llevas ${rc.dias} ${rc.dias === 1 ? "día" : "días"}. Antes de los ${DIAS_PARA_JUZGAR} Qori no te muestra una rentabilidad por año: con tan poco tiempo daría un número que asusta o ilusiona sin decir nada.` : `Ya pasaron más de ${DIAS_PARA_JUZGAR} días: el resultado empieza a decir algo sobre cómo le va al fondo.`}
+        </div>
+      </div>
+
+      <div style={etiq}>Tus compras</div>
+      <div style={{ background: "rgba(255,255,255,0.32)", borderRadius: 18, padding: "4px 16px" }}>
+        {[...rc.aportes].reverse().map((a, i, arr) => (
+          <div key={a.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", borderBottom: i < arr.length - 1 ? "1px solid rgba(43,10,15,0.12)" : "none", fontSize: 13 }}>
+            <span style={{ color: C.muted, fontWeight: 700 }}>{fechaLarga(a.fecha)}<div style={{ fontSize: 11 }}>{a.cuotas} cuotas a {sim}{f4(a.precioCuota)}</div></span>
+            <b style={{ fontFamily: FONT_TITLE, color: C.chocolate }}>{fmtWith(a.monto, m)}</b>
+          </div>
+        ))}
+      </div>
+
+      <div style={etiq}>Valor cuota en el tiempo</div>
+      <div style={{ background: "rgba(255,255,255,0.32)", borderRadius: 18, padding: "4px 16px" }}>
+        {hist.map((q, i) => (
+          <div key={q.id} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: i < hist.length - 1 ? "1px solid rgba(43,10,15,0.12)" : "none", fontSize: 13 }}>
+            <span style={{ color: C.muted, fontWeight: 700 }}>{fechaLarga(q.fecha)}{rc.aportes.some(a => String(a.fecha).slice(0, 10) === String(q.fecha).slice(0, 10)) ? " · compra" : ""}</span>
+            <b style={{ fontFamily: FONT_TITLE, color: C.chocolate }}>{f4(q.valorCuota)}</b>
+          </div>
+        ))}
+      </div>
+      <div style={{ fontSize: 11.5, lineHeight: 1.45, color: C.muted, margin: "6px 6px 0" }}>Cada vez que actualices el valor cuota, se suma un punto al gráfico.</div>
+
+      <div style={etiq}>Avisos</div>
+      <div style={{ background: "rgba(255,255,255,0.32)", borderRadius: 18, padding: "14px 16px" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: C.chocolate }}>Avisarme si cae más de {avisoOn ? inv.avisoCaidaPct : 10}%
+            <div style={{ fontSize: 11.5, color: C.muted, fontWeight: 600, marginTop: 2 }}>Desde el precio al que compraste{avisoOn ? " (" + sim + f4(rc.umbral) + ")" : ""}.</div>
+          </div>
+          <button onClick={() => onCambia({ ...inv, avisoCaidaPct: avisoOn ? null : 10 })} aria-label="Aviso de caída" style={{ width: 46, height: 28, borderRadius: 14, border: "none", background: avisoOn ? C.chocolate : "rgba(43,10,15,0.25)", position: "relative", cursor: "pointer", flex: "none" }}>
+            <span style={{ position: "absolute", top: 3, left: avisoOn ? 21 : 3, width: 22, height: 22, borderRadius: "50%", background: avisoOn ? C.lime : "#fff" }} />
+          </button>
+        </div>
+        {rc.disparado && <div style={{ fontSize: 12.5, fontWeight: 800, color: ROJO, marginTop: 10 }}>⚠️ El valor cuota ya cayó más de {inv.avisoCaidaPct}% desde tu compra.</div>}
+      </div>
+
+      <div style={{ marginTop: 16 }}><BotonLima onClick={() => setHoja("valor")}>Actualizar valor cuota</BotonLima></div>
+      <div style={{ marginTop: 10 }}><BotonCrema onClick={() => setHoja("aporte")}>+ Registrar un aporte</BotonCrema></div>
+      <BotonTexto onClick={onEditar}>Editar o eliminar</BotonTexto>
+
+      {hoja === "valor" && (
+        <Hoja titulo="Actualizar valor cuota" sub="Copia el valor cuota que ves en la app del banco. Qori calcula el total con tus cuotas." onClose={cierra}>
+          <Campo etiqueta="Valor cuota"><input type="number" inputMode="decimal" step="0.0001" value={vc} onChange={e => setVc(e.target.value)} placeholder={f4(rc.valorCuota)} style={inputPlata} /></Campo>
+          <Campo etiqueta="Fecha"><input type="date" value={fecha} max={hoyDia()} onChange={e => setFecha(e.target.value || hoyDia())} style={inputPlata} /></Campo>
+          {vcN > 0 && (
+            <div style={{ background: C.chocolate, color: "#FBF3E8", borderRadius: 16, padding: "12px 16px", marginBottom: 12, fontSize: 12.5, lineHeight: 1.5 }}>
+              Tus {rc.cuotas} cuotas × {f4(vcN)} = <b style={{ fontFamily: FONT_TITLE, color: C.lime, fontSize: 18 }}>{fmtWith(Math.round(rc.cuotas * vcN * 100) / 100, m)}</b><br />
+              {vcN < rc.precioPromedio ? "▼ " : "▲ "}{Math.round((vcN / rc.precioPromedio - 1) * 10000) / 100}% vs tu compra
+            </div>
+          )}
+          <BotonLima disabled={!(vcN > 0)} onClick={guardaValor}>Guardar</BotonLima>
+        </Hoja>
+      )}
+      {hoja === "aporte" && (
+        <Hoja titulo="Nuevo aporte" sub="Copia de tu banco lo que compraste. El valor sube lo mismo ese día, para que no se vea como ganancia." onClose={cierra}>
+          <Campo etiqueta="Monto aportado"><input type="number" inputMode="decimal" step="0.01" value={monto} onChange={e => setMonto(e.target.value)} placeholder="0.00" style={inputPlata} /></Campo>
+          <Campo etiqueta="Cuotas compradas"><input type="number" inputMode="decimal" step="0.0001" value={cuotas} onChange={e => setCuotas(e.target.value)} placeholder="0.0000" style={inputPlata} /></Campo>
+          <Campo etiqueta="Precio de la cuota"><input type="number" inputMode="decimal" step="0.0001" value={precio} onChange={e => setPrecio(e.target.value)} placeholder="0.0000" style={inputPlata} /></Campo>
+          <Campo etiqueta="Fecha"><input type="date" value={fecha} max={hoyDia()} onChange={e => setFecha(e.target.value || hoyDia())} style={inputPlata} /></Campo>
+          <BotonLima disabled={!okAporte} onClick={guardaAporte}>Guardar</BotonLima>
+        </Hoja>
+      )}
+    </PantallaCompleta>
   );
 }

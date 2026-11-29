@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { totalCuentas, resumenInversion, totalInversiones, repartoInversiones, deudaTarjetas, patrimonio, conValor, conAporte } from "./patrimonio";
+import { totalCuentas, resumenInversion, totalInversiones, repartoInversiones, deudaTarjetas, patrimonio, conValor, conAporte, resumenCuotas, conValorCuota } from "./patrimonio";
 
 const inv = (o = {}) => ({ id: "i1", name: "IF Acciones", tipo: "fondo", moneda: "PEN", aportes: [], valores: [], ...o });
 
@@ -92,5 +92,62 @@ describe("conValor y conAporte", () => {
     const r = resumenInversion(i);
     expect(r.aportado).toBe(100);
     expect(r.actual).toBe(573.44);
+  });
+});
+
+describe("fondo por cuotas (F121)", () => {
+  const fondo = (o = {}) => ({
+    id: "f", name: "IF Acciones", tipo: "fondo", moneda: "PEN", maxCuota: 169.0777,
+    aportes: [{ id: "a", fecha: "2026-11-06T17:00:00.000Z", monto: 500, cuotas: 2.9968, precioCuota: 166.842 }],
+    valores: [
+      { id: "v1", fecha: "2026-11-06T17:00:00.000Z", valor: 500, valorCuota: 166.842 },
+      { id: "v2", fecha: "2026-11-26T17:00:00.000Z", valor: 473.44, valorCuota: 157.9829 },
+    ], ...o,
+  });
+  const hoy = new Date("2026-11-29T12:00:00.000Z");
+  it("calcula rentabilidad real, lo que falta para quedar en cero y la distancia al máximo", () => {
+    const r = resumenCuotas(fondo(), hoy);
+    expect(r.cuotas).toBe(2.9968);
+    expect(r.precioPromedio).toBe(166.842);
+    expect(r.valorCuota).toBe(157.9829);
+    expect(r.pct).toBe(-5.31);
+    expect(r.faltaPct).toBe(5.6);
+    expect(r.distMax).toBe(-6.56);
+    expect(r.recuperada).toBe(false);
+    expect(r.dias).toBe(23);
+    expect(r.pocoTiempo).toBe(true);
+  });
+  it("sin datos de cuotas devuelve null y la inversión sigue por total", () => {
+    expect(resumenCuotas({ aportes: [{ monto: 500, fecha: "2026-11-06" }], valores: [] })).toBeNull();
+  });
+  it("con más de 90 días ya no es poco tiempo", () => {
+    expect(resumenCuotas(fondo(), new Date("2027-03-01T12:00:00.000Z")).pocoTiempo).toBe(false);
+  });
+  it("precio promedio ponderado con varios aportes", () => {
+    const f = fondo({ aportes: [
+      { id: "a", fecha: "2026-11-06", monto: 500, cuotas: 3, precioCuota: 166.6667 },
+      { id: "b", fecha: "2026-11-20", monto: 300, cuotas: 2, precioCuota: 150 },
+    ] });
+    const r = resumenCuotas(f, hoy);
+    expect(r.cuotas).toBe(5);
+    expect(r.precioPromedio).toBe(160);
+  });
+  it("el aviso de caída se dispara bajo el umbral desde tu compra", () => {
+    expect(resumenCuotas(fondo({ avisoCaidaPct: 10 }), hoy).disparado).toBe(false);
+    expect(resumenCuotas(fondo({ avisoCaidaPct: 10 }), hoy).umbral).toBe(150.1578);
+    expect(resumenCuotas(fondo({ avisoCaidaPct: 5 }), hoy).disparado).toBe(true);
+  });
+  it("conValorCuota: el total es tus cuotas por el valor cuota", () => {
+    const i = conValorCuota(fondo(), 170.5, "2026-11-29T12:00:00.000Z", "n");
+    const ult = i.valores[i.valores.length - 1];
+    expect(ult.valor).toBe(510.95);
+    expect(ult.valorCuota).toBe(170.5);
+    expect(resumenCuotas(i, hoy).recuperada).toBe(true);
+  });
+  it("un aporte con cuotas suma cuotas y registra el precio de ese día", () => {
+    const i = conAporte(fondo(), 300, "2026-11-29T12:00:00.000Z", { aporte: "p", valor: "q" }, { cuotas: 1.8, precioCuota: 166.6667 });
+    const r = resumenCuotas(i, hoy);
+    expect(r.cuotas).toBe(4.7968);
+    expect(i.valores[i.valores.length - 1].valorCuota).toBe(166.6667);
   });
 });

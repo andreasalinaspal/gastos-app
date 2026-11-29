@@ -123,17 +123,70 @@ export function patrimonio(data) {
   return { PEN: arma("PEN"), USD: arma("USD") };
 }
 
+// ── Fondos mutuos por cuotas (F121) ──────────────────────────────────────────
+// Un fondo se entiende por cuotas: compraste N cuotas a un precio, y el banco
+// publica el valor de la cuota. Lo que ganaste es cuánto subió o bajó la cuota
+// desde tu compra, sin que tus aportes se mezclen. Cada aporte puede traer
+// `cuotas` y `precioCuota`, y cada valor `valorCuota`. Sin esos datos la
+// inversión se sigue viendo solo por el total.
+const r4 = (n) => Math.round(n * 10000) / 10000;
+const r1 = (n) => Math.round(n * 10) / 10;
+export const DIAS_PARA_JUZGAR = 90;
+
+export function resumenCuotas(inv, hoy = new Date()) {
+  const aportes = [...((inv && inv.aportes) || [])].filter(a => num(a.cuotas) > 0 && num(a.precioCuota) > 0).sort(porFecha);
+  if (!aportes.length) return null;
+  const cuotas = r4(aportes.reduce((s, a) => s + num(a.cuotas), 0));
+  const precioPromedio = r4(aportes.reduce((s, a) => s + num(a.cuotas) * num(a.precioCuota), 0) / cuotas);
+  const puntos = [...((inv && inv.valores) || [])].filter(v => num(v.valorCuota) > 0).sort(porFecha);
+  // Días de calendario (6 nov → 29 nov = 23), no horas / 24.
+  const diaMs = (f) => Date.UTC(...new Date(f).toISOString().slice(0, 10).split("-").map((x, i) => i === 1 ? Number(x) - 1 : Number(x)));
+  const dias = Math.max(0, Math.round((diaMs(hoy) - diaMs(aportes[0].fecha)) / 86400000));
+  const base = { cuotas, precioPromedio, dias, pocoTiempo: dias < DIAS_PARA_JUZGAR, desde: aportes[0].fecha, puntos, aportes };
+  if (!puntos.length) return { ...base, valorCuota: null, pct: null, faltaPct: null, maximo: null, distMax: null, umbral: null, disparado: false, recuperada: false };
+  const vc = num(puntos[puntos.length - 1].valorCuota);
+  const maximo = Math.max(num(inv.maxCuota), ...puntos.map(p => num(p.valorCuota)));
+  const pct = r2((vc / precioPromedio - 1) * 100);
+  const aviso = num(inv.avisoCaidaPct);
+  const umbral = aviso > 0 ? r4(precioPromedio * (1 - aviso / 100)) : null;
+  return {
+    ...base,
+    valorCuota: vc, maximo, pct,
+    recuperada: vc >= precioPromedio,
+    faltaPct: vc < precioPromedio ? r1((precioPromedio / vc - 1) * 100) : 0,
+    distMax: maximo > 0 ? r2((vc / maximo - 1) * 100) : null,
+    umbral,
+    disparado: umbral !== null && vc <= umbral,
+  };
+}
+
 // ── Cambios (puros: devuelven la inversión nueva) ────────────────────────────
-// Anotar el valor de hoy. Si ya había uno ese mismo día se reemplaza.
-export function conValor(inv, valor, fecha, id) {
+// Anotar el valor de hoy. Si ya había uno ese mismo día se reemplaza. `extra`
+// lleva el `valorCuota` cuando el fondo se sigue por cuotas.
+export function conValor(inv, valor, fecha, id, extra = {}) {
   const dia = String(fecha).slice(0, 10);
   const otros = (inv.valores || []).filter(v => String(v.fecha).slice(0, 10) !== dia);
-  return { ...inv, valores: [...otros, { id, fecha, valor: r2(num(valor)) }].sort(porFecha) };
+  return { ...inv, valores: [...otros, { id, fecha, valor: r2(num(valor)), ...extra }].sort(porFecha) };
 }
-// Un aporte: suma a lo aportado Y sube el valor lo mismo ese día (la plata
-// entró al fondo), para que no se vea como ganancia.
-export function conAporte(inv, monto, fecha, ids) {
+// Anotar el valor cuota de hoy: el total sale de tus cuotas por ese valor.
+export function conValorCuota(inv, valorCuota, fecha, id) {
+  const rc = resumenCuotas(inv, fecha);
+  if (!rc) return inv;
+  return conValor(inv, rc.cuotas * num(valorCuota), fecha, id, { valorCuota: r4(num(valorCuota)) });
+}
+// Un aporte: suma a lo aportado Y sube el valor ese día (la plata entró al
+// fondo), para que no se vea como ganancia. Con `cuotasInfo` ({ cuotas,
+// precioCuota }) el valor de ese día es todas tus cuotas al precio de la compra.
+export function conAporte(inv, monto, fecha, ids, cuotasInfo = null) {
+  const conCuotas = cuotasInfo && num(cuotasInfo.cuotas) > 0 && num(cuotasInfo.precioCuota) > 0;
+  const nuevo = { id: ids.aporte, fecha, monto: r2(num(monto)) };
+  if (conCuotas) { nuevo.cuotas = r4(num(cuotasInfo.cuotas)); nuevo.precioCuota = r4(num(cuotasInfo.precioCuota)); }
+  const aportes = [...(inv.aportes || []), nuevo].sort(porFecha);
+  const conNuevo = { ...inv, aportes };
+  if (conCuotas) {
+    const rc = resumenCuotas(conNuevo, fecha);
+    return conValor(conNuevo, rc.cuotas * num(cuotasInfo.precioCuota), fecha, ids.valor, { valorCuota: r4(num(cuotasInfo.precioCuota)) });
+  }
   const r = resumenInversion(inv);
-  const aportes = [...(inv.aportes || []), { id: ids.aporte, fecha, monto: r2(num(monto)) }].sort(porFecha);
-  return conValor({ ...inv, aportes }, r.actual + num(monto), fecha, ids.valor);
+  return conValor(conNuevo, r.actual + num(monto), fecha, ids.valor);
 }
