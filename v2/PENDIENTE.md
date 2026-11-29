@@ -1,4 +1,4 @@
-# Dónde quedamos — 4 oct 2026
+# Dónde quedamos — 29 nov 2026
 
 Registro automático de gastos, por dos vías: Apple Pay y correos del banco.
 
@@ -14,7 +14,7 @@ Registro automático de gastos, por dos vías: Apple Pay y correos del banco.
 ### Apple Pay
 - Automatización de Atajos armada sobre el disparador **Wallet** ("cuando se use sin contacto"), reutilizando la que había quedado de la app anterior.
 - Configurada con: cualquier tarjeta, notificar al ejecutar, sin confirmar antes.
-- **Nunca se probó con una compra real.**
+- **Probado con una compra real** (nov 2026): ella confirmó que funciona.
 
 ### Correo — FUNCIONANDO de punta a punta
 - Filtro de Gmail (etiqueta `Qori`), script de Apps Script y temporizador cada 5 minutos:
@@ -25,6 +25,15 @@ Registro automático de gastos, por dos vías: Apple Pay y correos del banco.
 - `lib/correoBancos.js` — lectores de **Interbank, BBVA, BCP, Yape y Banco Ripley**, con
   56 pruebas sobre correos reales. El filtro de Gmail ya tiene los cinco remitentes.
 - Interbank lee: consumo, Constancia de Pago Plin y **Constancia de transferencia** (F47).
+- Interbank (F127, 29 nov): también **"Constancia de pago"** — asunto que usa para DOS cosas,
+  que se distinguen por el cuerpo: con `Tarjeta de crédito` es el **pago de su tarjeta**
+  (entra a la bandeja como pago, igual que BBVA); con `Medio de pago` + `Comercio` es una
+  **compra con débito**. Y **"pago recurrente a tu Tarjeta…"** (Netflix, Uber, YouTube,
+  Claude, Figma con débito), mismo cuerpo que un consumo. Hasta esa fecha estos tres se
+  descartaban en silencio como "no reconocido". Los correos viejos ya traen la etiqueta
+  `QoriListo`, así que NO se reprocesan solos: solo entran los nuevos.
+- BBVA (F91): el **pago de tarjeta** ya entra a la bandeja y se registra como pago
+  (baja el saldo de esa tarjeta, no es un gasto suelto).
 - Cuatro formatos distintos: Interbank y BBVA usan salto de línea o `Etiqueta: valor`;
   **BCP usa un solo espacio en la misma línea** (`campoBCP`); Yape mezcla los dos;
   **Ripley no tiene etiquetas** — frase corrida leída con regex, y su hora viene en UTC.
@@ -57,20 +66,18 @@ de baja y todavía no da, con los días que faltan.
 Cargadas sus 12 activas y 3 avisos (HBO Max, Paramount+, Claude Max→Pro).
 
 ### 3. Correos que faltan
-- **Interbank · pago de tarjeta de crédito** — solo el asunto. Ahora mismo lo ignoro
-  por asuntos adivinados. Si el real es distinto, cae en "no-reconocido": inofensivo.
 - **Estados de cuenta**: el de Ripley viene en PDF cifrado y no se puede leer. El mínimo,
   el pago del mes y la fecha de cada tarjeta se copian a mano (campos de Medios de pago).
+- **Interbank · "Solicitud de retiro sin tarjeta"**: llega y no se reconoce (ambiguo: es
+  efectivo que sale, no un comercio). Decidir si se registra.
+- **Interbank · "Constancia de Cambio de moneda"**: existen en su correo y no se leen.
+- Cada asunto nuevo hay que enseñarlo: lo que no se reconoce NO se registra.
 
-### 4. Que la bandeja sepa crear PAGOS de tarjeta, no solo gastos
-El correo de BBVA "Constancia Pago de Tarjetas propias" trae todo lo necesario:
-importe, fecha y los últimos 4 (`Número de tarjeta • 1849`). Hoy se reconoce y se
-descarta, porque un pago tiene que hacer DOS cosas —contar como gasto y bajar el
-saldo de esa tarjeta— y la bandeja solo sabe crear gastos sueltos. Meterlo como
-gasto a secas dejaría la deuda intacta, y si después lo anota desde la tarjeta
-quedaría contado dos veces.
-Trabajo: tipo nuevo en `inbox`, variante en la pantalla de confirmación, y emparejar
-los 4 dígitos con una tarjeta de `paymentMethods`.
+### 4. ~~Que la bandeja sepa crear PAGOS de tarjeta~~ — HECHO
+BBVA en F91 e Interbank en F127. Falta solo emparejar bien la tarjeta de Interbank: el
+correo trae el NOMBRE ("Amex Black") y los últimos dígitos casi tapados (`377754******709`,
+solo 3 visibles), así que se empareja por nombre. Si su tarjeta se llama distinto en
+Qori, en la hoja de pago elige la tarjeta a mano.
 
 ### 5. El selector S/ | US$ de la bandeja
 La bandeja se vio funcionando a clics con el Plin (en soles). El selector de moneda

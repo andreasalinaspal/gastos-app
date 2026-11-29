@@ -675,3 +675,175 @@ describe("Banco Ripley", () => {
     expect(leeAvisoBancario(rota).accion).toBe("no-reconocido");
   });
 });
+
+// ── Formatos nuevos de Interbank (leídos de correos reales, 29 nov 2026) ──────
+// Los números de cuenta están cambiados: el formato es el real, los datos no.
+const IBK_PAGO_TC = {
+  remitente: IBK,
+  asunto: "Constancia de pago",
+  cuerpo: `Hola ANDREA, te enviamos tu
+
+Constancia de pago
+
+Código de operación
+
+0629107
+
+Fecha y hora
+
+29 Nov 2026
+
+11:29 AM
+
+Cuenta cargo
+
+Ahorro Sueldo
+
+Soles
+
+000 0000000000
+
+Tarjeta de crédito
+
+Amex Black
+
+Soles
+
+377754******709
+
+Moneda y monto
+
+S/ 100.00
+
+Realiza más operaciones como esta de manera rápida y simple desde Interbank APP`,
+};
+
+const IBK_COMPRA_DEBITO = {
+  remitente: IBK,
+  asunto: "Constancia de Pago",
+  cuerpo: `Hola ANDREA, te enviamos tu
+
+Constancia de Pago
+
+Código de operación
+
+01685805
+
+Fecha y hora
+
+08 Nov 2026
+
+10:41 PM
+
+Medio de pago
+
+Débito Benefit
+
+411074******3915
+
+Comercio
+
+IZI*MINIMARKETRESIDENCIAL
+
+PIURA
+
+Moneda y monto
+
+S/ 2.60
+
+Realiza más operaciones como esta de manera rápida y simple desde Interbank APP`,
+};
+
+const IBK_RECURRENTE = {
+  remitente: IBK,
+  asunto: "Andrea Carolina, se ha realizado un pago recurrente a tu Tarjeta Interbank Visa Débito Benefit",
+  cuerpo: `Andrea Carolina, se ha realizado un pago recurrente a tu Tarjeta Interbank Visa Débito Benefit
+Conoce el detalle:
+Tarjeta: ****3915
+Comercio: DLC*UBER RIDES
+Monto: S/. 32.80
+Fecha: 26/11/2026
+Hora: 10:54 AM
+¿Vas a comprar por internet?`,
+};
+
+describe("Interbank · pago de tarjeta de crédito (Constancia de pago)", () => {
+  it("entra como pago de tarjeta, con su monto, su tarjeta y su fecha", () => {
+    const r = leeAvisoBancario(IBK_PAGO_TC);
+    expect(r.accion).toBe("registrar");
+    expect(r.tipo).toBe("pago-tarjeta");
+    expect(r.payload.amount).toBe("S/ 100.00");
+    expect(r.payload.merchant).toBe("Pago de tarjeta Amex Black");
+    expect(r.payload.cardHint).toBe("Amex Black");
+    expect(r.payload.externalId).toBe("0629107");
+    const f = new Date(r.payload.occurredAt);
+    expect([f.getFullYear(), f.getMonth(), f.getDate(), f.getHours(), f.getMinutes()]).toEqual([2026, 10, 29, 11, 29]);
+  });
+  it("la bandeja lo marca como pago (el comercio empieza con 'Pago de tarjeta')", () => {
+    expect(leeAvisoBancario(IBK_PAGO_TC).payload.merchant).toMatch(/^pago de tarjeta/i);
+  });
+  it("el monto sale en soles de punta a punta", () => {
+    const t = normalizeTransaction(leeAvisoBancario(IBK_PAGO_TC).payload).value;
+    expect(t.amount).toBe(100);
+    expect(t.currency).toBe("PEN");
+  });
+  it("un pago en dólares se lee como dólares", () => {
+    const r = leeAvisoBancario({ ...IBK_PAGO_TC, cuerpo: IBK_PAGO_TC.cuerpo.replace("S/ 100.00", "US$ 50.00") });
+    const t = normalizeTransaction(r.payload).value;
+    expect(t.amount).toBe(50);
+    expect(t.currency).toBe("USD");
+  });
+  it("sin monto no se registra", () => {
+    const r = leeAvisoBancario({ ...IBK_PAGO_TC, cuerpo: IBK_PAGO_TC.cuerpo.replace("Moneda y monto", "Otra cosa") });
+    expect(r.accion).toBe("no-reconocido");
+  });
+});
+
+describe("Interbank · compra con débito (Constancia de Pago)", () => {
+  it("entra como consumo, con el comercio y la tarjeta de débito", () => {
+    const r = leeAvisoBancario(IBK_COMPRA_DEBITO);
+    expect(r.accion).toBe("registrar");
+    expect(r.tipo).toBe("consumo");
+    expect(r.payload.amount).toBe("S/ 2.60");
+    expect(r.payload.merchant).toBe("IZI*MINIMARKETRESIDENCIAL");
+    expect(r.payload.cardHint).toBe("Débito Benefit ••3915");
+    expect(r.payload.externalId).toBe("01685805");
+  });
+  it("no se confunde con el pago de tarjeta", () => {
+    expect(leeAvisoBancario(IBK_COMPRA_DEBITO).tipo).not.toBe("pago-tarjeta");
+    expect(leeAvisoBancario(IBK_COMPRA_DEBITO).payload.merchant).not.toMatch(/^pago de tarjeta/i);
+  });
+  it("una constancia de pago de otro tipo no se adivina", () => {
+    const r = leeAvisoBancario({ ...IBK_PAGO_TC, cuerpo: IBK_PAGO_TC.cuerpo.replace("Tarjeta de crédito", "Servicio") });
+    expect(r.accion).toBe("no-reconocido");
+  });
+});
+
+describe("Interbank · pago recurrente con débito", () => {
+  it("entra como gasto, con comercio, monto, fecha y los últimos 4 de la tarjeta", () => {
+    const r = leeAvisoBancario(IBK_RECURRENTE);
+    expect(r.accion).toBe("registrar");
+    expect(r.payload.merchant).toBe("DLC*UBER RIDES");
+    expect(r.payload.amount).toBe("S/. 32.80");
+    expect(r.payload.cardHint).toBe("Tarjeta Interbank Visa Débito Benefit ••3915");
+    const f = new Date(r.payload.occurredAt);
+    expect([f.getFullYear(), f.getMonth(), f.getDate(), f.getHours(), f.getMinutes()]).toEqual([2026, 10, 26, 10, 54]);
+  });
+  it("un recurrente en dólares se lee como dólares", () => {
+    const r = leeAvisoBancario({ ...IBK_RECURRENTE, cuerpo: IBK_RECURRENTE.cuerpo.replace("S/. 32.80", "$ 14.00") });
+    const t = normalizeTransaction(r.payload).value;
+    expect(t.amount).toBe(14);
+    expect(t.currency).toBe("USD");
+  });
+  it("el consumo de siempre no cambió", () => {
+    expect(leeAvisoBancario(CONSUMO_SOLES).payload.cardHint).toBe("Tarjeta Amex");
+  });
+});
+
+describe("Interbank · fecha y hora en una sola línea", () => {
+  it("la constancia también se lee si la hora viene junto a la fecha", () => {
+    const junto = IBK_PAGO_TC.cuerpo.replace("29 Nov 2026\n\n11:29 AM", "29 Nov 2026 11:29 AM");
+    const f = new Date(leeAvisoBancario({ ...IBK_PAGO_TC, cuerpo: junto }).payload.occurredAt);
+    expect([f.getDate(), f.getHours(), f.getMinutes()]).toEqual([29, 11, 29]);
+  });
+});

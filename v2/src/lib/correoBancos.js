@@ -101,7 +101,7 @@ function interbankConsumo(asunto, cuerpo) {
   if (!monto) return { accion: "no-reconocido", motivo: "no encontré el monto" };
   const fecha = fechaDMY(campo(cuerpo, "Fecha"), campo(cuerpo, "Hora"));
   // El asunto trae la tarjeta: "...realizaste un consumo con tu Tarjeta Amex".
-  const mt = /con tu\s+(.+?)\s*$/i.exec(limpia(asunto));
+  const mt = /\b(?:con|a) tu\s+(.+?)\s*$/i.exec(limpia(asunto));
   return {
     accion: "registrar",
     tipo: "consumo",
@@ -161,6 +161,85 @@ function interbankTransferencia(cuerpo) {
   };
 }
 
+// "Fecha y hora" a veces llega en una sola línea ("29 Nov 2026 11:29 AM") y a
+// veces partida ("29 Nov 2026" y debajo "11:29 AM"). Si la hora quedó en la línea
+// siguiente, se une; si no, se deja la fecha sola (mediodía), nunca se inventa.
+function fechaHoraDe(cuerpo, etiqueta) {
+  const valor = campo(cuerpo, etiqueta);
+  if (!valor || /\d{1,2}:\d{2}/.test(valor)) return valor;
+  const lineas = String(cuerpo || "").split(/\r?\n/).map(l => l.trim());
+  const objetivo = plano(etiqueta);
+  const i = lineas.findIndex(l => plano(l) === objetivo || plano(l) === objetivo + ":");
+  if (i < 0) return valor;
+  const resto = lineas.slice(i + 1).filter(Boolean);
+  // resto[0] es la fecha; resto[1], si es una hora, se le suma.
+  return resto[1] && /^\d{1,2}:\d{2}/.test(resto[1]) ? valor + " " + resto[1] : valor;
+}
+
+// Compras recurrentes con la tarjeta de DÉBITO (Netflix, Uber, YouTube Premium…).
+// Mismo cuerpo que un consumo; cambia el asunto: "...se ha realizado un pago
+// recurrente a tu Tarjeta Interbank Visa Débito Benefit". Son gastos reales que
+// antes caían en "no reconocido" y se perdían en silencio.
+function interbankPagoRecurrente(asunto, cuerpo) {
+  const r = interbankConsumo(asunto, cuerpo);
+  if (r.accion !== "registrar") return r;
+  // Con los últimos 4 ("****3915") la tarjeta se empareja aunque el nombre cambie.
+  const ult = /\*{2,}\s*(\d{4})\b/.exec(campo(cuerpo, "Tarjeta"));
+  if (ult && r.payload.cardHint) r.payload.cardHint += " ••" + ult[1];
+  r.tipo = "pago-recurrente";
+  return r;
+}
+
+// "Constancia de pago" es el asunto de DOS cosas distintas, y se distinguen por
+// el cuerpo:
+//  · "Tarjeta de crédito" → el pago de su tarjeta de crédito desde una cuenta.
+//    Entra a la bandeja como pago (igual que el de BBVA, F91): baja el saldo de
+//    esa tarjeta y no se cuenta como un gasto suelto.
+//  · "Medio de pago" + "Comercio" → una compra con la tarjeta de débito.
+// Cualquier otra variante (un servicio, otra operación) NO se adivina.
+function interbankConstanciaPago(cuerpo) {
+  const monto = campo(cuerpo, "Moneda y monto");
+  if (!monto) return { accion: "no-reconocido", motivo: "no encontré el monto" };
+  const fecha = fechaTextual(fechaHoraDe(cuerpo, "Fecha y hora"));
+  const externalId = campo(cuerpo, "Código de operación") || undefined;
+  const ocurrio = fecha ? fecha.toISOString() : null;
+
+  const tarjetaCredito = campo(cuerpo, "Tarjeta de crédito");
+  if (tarjetaCredito) {
+    return {
+      accion: "registrar",
+      tipo: "pago-tarjeta",
+      payload: {
+        amount: monto,
+        merchant: "Pago de tarjeta " + tarjetaCredito,
+        cardHint: tarjetaCredito,
+        occurredAt: ocurrio,
+        source: "correo",
+        externalId,
+      },
+    };
+  }
+
+  const medio = campo(cuerpo, "Medio de pago");
+  const comercio = campo(cuerpo, "Comercio");
+  if (medio && comercio) {
+    const ult = /medio de pago[\s\S]{0,120}?\*{3,}\s*(\d{4})/i.exec(String(cuerpo || ""));
+    return {
+      accion: "registrar",
+      tipo: "consumo",
+      payload: {
+        amount: monto,
+        merchant: comercio,
+        cardHint: medio + (ult ? " ••" + ult[1] : ""),
+        occurredAt: ocurrio,
+        source: "correo",
+        externalId,
+      },
+    };
+  }
+  return { accion: "no-reconocido", motivo: "constancia de pago de otro tipo" };
+}
+
 // Asuntos que NO son un gasto. Se reconocen a propósito para descartarlos con
 // motivo, en vez de dejarlos caer en "no-reconocido" y no saber nunca por qué.
 const IGNORAR_INTERBANK = [
@@ -178,7 +257,9 @@ export function leeInterbank({ asunto, cuerpo }) {
     if (a.includes(r.clave)) return { accion: "ignorar", motivo: r.motivo };
   }
   if (a.includes("realizaste un consumo")) return interbankConsumo(asunto, cuerpo);
+  if (a.includes("pago recurrente")) return interbankPagoRecurrente(asunto, cuerpo);
   if (a.includes("constancia de pago plin")) return interbankPlin(cuerpo);
+  if (a.includes("constancia de pago")) return interbankConstanciaPago(cuerpo);
   if (a.includes("constancia de transferencia")) return interbankTransferencia(cuerpo);
   return { accion: "no-reconocido", motivo: "asunto no reconocido" };
 }
