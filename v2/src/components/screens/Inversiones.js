@@ -217,12 +217,12 @@ function HojaInversion({ inv, onClose, onGuardar, onBorrar }) {
               <Campo etiqueta="Cuotas compradas (opcional)"><input type="number" inputMode="decimal" step="0.0001" value={cuotas} onChange={e => setCuotas(e.target.value)} placeholder="2.9968" style={inputPlata} /></Campo>
               <Campo etiqueta="Precio de la cuota al comprar (opcional)"><input type="number" inputMode="decimal" step="0.0001" value={precio} onChange={e => setPrecio(e.target.value)} placeholder="166.8420" style={inputPlata} /></Campo>
               {porCuotas && <Campo etiqueta="Valor cuota hoy (opcional)"><input type="number" inputMode="decimal" step="0.0001" value={vcHoy} onChange={e => setVcHoy(e.target.value)} placeholder="157.9829" style={inputPlata} /></Campo>}
-              {porCuotas && <Campo etiqueta="Su valor cuota máximo (opcional)"><input type="number" inputMode="decimal" step="0.0001" value={maxCuota} onChange={e => setMaxCuota(e.target.value)} placeholder="169.0777" style={inputPlata} /></Campo>}
+              {porCuotas && <Campo etiqueta="Su valor cuota máximo, si lo conoces (opcional)"><input type="number" inputMode="decimal" step="0.0001" value={maxCuota} onChange={e => setMaxCuota(e.target.value)} placeholder="169.0777" style={inputPlata} /></Campo>}
             </>
           )}
         </>
       )}
-      {inv && resumenCuotas(inv) && <Campo etiqueta="Su valor cuota máximo (opcional)"><input type="number" inputMode="decimal" step="0.0001" value={maxCuota} onChange={e => setMaxCuota(e.target.value)} placeholder="169.0777" style={inputPlata} /></Campo>}
+      {inv && resumenCuotas(inv) && <Campo etiqueta="Su valor cuota máximo, si lo conoces (opcional)"><input type="number" inputMode="decimal" step="0.0001" value={maxCuota} onChange={e => setMaxCuota(e.target.value)} placeholder="169.0777" style={inputPlata} /></Campo>}
       <BotonLima disabled={!ok} onClick={guarda}>Guardar</BotonLima>
       {inv && <BotonTexto onClick={() => onBorrar(inv.id)}>Eliminar esta inversión</BotonTexto>}
     </Hoja>
@@ -255,7 +255,7 @@ function DetalleFondo({ inv, rc, onClose, onCambia, onEditar }) {
   const grafico = (() => {
     const pts = rc.puntos;
     const w = 300, h = 120, p = 14;
-    const todos = [...pts.map(x => Number(x.valorCuota)), rc.precioPromedio, rc.maximo];
+    const todos = [...pts.map(x => Number(x.valorCuota)), rc.precioPromedio, ...(rc.mostrarMaximo ? [rc.maximo] : [])];
     const mn = Math.min(...todos) - 4, mx = Math.max(...todos) + 3;
     const y = (v) => h - p - (v - mn) / (mx - mn) * (h - 2 * p);
     const t0 = new Date(pts[0].fecha).getTime(), t1 = new Date(pts[pts.length - 1].fecha).getTime();
@@ -263,8 +263,8 @@ function DetalleFondo({ inv, rc, onClose, onCambia, onEditar }) {
     const ult = pts[pts.length - 1];
     return (
       <svg viewBox={`0 0 ${w} ${h}`} style={{ width: "100%", marginTop: 12, display: "block" }}>
-        <line x1={p} x2={w - p} y1={y(rc.maximo)} y2={y(rc.maximo)} stroke="#FBF3E8" strokeOpacity=".35" strokeDasharray="3 4" />
-        <text x={w - p} y={y(rc.maximo) - 4} textAnchor="end" fontSize="8.5" fontWeight="700" fill="#FBF3E8" fillOpacity=".7">máximo {rc.maximo.toFixed(2)}</text>
+        {rc.mostrarMaximo && <line x1={p} x2={w - p} y1={y(rc.maximo)} y2={y(rc.maximo)} stroke="#FBF3E8" strokeOpacity=".35" strokeDasharray="3 4" />}
+        {rc.mostrarMaximo && <text x={w - p} y={y(rc.maximo) - 4} textAnchor="end" fontSize="8.5" fontWeight="700" fill="#FBF3E8" fillOpacity=".7">máximo {rc.maximo.toFixed(2)}</text>}
         <line x1={p} x2={w - p} y1={y(rc.precioPromedio)} y2={y(rc.precioPromedio)} stroke="#D4DE2E" strokeOpacity=".45" strokeDasharray="3 4" />
         <text x={p} y={y(rc.precioPromedio) - 4} fontSize="8.5" fontWeight="700" fill="#D4DE2E" fillOpacity=".85">tu compra {rc.precioPromedio.toFixed(2)}</text>
         {pts.length > 1 && <polyline fill="none" stroke="#D4DE2E" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" points={pts.map(q => x(q.fecha) + "," + y(Number(q.valorCuota))).join(" ")} />}
@@ -297,7 +297,9 @@ function DetalleFondo({ inv, rc, onClose, onCambia, onEditar }) {
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 10 }}>
         {dato("Compraste a", sim + f4(rc.precioPromedio), rc.cuotas + " cuotas · " + fechaLarga(rc.desde))}
         {dato("Valor cuota hoy", f4(rc.valorCuota), (rc.pct > 0 ? "+" : "") + rc.pct + "% vs tu compra", neg)}
-        {dato("Su máximo", f4(rc.maximo), rc.distMax < 0 ? "hoy está " + rc.distMax + "% abajo" : "¡en su máximo!", rc.distMax < 0)}
+        {rc.mostrarMaximo
+          ? dato("Su máximo", f4(rc.maximo), rc.distMax < 0 ? "hoy está " + rc.distMax + "% abajo" : "¡en su máximo!", rc.distMax < 0)
+          : dato("Llevas", rc.dias + (rc.dias === 1 ? " día" : " días"), "desde tu compra")}
         {dato("Tus cuotas", String(rc.cuotas), "no cambian si no aportas")}
       </div>
 

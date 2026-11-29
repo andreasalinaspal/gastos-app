@@ -143,7 +143,7 @@ export function resumenCuotas(inv, hoy = new Date()) {
   const diaMs = (f) => Date.UTC(...new Date(f).toISOString().slice(0, 10).split("-").map((x, i) => i === 1 ? Number(x) - 1 : Number(x)));
   const dias = Math.max(0, Math.round((diaMs(hoy) - diaMs(aportes[0].fecha)) / 86400000));
   const base = { cuotas, precioPromedio, dias, pocoTiempo: dias < DIAS_PARA_JUZGAR, desde: aportes[0].fecha, puntos, aportes };
-  if (!puntos.length) return { ...base, valorCuota: null, pct: null, faltaPct: null, maximo: null, distMax: null, umbral: null, disparado: false, recuperada: false };
+  if (!puntos.length) return { ...base, valorCuota: null, pct: null, faltaPct: null, maximo: null, mostrarMaximo: false, distMax: null, umbral: null, disparado: false, recuperada: false };
   const vc = num(puntos[puntos.length - 1].valorCuota);
   const maximo = Math.max(num(inv.maxCuota), ...puntos.map(p => num(p.valorCuota)));
   const pct = r2((vc / precioPromedio - 1) * 100);
@@ -152,6 +152,9 @@ export function resumenCuotas(inv, hoy = new Date()) {
   return {
     ...base,
     valorCuota: vc, maximo, pct,
+    // Solo es un máximo real si superó tanto lo que pagó como el valor de hoy; si no,
+    // sería repetir el precio de compra con otro nombre.
+    mostrarMaximo: maximo > Math.max(precioPromedio, vc),
     recuperada: vc >= precioPromedio,
     faltaPct: vc < precioPromedio ? r1((precioPromedio / vc - 1) * 100) : 0,
     distMax: maximo > 0 ? r2((vc / maximo - 1) * 100) : null,

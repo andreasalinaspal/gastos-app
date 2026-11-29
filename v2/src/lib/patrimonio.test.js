@@ -117,6 +117,10 @@ describe("fondo por cuotas (F121)", () => {
     expect(r.dias).toBe(23);
     expect(r.pocoTiempo).toBe(true);
   });
+  it("el máximo solo se muestra si de verdad superó tu compra y el valor de hoy", () => {
+    expect(resumenCuotas(fondo(), hoy).mostrarMaximo).toBe(true);
+    expect(resumenCuotas(fondo({ maxCuota: undefined }), hoy).mostrarMaximo).toBe(false);
+  });
   it("sin datos de cuotas devuelve null y la inversión sigue por total", () => {
     expect(resumenCuotas({ aportes: [{ monto: 500, fecha: "2026-11-06" }], valores: [] })).toBeNull();
   });
