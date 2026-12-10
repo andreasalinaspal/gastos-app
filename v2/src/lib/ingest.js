@@ -155,6 +155,11 @@ const digitGroups = (raw) => {
  *  1. Coinciden los últimos 4 dígitos (lo más confiable).
  *  2. El nombre del medio aparece dentro del hint, o al revés. Gana el nombre
  *     más largo que coincida (más específico).
+ *  3. El hint habla de una cuenta (débito, ahorro, Plin): el medio de débito.
+ *  4. El hint nombra una marca o banco que solo tiene UNA tarjeta de crédito.
+ *
+ * Sin esto la compra caía en el último medio usado y se descontaba dos veces
+ * (una compra Amex guardada como Débito) o ninguna (un Plin guardado como Amex).
  */
 export function matchPaymentMethod(cardHint, paymentMethods) {
   const hint = normalizeName(cardHint);
@@ -186,5 +191,23 @@ export function matchPaymentMethod(cardHint, paymentMethods) {
       if (len > bestLen) { best = m.id; bestLen = len; }
     }
   }
-  return best;
+  if (best) return best;
+
+  // 3) F129: el aviso nombra una CUENTA (Plin, ahorro, débito): sale del débito.
+  // Va antes que la marca, porque "Visa Débito Benefit" no es una tarjeta de crédito.
+  if (/debito|benefit|ahorro|sueldo|cuenta|millonaria|^td/.test(hint)) {
+    const debito = methods.find(m => m.type === "debito");
+    if (debito) return debito.id;
+  }
+
+  // 4) F129: el aviso nombra la marca o el banco ("Tarjeta Amex" es "AMEX Black
+  // IBK"). Solo si hay UNA tarjeta de crédito con esa palabra: con dos, no se adivina.
+  const MARCAS = ["amex", "americanexpress", "ripley", "bbva", "bcp", "cencosud", "falabella", "diners"];
+  for (const marca of MARCAS) {
+    if (marca.length < 3 || !hint.includes(marca)) continue;
+    const clave = marca === "americanexpress" ? "amex" : marca;
+    const tarjetas = methods.filter(m => m.type === "credito" && normalizeName(m.name).includes(clave));
+    if (tarjetas.length === 1) return tarjetas[0].id;
+  }
+  return null;
 }

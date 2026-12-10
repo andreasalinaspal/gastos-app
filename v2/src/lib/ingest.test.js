@@ -374,3 +374,27 @@ describe("los últimos 4 guardados en la tarjeta (F98)", () => {
     expect(matchPM("BBVA ••1849", [{ ...medios[0], archived: true }])).toBeNull();
   });
 });
+
+describe("matchPaymentMethod con los avisos reales del banco (F129)", () => {
+  const suyos = [
+    { id: "efe", name: "Efectivo", type: "efectivo" },
+    { id: "deb", name: "Débito", type: "debito" },
+    { id: "amex", name: "AMEX Black IBK", type: "credito", ultimos4: "7709" },
+    { id: "bcp", name: "BCP Latam Pass", type: "credito", ultimos4: "6957" },
+    { id: "bbva", name: "BBVA Visa Free", type: "credito", ultimos4: "1849" },
+    { id: "rip", name: "Ripley Crédito", type: "credito", ultimos4: "1862" },
+  ];
+  it("'Tarjeta Amex' es la AMEX", () => { expect(matchPaymentMethod("Tarjeta Amex", suyos)).toBe("amex"); });
+  it("las cuentas (Plin, débito) van a Débito", () => {
+    ["Ahorro Sueldo", "TD Benefit", "Tarjeta Interbank Visa Débito Benefit", "Cuenta Simple", "Débito Benefit ••3915", "Millonaria"]
+      .forEach(h => expect(matchPaymentMethod(h, suyos)).toBe("deb"));
+  });
+  it("por últimos 4 y por banco", () => {
+    expect(matchPaymentMethod("BBVA ••1849", suyos)).toBe("bbva");
+    expect(matchPaymentMethod("Tarjeta BCP", suyos)).toBe("bcp");
+    expect(matchPaymentMethod("Ripley ••1862", suyos)).toBe("rip");
+  });
+  it("con dos tarjetas de la misma marca no adivina", () => {
+    expect(matchPaymentMethod("Tarjeta Amex", [...suyos, { id: "amex2", name: "Amex Gold", type: "credito" }])).toBeNull();
+  });
+});
