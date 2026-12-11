@@ -401,7 +401,7 @@ export function CarryoverModal({
                   {/* CTAs */}
                   <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     <button onClick={() => {
-                      setData(p => ({ ...p, incomeExtra: [...p.incomeExtra, { id: genId(), name: "Saldo mes anterior", amount: Math.round(prevMonthBalance), month: curMonth }] }));
+                      setData(p => ({ ...p, incomeExtra: [...p.incomeExtra, { id: "saldo-anterior-" + curMonth, name: "Saldo mes anterior", amount: Math.round(prevMonthBalance), month: curMonth }] }));
                       dismissCarryover();
                       showToast("Saldo de " + prevMonthLabel + " agregado ✓");
                     }} style={{ width: "100%", padding: 16, background: C.lime, border: "none", borderRadius: 16, fontSize: 15, fontWeight: 700, color: C.chocolate, cursor: "pointer", fontFamily: "inherit" }}>

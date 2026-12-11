@@ -716,7 +716,7 @@ export default function App() {
     if (alreadyAdded) { try { localStorage.setItem(storageKey, cm); } catch(e) {} return; }
     const prevBal = getMonthData(-1).balance;
     if (prevBal > 0) {
-      setData(p => ({ ...p, incomeExtra: [...p.incomeExtra, { id: genId(), name: "Saldo mes anterior", amount: Math.round(prevBal), month: cm }] }));
+      setData(p => ({ ...p, incomeExtra: [...p.incomeExtra, { id: "saldo-anterior-" + cm, name: "Saldo mes anterior", amount: Math.round(prevBal), month: cm }] }));
     }
     try { localStorage.setItem(storageKey, cm); } catch(e) {}
   }, [authPhase]); // month computed inside to avoid TDZ

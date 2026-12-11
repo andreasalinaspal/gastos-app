@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { reconcileData, countContent, decideSync, mergeData, unirBorrados, anotaBorrados } from "./reconcile";
+import { reconcileData, countContent, decideSync, mergeData, unirBorrados, anotaBorrados, anotaCambios } from "./reconcile";
 
 const blob = (over = {}) => ({
   expenses: [{ id: "e1", amount: 10, description: "Menú", date: "2026-06-01T12:00:00.000Z", month: "Junio 2026" }],
@@ -252,5 +252,30 @@ describe("anotaBorrados (F125)", () => {
   it("conserva los borrados anteriores", () => {
     const r = anotaBorrados({ expenses: [{ id: "a" }], borrados: { z: "2026-11-28T00:00:00.000Z" } }, { expenses: [], borrados: { z: "2026-11-28T00:00:00.000Z" } }, "2026-11-29T12:00:00.000Z");
     expect(Object.keys(r).sort()).toEqual(["a", "z"]);
+  });
+});
+
+describe("F130: un celular con datos viejos no revierte lo editado", () => {
+  const g = (id, extra = {}) => ({ id, amount: 10, description: id, date: "2026-12-10T12:00:00.000Z", month: "Diciembre 2026", ...extra });
+  const tarjeta = (linea) => ({ id: "amex", type: "credito", creditLine: linea });
+  const compu = blob({ expenses: [g("a", { paymentMethodId: "amex" })], paymentMethods: [tarjeta(10000)],
+    modificados: { amex: "2026-12-10T20:00:00.000Z", a: "2026-12-10T20:00:00.000Z" }, updatedAt: "2026-12-10T20:00:00.000Z" });
+  const celular = blob({ expenses: [g("a", { paymentMethodId: "deb" }), g("nuevo")], paymentMethods: [tarjeta(6000)], updatedAt: "2026-12-11T02:25:00.000Z" });
+  it("se queda con la línea nueva y la corrección, y suma el gasto del celular", () => {
+    const m = mergeData(celular, compu);
+    expect(m.data.paymentMethods[0].creditLine).toBe(10000);
+    expect(m.data.expenses.find(e => e.id === "a").paymentMethodId).toBe("amex");
+    expect(m.data.expenses.map(e => e.id).sort()).toEqual(["a", "nuevo"]);
+    expect(m.fuente).toBe("union");
+  });
+  it("si el otro lado editó después, gana su edición", () => {
+    const despues = { ...celular, paymentMethods: [tarjeta(12000)], modificados: { amex: "2026-12-11T02:00:00.000Z" } };
+    expect(mergeData(despues, compu).data.paymentMethods[0].creditLine).toBe(12000);
+  });
+  it("anotaCambios marca solo lo nuevo o editado", () => {
+    const a = g("a"), b = g("b");
+    const r = anotaCambios({ expenses: [a, b] }, { expenses: [a, { ...b, amount: 20 }, g("c")] }, "2026-12-11T00:00:00.000Z");
+    expect(Object.keys(r).sort()).toEqual(["b", "c"]);
+    expect(anotaCambios({ expenses: [a] }, { expenses: [a] }, "2026-12-11T00:00:00.000Z")).toBeNull();
   });
 });
