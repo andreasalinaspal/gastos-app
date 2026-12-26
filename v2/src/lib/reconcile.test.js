@@ -279,3 +279,39 @@ describe("F130: un celular con datos viejos no revierte lo editado", () => {
     expect(anotaCambios({ expenses: [a] }, { expenses: [a] }, "2026-12-11T00:00:00.000Z")).toBeNull();
   });
 });
+
+describe("F131: un celular con copia vieja no borra fijos ni topes", () => {
+  const AYER = "2026-12-25T12:00:00.000Z", ANTES = "2026-12-26T10:00:00.000Z", DESPUES = "2026-12-26T11:00:00.000Z";
+  const base = () => ({ ...vacio(), expenses: exps(2), budgets: { comida: 1600 }, updatedAt: AYER });
+  const conCambios = (antes, cambios, ahora) => {
+    const next = { ...antes, ...cambios };
+    const modificados = anotaCambios(antes, next, ahora);
+    const borrados = anotaBorrados(antes, next, ahora);
+    return { ...next, ...(modificados ? { modificados } : {}), ...(borrados ? { borrados } : {}), updatedAt: ahora };
+  };
+  const depa = { id: "f1", name: "Depa", amount: 1400, month: "Enero 2027" };
+
+  it("conserva el fijo y el tope nuevos aunque el otro lado sea más reciente", () => {
+    const compu = conCambios(base(), { fixed: [depa], budgets: { comida: 1600, familia: 1200 } }, ANTES);
+    const celu = conCambios(base(), { expenses: exps(3) }, DESPUES);
+    const { data } = mergeData(celu, compu);
+    expect(data.fixed).toEqual([depa]);
+    expect(data.budgets).toEqual({ comida: 1600, familia: 1200 });
+    expect(data.expenses).toHaveLength(3);
+  });
+
+  it("gana el tope editado más tarde y lo quitado no vuelve", () => {
+    const con = { ...base(), fixed: [depa], budgets: { comida: 1600, ocio: 700 } };
+    const compu = conCambios(con, { fixed: [], budgets: { comida: 1000 } }, ANTES);
+    const celu = conCambios(con, { expenses: exps(3) }, DESPUES);
+    const { data } = mergeData(celu, compu);
+    expect(data.fixed).toEqual([]);
+    expect(data.budgets).toEqual({ comida: 1000 });
+  });
+
+  it("no duplica el mismo fijo traído en los dos equipos", () => {
+    const compu = conCambios(base(), { fixed: [depa] }, ANTES);
+    const celu = conCambios(base(), { fixed: [{ ...depa, id: "f2" }] }, DESPUES);
+    expect(mergeData(celu, compu).data.fixed).toHaveLength(1);
+  });
+});

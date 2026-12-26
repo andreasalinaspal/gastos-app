@@ -62,13 +62,17 @@ export function reconcileData(local, cloud) {
 //
 // Lo borrado no resucita: cada borrado queda anotado en `borrados` ({ id: fecha })
 // y un item anotado ahí no se vuelve a traer del otro lado.
-export const COLECCIONES_UNIBLES = ["paymentMethods", "expenses", "cardPayments", "incomeExtra", "cardStatements", "deudas", "suscripciones", "canceladas", "cuentas", "inversiones"];
+export const COLECCIONES_UNIBLES = ["paymentMethods", "expenses", "cardPayments", "incomeExtra", "cardStatements", "deudas", "suscripciones", "canceladas", "cuentas", "inversiones", "fixed", "incomeFixed"];
+// F131: los fijos de un mes pueden haberse traído en los dos equipos con ids
+// distintos; mismo mes y mismo nombre es el mismo fijo.
+const POR_MES = ["fixed", "incomeFixed"];
+const claveDeMes = (x) => x.month + "|" + String(x.name || "").trim().toLowerCase();
 const DIAS_BORRADOS = 120;
 // F130: además de juntar, gana la versión EDITADA más reciente de cada item. Sin
 // esto, un celular con datos viejos que anotaba un gasto devolvía las líneas de
 // las tarjetas y las correcciones al valor anterior. Cada edición queda en
 // `modificados` ({ id: fecha }).
-export const COLECCIONES_VERSIONADAS = [...COLECCIONES_UNIBLES, "fixed", "incomeFixed"];
+export const COLECCIONES_VERSIONADAS = COLECCIONES_UNIBLES;
 
 export function unirBorrados(a, b, ahora = Date.now()) {
   const out = {};
@@ -105,7 +109,9 @@ export function mergeData(local, cloud) {
     const base = (w || []).filter(x => !(x && x.id && borrados[x.id]));
     quitados += (w || []).length - base.length;
     const ids = new Set(base.map(x => x && x.id).filter(Boolean));
-    const nuevos = (l || []).filter(x => x && x.id && !ids.has(x.id) && !borrados[x.id]);
+    const delMes = POR_MES.includes(key) ? new Set(base.map(claveDeMes)) : null;
+    const nuevos = (l || []).filter(x => x && x.id && !ids.has(x.id) && !borrados[x.id]
+      && !(delMes && delMes.has(claveDeMes(x))));
     if (nuevos.length || base.length !== (w || []).length) {
       out[key] = [...base, ...nuevos];
       anadidos += nuevos.length;
@@ -126,6 +132,20 @@ export function mergeData(local, cloud) {
     });
     if (toco) out[key] = lista;
   });
+  // F131: los topes se juntan uno por uno; antes mandaba el bloque entero.
+  if (winner.budgets || loser.budgets) {
+    const w = winner.budgets || {}, l = loser.budgets || {};
+    const topes = {};
+    let toco = false;
+    new Set([...Object.keys(w), ...Object.keys(l)]).forEach(k => {
+      const tw = cuando(winner.modificados, "budget:" + k);
+      const tl = cuando(loser.modificados, "budget:" + k);
+      const v = tl > tw ? l[k] : tl === tw && !(k in w) ? l[k] : w[k];
+      if (v !== undefined) topes[k] = v;
+      if (v !== w[k]) toco = true;
+    });
+    if (toco) { out.budgets = topes; cambiados++; }
+  }
   const hayBorrados = Object.keys(borrados).length > 0;
   if (hayBorrados) out.borrados = borrados;
   if (Object.keys(modificados).length > 0) out.modificados = modificados;
@@ -204,5 +224,12 @@ export function anotaCambios(antes, despues, ahora) {
       out[x.id] = ahora; cambio = true;
     });
   });
+  // F131: cada tope lleva su propia marca, también cuando se quita.
+  if (despues.budgets !== antes.budgets) {
+    const a = antes.budgets || {}, d = despues.budgets || {};
+    new Set([...Object.keys(a), ...Object.keys(d)]).forEach(k => {
+      if (a[k] !== d[k]) { out["budget:" + k] = ahora; cambio = true; }
+    });
+  }
   return cambio ? unirBorrados(out, null, new Date(ahora).getTime()) : null;
 }

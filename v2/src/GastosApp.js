@@ -429,7 +429,7 @@ export default function App() {
         const cloud = rows?.[0]?.data;
         if (cloud) {
           const m = mergeData(local, cloud);
-          if (m.fuente === 'union') {
+          if (m.data !== local) {
             stashRescueCopy('union', cloud, CLOUD_RESCUE_KEY);
             const migrado = migrateData(m.data);
             skipNextSync.current = true;
