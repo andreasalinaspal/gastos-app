@@ -11,6 +11,11 @@ const MAX_EXTERNAL_ID = 200;
 // F26: de dónde vino el aviso. Importa para dos cosas: mostrárselo a ella y no
 // contar dos veces la misma compra cuando llega por los dos canales.
 export const FUENTES = ["apple-pay", "correo"];
+// Mismo monto por el Atajo y por el correo dentro de este margen es la misma
+// compra: el Atajo no sabe la hora del cobro (usa la de cuando corre) y el
+// correo puede traer la del procesamiento. Por el MISMO canal no aplica.
+export const VENTANA_ENTRE_CANALES_MS = 3 * 60 * 60 * 1000;
+
 // F27: en qué moneda vino la compra. Los avisos de banco traen el símbolo
 // pegado al monto ("S/ 25.50", "$ 4.86"), así que se deduce de ahí cuando quien
 // llama no la manda explícita. Sin señal se asume soles, que es lo habitual.

@@ -48,13 +48,20 @@ export function campo(cuerpo, etiqueta) {
   return "";
 }
 
+// Los bancos escriben la hora de Lima (UTC−5, sin horario de verano) y esto corre
+// en un servidor en UTC: armar la fecha "local" la dejaba 5 horas corrida y el
+// mismo cobro del Atajo y del correo nunca se reconocían como uno.
+function horaLima(anio, mes, dia, h, min) {
+  return new Date(Date.UTC(anio, mes, dia, h + 5, min));
+}
+
 // "29/09/2026" + "07:52 PM" → Date
 export function fechaDMY(fecha, hora) {
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(limpia(fecha));
   if (!m) return null;
   const [, d, mes, a] = m;
   const t = horaAMPM(hora);
-  const out = new Date(Number(a), Number(mes) - 1, Number(d), t.h, t.min, 0, 0);
+  const out = horaLima(Number(a), Number(mes) - 1, Number(d), t.h, t.min);
   return isNaN(out.getTime()) ? null : out;
 }
 
@@ -65,7 +72,7 @@ export function fechaTextual(raw) {
   const mes = MESES[plano(m[2]).slice(0, 3)];
   if (mes === undefined) return null;
   const t = horaAMPM(m[4] || "");
-  const out = new Date(Number(m[3]), mes, Number(m[1]), t.h, t.min, 0, 0);
+  const out = horaLima(Number(m[3]), mes, Number(m[1]), t.h, t.min);
   return isNaN(out.getTime()) ? null : out;
 }
 
@@ -312,7 +319,7 @@ export function fechaPagoBBVA(raw) {
   if (!m) return null;
   const mes = MESES[plano(m[2]).slice(0, 3)];
   if (mes === undefined) return null;
-  const out = new Date(Number(m[3]), mes, Number(m[1]), Number(m[4] || 12), Number(m[5] || 0), 0, 0);
+  const out = horaLima(Number(m[3]), mes, Number(m[1]), Number(m[4] || 12), Number(m[5] || 0));
   return isNaN(out.getTime()) ? null : out;
 }
 
@@ -392,7 +399,7 @@ export function fechaLarga(raw) {
   const mes = MESES[plano(m[2]).slice(0, 3)];
   if (mes === undefined) return null;
   const t = horaAMPM(m[4] || "");
-  const out = new Date(Number(m[3]), mes, Number(m[1]), t.h, t.min, 0, 0);
+  const out = horaLima(Number(m[3]), mes, Number(m[1]), t.h, t.min);
   return isNaN(out.getTime()) ? null : out;
 }
 

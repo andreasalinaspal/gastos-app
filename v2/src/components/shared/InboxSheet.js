@@ -14,6 +14,7 @@ import { useStore } from "../../state/store";
 import { CategoryPicker } from "./CategoryPicker";
 import { PaymentMethodPicker, getDefaultPaymentMethodId } from "./PaymentMethodPicker";
 import { matchPaymentMethod } from "../../lib/ingest";
+import { buscaParecido } from "../../lib/parecidos";
 
 // Banner compacto en Inicio. Solo existe cuando hay pendientes: si la bandeja
 // está vacía no ocupa ni un pixel ni cambia nada de lo que ya ve la usuaria.
@@ -34,6 +35,19 @@ export function InboxBanner({ items, total, onOpen, fmt }) {
         </div>
         <div style={{ fontSize: 20, color: C.muted, flexShrink: 0 }}>›</div>
       </div>
+    </div>
+  );
+}
+
+// Aviso de posible repetido. No bloquea ni borra: ella decide con Descartar o Registrar.
+function AvisoParecido({ item, data }) {
+  const x = buscaParecido(item, data);
+  if (!x) return null;
+  const cuando = new Date(x.date).toLocaleDateString("es-PE", { day: "numeric", month: "short" });
+  const que = item.esPago ? "un pago de tarjeta" : x.description || "un gasto";
+  return (
+    <div role="alert" style={{ background: "#FFF1E6", borderLeft: "3px solid " + C.orange, borderRadius: 10, padding: "10px 12px", marginBottom: 14, fontSize: 13, lineHeight: 1.45, color: C.chocolate }}>
+      <b>¿Repetido?</b> Ya registraste {que} de {fmtWith(x.amount, x.currency === "USD" ? "USD" : "PEN")} el {cuando}. Si es el mismo, toca Descartar.
     </div>
   );
 }
@@ -181,6 +195,7 @@ export function InboxSheet({ items, onRegister, onRegisterPayment, onDiscard, on
       </div>
       <div style={{ flex: 1, padding: "8px 20px 40px" }}>
         <div style={{ display: "inline-block", background: C.chocolate, borderRadius: 16, padding: "6px 18px 8px", marginBottom: 14, fontSize: 34, fontWeight: 900, color: "#FFA46B", fontFamily: FONT_TITLE, letterSpacing: -1 }}>{fmtWith(item.amount, item.currency === "USD" ? "USD" : "PEN")}{item.esPago ? <span style={{ fontSize: 12, fontWeight: 700, color: "#FBF3E8", letterSpacing: 0, marginLeft: 10, fontFamily: "inherit" }}>💳 pago</span> : null}</div>
+        <AvisoParecido item={item} data={data} />
         {item.esPago && onRegisterPayment
           ? <InboxPagoForm key={item.id} item={item} data={data} onRegisterPayment={onRegisterPayment} onDiscard={onDiscard} />
           : <InboxItemForm key={item.id} item={item} data={data} onRegister={onRegister} onDiscard={onDiscard} />}

@@ -2,6 +2,9 @@ import { describe, it, expect } from "vitest";
 import { leeAvisoBancario, leeInterbank, campo, fechaDMY, fechaTextual, horaAMPM, bancoDe } from "./correoBancos";
 import { normalizeTransaction } from "./ingest";
 
+// Las horas de estas pruebas se leen como las ve ella, en Lima.
+process.env.TZ = "America/Lima";
+
 // Los cuerpos están copiados TAL CUAL de sus correos reales. Si un banco cambia
 // la plantilla, estas pruebas son las que avisan.
 
@@ -845,5 +848,12 @@ describe("Interbank · fecha y hora en una sola línea", () => {
     const junto = IBK_PAGO_TC.cuerpo.replace("29 Nov 2026\n\n11:29 AM", "29 Nov 2026 11:29 AM");
     const f = new Date(leeAvisoBancario({ ...IBK_PAGO_TC, cuerpo: junto }).payload.occurredAt);
     expect([f.getDate(), f.getHours(), f.getMinutes()]).toEqual([29, 11, 29]);
+  });
+});
+
+describe("la hora del correo es la de Lima, corra donde corra el servidor", () => {
+  it("la convierte a UTC sumando 5 horas, también cuando cambia el día", () => {
+    expect(fechaDMY("21/12/2026", "07:52 PM").toISOString()).toBe("2026-12-22T00:52:00.000Z");
+    expect(fechaTextual("28 Sep 2026 10:41 AM").toISOString()).toBe("2026-09-28T15:41:00.000Z");
   });
 });

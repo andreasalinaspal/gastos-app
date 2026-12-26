@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { leeAvisoBancario } from "../../src/lib/correoBancos";
-import { normalizeTransaction } from "../../src/lib/ingest";
+import { normalizeTransaction, VENTANA_ENTRE_CANALES_MS } from "../../src/lib/ingest";
 import { resolverUsuario } from "../../src/lib/ingestAuth";
 
 // F28: ingesta de avisos bancarios por correo.
@@ -88,7 +88,7 @@ export default async function handler(req, res) {
     }
 
     // La misma compra avisada por Apple Pay y por el correo del banco.
-    const ventana = 15 * 60 * 1000;
+    const ventana = VENTANA_ENTRE_CANALES_MS;
     const desde = new Date(new Date(occurredAt).getTime() - ventana).toISOString();
     const hasta = new Date(new Date(occurredAt).getTime() + ventana).toISOString();
     const { data: gemelas } = await admin.from("inbox")
